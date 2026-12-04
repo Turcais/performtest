@@ -1,0 +1,20 @@
+{
+  "name": "@performetre/api-client",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Performetre API istemcisi — tipler OpenAPI şemasından üretilir (web + React Native)",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "generate": "node scripts/export-openapi.ts && openapi-typescript openapi.json -o src/schema.d.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test src/*.test.ts"
+  },
+  "devDependencies": {
+    "openapi-typescript": "7.13.0",
+    "typescript": "5.9.3",
+    "@types/node": "22.20.7"
+  }
+}

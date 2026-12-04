@@ -20,7 +20,7 @@ from sqlalchemy.orm import Session, selectinload
 from .. import audit
 from ..auth import DB, SuperAdmin, utcnow
 from ..errors import ApiError, conflict, not_found
-from ..models import AuditEvent, AuthSession, Club, LoginAttempt, Membership, User
+from ..models import AuditEvent, AuthSession, Club, Membership, User
 from ..schemas import (
     AdminUserOut,
     AuditEventOut,
@@ -108,11 +108,16 @@ def overview(db: Session) -> OverviewOut:
         users_active=count(select(func.count()).select_from(User).where(User.is_active)),
         users_inactive=count(select(func.count()).select_from(User).where(User.is_active.is_(False))),
         sessions_active=count(select(func.count()).select_from(AuthSession).where(AuthSession.expires_at > utcnow())),
+        # Kaynak denetim kaydı (değiştirilemez); login_attempts kısa ömürlü kilit sayacıdır.
         failed_logins_24h=count(
-            select(func.count()).select_from(LoginAttempt).where(LoginAttempt.succeeded.is_(False), LoginAttempt.created_at >= since)
+            select(func.count()).select_from(AuditEvent).where(
+                AuditEvent.action == "auth.login", AuditEvent.outcome != "success", AuditEvent.occurred_at >= since
+            )
         ),
         denied_24h=count(
-            select(func.count()).select_from(AuditEvent).where(AuditEvent.outcome == "denied", AuditEvent.occurred_at >= since)
+            select(func.count()).select_from(AuditEvent).where(
+                AuditEvent.action != "auth.login", AuditEvent.outcome == "denied", AuditEvent.occurred_at >= since
+            )
         ),
     )
 

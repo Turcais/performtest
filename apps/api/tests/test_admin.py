@@ -3,6 +3,9 @@ from __future__ import annotations
 
 import pytest
 from fastapi.testclient import TestClient
+from sqlalchemy import text
+
+from performetre_api.db import new_session
 
 from .conftest import PASSWORD, audit_actions, login, make_club, make_user
 
@@ -170,3 +173,20 @@ def test_dashboard_overview_only_for_superadmin(admin, app):
     body = coach.get("/api/v1/dashboard").json()
     assert body["overview"] is None
     assert all(e["actor_email"] == "c@example.org" for e in body["recent_activity"])
+
+
+def test_overview_security_counts_come_from_audit_log(admin, app):
+    """Başarısız giriş ve reddedilen erişim denetim kaydından sayılır; kilit sayacı temizlense de kaybolmaz."""
+    make_user("c@example.org")
+    anon = TestClient(app)
+    for _ in range(2):
+        r = anon.post("/api/v1/auth/login", json={"email": "c@example.org", "password": "yanlis-parola-123"})
+        assert r.status_code == 401
+    coach = login(TestClient(app), "c@example.org")
+    assert coach.get("/api/v1/admin/overview").status_code == 403
+    with new_session() as db:
+        db.execute(text("TRUNCATE login_attempts"))
+        db.commit()
+    ov = admin.get("/api/v1/admin/overview").json()
+    assert ov["failed_logins_24h"] == 2
+    assert ov["denied_24h"] == 1

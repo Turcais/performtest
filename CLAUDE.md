@@ -4,6 +4,14 @@ Streamlit uygulaması, sporcu performans takibi: test oturumu girişi, yaşa/cin
 Kullanıcı: Ertuğrul (spor bilimleri doktora öğrencisi, Gazi Üniversitesi). **Türkçe yazın, adım adım açıklayın.**
 Veri dosyaları çalışma klasöründen okunur, git'e girmez (`.gitignore`): `sporcular.xlsx`, `test_sonuclari.xlsx`, `ilgi_anketi.xlsx`, `ayarlar.json`, `oturum_taslagi.json`; uygulamanın ürettiği `.streamlit/config.toml` da girmez. Kulüpler (38n): `kulupler/<kod>/` altında aynı adlı dosyalar + `kulup.json` (aşağıda).
 
+## Performetre — yeni platform (Aralık 2026, Faz 0 tamam)
+Demo müşteri incelemesinden geçti; ürün **Performetre** adıyla React tabanlı, 7 dilli, yönetilebilir bir platforma taşınıyor. Plan, denetim bulguları (K1–K5 kritik) ve fazlar: `docs/YOL_HARITASI.md` — bir iş önermeden önce oraya bakın. Aşağıdaki Streamlit (Ölçüt) bölümleri, taşıma bitene kadar **bilimsel referanstır**; `olcut/` çekirdek ve `veri/` korunur ve Faz 1'de API'nin motoru olur.
+- Monorepo (pnpm, Node 22): `apps/api` (FastAPI + SQLAlchemy + Alembic + PostgreSQL), `apps/web` (Next.js 16 App Router, React 19, Tailwind 4, next-intl), `packages/tokens` (renk/tipografi token'ları, kontrast testi, `generated/tokens.css`), `packages/i18n` (tr kaynak + en, de, fr, es, ru, ar; `glossary.md`), `packages/api-client` (OpenAPI'den üretilen tipler + istemci). Eski `api/` (Flask), `frontend/`, `mobile/` güvensiz/eski: yeni işte kullanılmaz.
+- Kimlik: sunucu tarafı opak oturum (DB'de SHA-256), web HttpOnly çerez + CSRF (HMAC) + köken denetimi (giriş dahil), mobil Bearer; argon2id; hesap/IP kilidi; değiştirilemez denetim kaydı (DB tetikleyicisi). Roller: sistem yöneticisi + kulüp başına `club_admin`/`coach`/`parent`. Üretimde güvensiz yapılandırmayla API başlamaz.
+- Renkler yalnız `packages/tokens`'ta (Tailwind varsayılan paleti kapalı); bileşenlerde ham renk yok. Mantıksal CSS (`ms/me/start/end`) — Arapça RTL. Yeni metin önce `tr.json`, sonra 6 dil aynı anahtarla.
+- Komutlar: `pnpm install` · `pnpm dev:web` · `pnpm typecheck` · `pnpm test` (tokens + i18n) · API: `cd apps/api && ../../.venv/bin/python -m pytest -q` (yerel PostgreSQL, `.env` için `.env.example`) · `alembic upgrade head` · `python -m performetre_api.cli seed-dev` (yalnız geliştirme) · API tipleri: `pnpm --filter @performetre/api-client generate`.
+- Yayın: `deploy/compose.yaml` (+ `Caddyfile`, `.env.example`); adımlar yol haritası §6.
+
 ## Yapı (Bölme Aşama 1–2 tamam; davranış bölmeden önceki v101-38f ile aynı)
 - `uygulama.py` (~120 satır): sayfa yapılandırması, tema, yan menü, sayfa yönlendirme (yalnızca giriş noktası ve yönlendirme içe aktarmalarını barındırır; test ve regresyon yükleyicisi `araclar/yukle.py` modülleri katman sırasına göre yükler).
 - `tests/` — modüler test paketi (233 test, 7 alan dosyası + `conftest.py`); kök dizindeki `test_uygulama.py` geriye dönük uyumlu cephedir (`pytest` ve `pytest test_uygulama.py -q` aynı 233 testi çalıştırır).

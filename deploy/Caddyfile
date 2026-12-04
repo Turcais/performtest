@@ -1,0 +1,20 @@
+# Caddy: alan adı için Let's Encrypt sertifikasını kendisi alır ve yeniler.
+{
+	email {$ACME_EMAIL}
+}
+
+{$PERFORMETRE_DOMAIN} {
+	encode zstd gzip
+	# İstemcinin gönderdiği X-Forwarded-For'a güvenilmez: bağlantının gerçek adresiyle değiştirilir.
+	# Sunucu bir yük dengeleyicinin arkasındaysa burayı dengeleyicinin belgesine göre uyarlayın.
+	reverse_proxy web:3000 {
+		header_up X-Forwarded-For {remote_host}
+	}
+	request_body {
+		max_size 25MB
+	}
+	log {
+		output stdout
+		format json
+	}
+}

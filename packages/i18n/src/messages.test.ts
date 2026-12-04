@@ -40,6 +40,32 @@ function placeholders(msg: string): string[] {
   return [...names].sort();
 }
 
+/** Her `{arg, plural, ...}` bloğunun seçicileri (=0, one, few, other …). */
+function pluralSelectors(msg: string): string[][] {
+  const out: string[][] = [];
+  const re = /\{\s*[A-Za-z_]\w*\s*,\s*plural\s*,/g;
+  for (let m = re.exec(msg); m; m = re.exec(msg)) {
+    const selectors: string[] = [];
+    let i = m.index + m[0].length;
+    let depth = 1;
+    let token = "";
+    for (; i < msg.length && depth > 0; i++) {
+      const ch = msg[i]!;
+      if (ch === "{") {
+        if (depth === 1 && token.trim()) selectors.push(token.trim());
+        token = "";
+        depth++;
+      } else if (ch === "}") depth--;
+      else if (depth === 1) token += ch;
+    }
+    out.push(selectors);
+  }
+  return out;
+}
+
+/** Dilbilgisi sayıya göre değişen dillerde bütün CLDR kategorileri yazılmalı; `other` her dilde zorunlu. */
+const STRICT_PLURAL_LOCALES = new Set(["ru", "ar"]);
+
 const source = flatten(load(defaultLocale));
 
 for (const locale of locales) {
@@ -53,6 +79,13 @@ for (const locale of locales) {
       const t = target.get(k)!;
       assert.ok(t.trim().length > 0, `${k} boş`);
       assert.deepEqual(placeholders(t), placeholders(v), `${k} yer tutucuları farklı`);
+      const required = STRICT_PLURAL_LOCALES.has(locale)
+        ? new Intl.PluralRules(locale).resolvedOptions().pluralCategories
+        : ["other"];
+      for (const selectors of pluralSelectors(t)) {
+        const missingCats = required.filter((c) => !selectors.includes(c));
+        assert.deepEqual(missingCats, [], `${k}: eksik çoğul kategorisi ${missingCats.join(", ")}`);
+      }
     }
   });
 }

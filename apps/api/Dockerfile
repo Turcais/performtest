@@ -1,0 +1,32 @@
+# Performetre API — üretim imajı.
+# Derleme: docker build -t performetre-api apps/api
+FROM python:3.13-slim AS base
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1 \
+    PIP_DISABLE_PIP_VERSION_CHECK=1
+
+WORKDIR /app
+
+# Önce yalnız kilit dosyası: bağımlılık katmanı kod değişince yeniden kurulmaz.
+COPY requirements.lock.txt ./
+RUN pip install --no-deps -r requirements.lock.txt
+
+COPY pyproject.toml alembic.ini ./
+COPY migrations ./migrations
+COPY performetre_api ./performetre_api
+COPY docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
+RUN pip install --no-deps . \
+ && chmod 0755 /usr/local/bin/docker-entrypoint.sh \
+ && useradd --system --uid 10001 --no-create-home --shell /usr/sbin/nologin performetre
+
+USER performetre
+ENV PERFORMETRE_ENV=production
+EXPOSE 8000
+
+HEALTHCHECK --interval=15s --timeout=5s --start-period=20s --retries=5 \
+  CMD python -c "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health/ready', timeout=4).status == 200 else 1)"
+
+ENTRYPOINT ["docker-entrypoint.sh"]
+CMD ["serve"]

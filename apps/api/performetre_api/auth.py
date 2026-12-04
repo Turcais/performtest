@@ -132,8 +132,11 @@ def _extract_token(request: Request) -> tuple[str | None, Literal["cookie", "bea
     return request.cookies.get(session_cookie_name(get_settings())), "cookie"
 
 
-def _check_origin(request: Request) -> None:
-    """Çerezle gelen durum değiştiren isteklerde Origin izinli olmalı (CSRF'e ek savunma)."""
+def check_origin(request: Request) -> None:
+    """Tarayıcıdan gelen durum değiştiren isteklerde Origin izinli olmalı (CSRF'e ek savunma).
+
+    Origin yoksa (mobil uygulama, sunucudan sunucuya) geçer; tarayıcılar çapraz kökenli POST'ta her zaman gönderir.
+    """
     origin = request.headers.get("origin")
     if origin is None:
         return
@@ -163,7 +166,7 @@ def _load_principal(request: Request, db: Session) -> Principal | None:
         return None
 
     if via == "cookie" and request.method not in SAFE_METHODS:
-        _check_origin(request)
+        check_origin(request)
         sent = request.headers.get("x-csrf-token", "")
         if not sent or not constant_time_equals(sent, csrf_token_for(token, settings.secret_key)):
             raise forbidden("auth.csrf_failed")

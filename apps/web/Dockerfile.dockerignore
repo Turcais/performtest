@@ -1,0 +1,14 @@
+# Bağlam depo kökü olduğu için yalnız yeni platformun dosyaları gönderilir.
+*
+!package.json
+!pnpm-lock.yaml
+!pnpm-workspace.yaml
+!.npmrc
+!tsconfig.base.json
+!apps/web
+!packages
+**/node_modules
+**/.next
+**/*.tsbuildinfo
+**/next-env.d.ts
+**/.env*

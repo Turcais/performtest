@@ -11,6 +11,7 @@ from .. import audit
 from ..auth import (
     DB,
     CurrentPrincipal,
+    check_origin,
     clear_session_cookies,
     create_session,
     memberships_of,
@@ -49,6 +50,9 @@ def _recent_failures(db, *, email: str | None = None, ip: str | None = None) -> 
 
 @router.post("/login", response_model=LoginOut)
 def login(body: LoginIn, request: Request, response: Response, db: DB) -> LoginOut:
+    # Giriş CSRF'ine karşı: başka bir siteden gelen form/fetch kurbanı saldırganın hesabına sokamaz,
+    # parola denemesi de yabancı kökenden yapılamaz.
+    check_origin(request)
     settings = get_settings()
     ip = request.state.client_ip
     locked_error = ApiError(

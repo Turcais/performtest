@@ -1,0 +1,147 @@
+@import "tailwindcss";
+@import "@performetre/tokens/tokens.css";
+
+/* Koyu tema: <html data-theme="dark"> ya da sistem tercihi. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/*
+ * Tailwind teması yalnız token değişkenlerine bağlanır; bileşenlerde ham renk yazılmaz.
+ * Varsayılan Tailwind renk paleti kapatıldı (--color-*: initial) — yanlışlıkla
+ * "bg-blue-500" yazılırsa sınıf hiç üretilmez.
+ */
+@theme {
+  --color-*: initial;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+  --color-white: #fff;
+  --color-black: #000;
+
+  --color-canvas: var(--pf-canvas);
+  --color-surface: var(--pf-surface);
+  --color-sunken: var(--pf-surface-sunken);
+  --color-raised: var(--pf-surface-raised);
+  --color-border: var(--pf-border);
+  --color-border-strong: var(--pf-border-strong);
+  --color-fg: var(--pf-text);
+  --color-muted: var(--pf-text-muted);
+  --color-subtle: var(--pf-text-subtle);
+  --color-primary: var(--pf-primary);
+  --color-primary-hover: var(--pf-primary-hover);
+  --color-on-primary: var(--pf-primary-text);
+  --color-primary-soft: var(--pf-primary-soft);
+  --color-on-primary-soft: var(--pf-primary-soft-text);
+  --color-ring: var(--pf-focus-ring);
+  --color-accent: var(--pf-accent);
+  --color-success: var(--pf-success);
+  --color-success-soft: var(--pf-success-soft);
+  --color-warning: var(--pf-warning);
+  --color-warning-soft: var(--pf-warning-soft);
+  --color-danger: var(--pf-danger);
+  --color-danger-hover: var(--pf-danger-hover);
+  --color-danger-soft: var(--pf-danger-soft);
+  --color-info: var(--pf-info);
+  --color-info-soft: var(--pf-info-soft);
+  --color-chart-1: var(--pf-chart-1);
+  --color-chart-2: var(--pf-chart-2);
+  --color-chart-3: var(--pf-chart-3);
+  --color-chart-4: var(--pf-chart-4);
+  --color-chart-5: var(--pf-chart-5);
+  --color-chart-6: var(--pf-chart-6);
+
+  --font-sans: var(--pf-font-sans);
+  --font-mono: var(--pf-font-mono);
+
+  /* En küçük yazı 14 px (erişilebilirlik kuralı); text-2xs yok. */
+  --text-xs: 0.875rem;
+  --text-xs--line-height: 1.25rem;
+  --text-sm: 0.9375rem;
+  --text-sm--line-height: 1.375rem;
+  --text-base: 1rem;
+  --text-base--line-height: 1.5rem;
+  --text-lg: 1.125rem;
+  --text-lg--line-height: 1.75rem;
+  --text-xl: 1.25rem;
+  --text-xl--line-height: 1.75rem;
+  --text-2xl: 1.5rem;
+  --text-2xl--line-height: 2rem;
+  --text-3xl: 1.875rem;
+  --text-3xl--line-height: 2.375rem;
+  --text-4xl: 2.25rem;
+  --text-4xl--line-height: 2.75rem;
+  --text-5xl: 3rem;
+  --text-5xl--line-height: 3.5rem;
+
+  --radius-sm: var(--pf-radius-sm);
+  --radius-md: var(--pf-radius-md);
+  --radius-lg: var(--pf-radius-lg);
+  --radius-xl: var(--pf-radius-xl);
+  --radius-2xl: var(--pf-radius-2xl);
+
+  --shadow-xs: var(--pf-shadow-xs);
+  --shadow-sm: var(--pf-shadow-sm);
+  --shadow-md: var(--pf-shadow-md);
+  --shadow-lg: var(--pf-shadow-lg);
+
+  --ease-standard: var(--pf-ease-standard);
+  --ease-emphasized: var(--pf-ease-emphasized);
+
+  --animate-fade-in: fade-in var(--pf-duration-base) var(--pf-ease-standard);
+  --animate-scale-in: scale-in var(--pf-duration-base) var(--pf-ease-standard);
+  --animate-slide-up: slide-up var(--pf-duration-slow) var(--pf-ease-standard);
+
+  @keyframes fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes scale-in {
+    from { opacity: 0; transform: scale(0.97); }
+    to { opacity: 1; transform: scale(1); }
+  }
+  @keyframes slide-up {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+}
+
+@layer base {
+  html {
+    background: var(--pf-canvas);
+    color: var(--pf-text);
+    font-family: var(--pf-font-sans);
+    font-feature-settings: "cv11", "ss01", "ss03"; /* Inter: tek katlı a, düz 1, belirgin harfler */
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+  html[lang="ar"] {
+    font-family: var(--pf-font-arabic);
+    font-feature-settings: normal;
+  }
+  body {
+    min-height: 100dvh;
+  }
+  ::selection {
+    background: var(--pf-primary-soft);
+    color: var(--pf-primary-soft-text);
+  }
+  /* Tek, görünür odak halkası — yalnız klavyeyle gezinirken. */
+  :focus-visible {
+    outline: 2px solid var(--pf-focus-ring);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+  /* Ölçüm verisinde rakamlar hizalı. */
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}

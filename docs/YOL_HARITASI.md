@@ -112,7 +112,10 @@ Her faz: ayrı commit(ler), testler yeşil, bilimsel regresyon (`araclar/reg.py`
 - pnpm monorepo; `packages/tokens`, `packages/i18n` (7 dil, RTL), `packages/api-client`.
 - `apps/api`: yapılandırma, veritabanı modelleri (kullanıcı, kulüp, üyelik, oturum, giriş denemesi, denetim kaydı), Alembic göçü, oturum tabanlı kimlik doğrulama, CSRF, giriş sınırlama, güvenlik başlıkları, admin kullanıcı/kulüp uçları, ilk super_admin oluşturma komutu, testler.
 - `apps/web`: tasarım sistemi (token'lar, temel bileşenler), dil önekli yönlendirme, RTL, açık/koyu tema, giriş sayfası, uygulama kabuğu (yan menü, üst çubuk, dil seçici, kullanıcı menüsü), pano, admin → kullanıcılar ve kulüpler.
-- `docker-compose` (PostgreSQL + API + web).
+- Çeviriler: 7 dilin tamamı (`packages/i18n/messages/*.json`) + terim sözlüğü (`packages/i18n/glossary.md`). Test: anahtar kümesi, ICU yer tutucuları, Rusça/Arapça çoğul kategorileri.
+- Dağıtım: `deploy/compose.yaml` (PostgreSQL + API + web + Caddy/otomatik HTTPS), `apps/api/Dockerfile`, `apps/web/Dockerfile`; kurulum adımları aşağıda (§6).
+- Faz 0 sırasında yakalanıp düzeltilenler: girişte köken denetimi yoktu (giriş CSRF'i); güvenlik sayacı kısa ömürlü kilit tablosundan sayıyordu (denetim kaydına geçti); API kilit dosyası eksikti (imaj açılışta çökerdi); telefonda tablo sayfayı yatayda taşırıyordu.
+- Doğrulama: API 83 test, i18n 8 test, tokens 46 test, `next build` + standalone çalıştırma, temiz ortamda kilit dosyasıyla üretim açılışı. **Docker imajları bu oturumda derlenmedi** (ortamda Docker daemon'ı yok); derleme adımları temiz klasörde birebir taklit edildi. Caddyfile henüz `caddy validate` ile denetlenmedi.
 
 ### Faz 1 — Veri modeli ve motor köprüsü
 - Tablolar: `athletes` (UUID, kulüp, ad, doğum tarihi, cinsiyet, el/ayak tercihi, grup), `guardianships`, `sessions` (ölçüm oturumu), `measurements` (sayısal sütunlar + birim; silme = `deleted_at`), `studies` (tez deseni), `interest_surveys`, `change_log`.
@@ -170,3 +173,21 @@ Her faz: ayrı commit(ler), testler yeşil, bilimsel regresyon (`araclar/reg.py`
 | `mobile/` iskelet | Yerini `apps/mobile` alır | Faz 7 |
 
 > **Not:** Eski Flask API canlıda (Railway/Render) çalışıyorsa K1–K5 bulguları **şu an** istismar edilebilir. Yeni sistem yayına girene kadar eski yayının kapatılması ya da erişimin ağ düzeyinde kısıtlanması önerilir.
+
+---
+
+## 6. Kurulum (Docker)
+
+Sunucuda Docker Engine + Compose eklentisi ve alan adının bu sunucuya yönlenmiş DNS kaydı gerekir.
+
+```bash
+cd deploy
+cp .env.example .env          # PERFORMETRE_DOMAIN, ACME_EMAIL ve iki rastgele sır
+docker compose up -d --build  # ilk açılışta göçler kendiliğinden uygulanır
+docker compose run --rm api python -m performetre_api.cli create-superadmin --email admin@kurum.org --name "Ad Soyad"
+```
+
+- Dışarıya yalnız Caddy açılır (80/443); Let's Encrypt sertifikasını kendisi alır. API ve web iç ağdadır; veritabanı ağı (`backend`) internete kapalıdır.
+- Sırlar `.env` dosyasında verilmezse yığın **başlamaz** (eski sistemdeki gömülü varsayılan parolalar bilinçli olarak yok). API de üretimde zayıf anahtar, `*` köken ya da güvensiz çerezle açılmayı reddeder.
+- API kilit dosyası (`apps/api/requirements.lock.txt`) yenilenirken temiz bir sanal ortamda `pip install apps/api` → `pip freeze --exclude performetre-api`; sonra `pip install --no-deps -r ...` + `pip check` ile denetleyin.
+- Yedek: `docker compose exec db pg_dump -U performetre performetre > yedek.sql` (Faz 4'te arayüzden, Faz 6'da geri yükleme tatbikatı).

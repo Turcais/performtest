@@ -85,6 +85,20 @@ def test_cookie_post_from_foreign_origin_rejected(client):
     assert r.status_code == 403 and r.json()["error"]["code"] == "auth.origin_rejected"
 
 
+def test_login_from_foreign_origin_rejected_before_password_check(client):
+    """Giriş CSRF'i: yabancı köken parolayı denetletemez, kilit sayacını da ilerletemez."""
+    make_user("a@example.org")
+    for _ in range(6):
+        r = client.post("/api/v1/auth/login", json={"email": "a@example.org", "password": PASSWORD},
+                        headers={"Origin": "https://evil.example"})
+        assert r.status_code == 403 and r.json()["error"]["code"] == "auth.origin_rejected"
+        assert "set-cookie" not in r.headers
+    # Kendi kökeninden (ya da Origin göndermeyen mobil istemciden) giriş etkilenmez.
+    ok = client.post("/api/v1/auth/login", json={"email": "a@example.org", "password": PASSWORD},
+                     headers={"Origin": "http://testserver"})
+    assert ok.status_code == 200
+
+
 def test_logout_invalidates_session_server_side(client):
     make_user("a@example.org")
     login(client, "a@example.org")
