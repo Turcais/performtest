@@ -636,4 +636,92 @@ class SessionDetailOut(SessionSummaryOut):
     results: list[SessionResultOut]
 
 
+
+# ── Kayıt düzelt (eski Paket 38s) ───────────────────────────────────────────
+
+ResultIds = Annotated[list[uuid.UUID], Field(min_length=1, max_length=2000)]
+Note = Annotated[str, Field(max_length=500)]
+
+
+class CorrectPreviewIn(StrictModel):
+    variable: str = Field(min_length=1, max_length=200)
+    value: str = Field(max_length=40)
+
+
+class CorrectIn(CorrectPreviewIn):
+    """`expected_updated_at`: önizlemedeki kaydın `updated_at`'i; kayıt o arada değiştiyse 409 (eski "dosya değişmiş")."""
+
+    expected_updated_at: datetime
+    note: Note = ""
+
+
+class ChangeOut(BaseModel):
+    """field: değişken adı, "Test Yaşı", "Sporcu" ({id, name}) ya da "Silindi" (zaman)."""
+
+    field: str
+    old: Any
+    new: Any
+
+
+class CorrectionPreviewOut(BaseModel):
+    result_id: uuid.UUID
+    updated_at: datetime
+    changes: list[ChangeOut]
+    warnings: list[PlausibilityWarningOut]
+
+
+class MovePreviewIn(StrictModel):
+    result_ids: Annotated[list[uuid.UUID], Field(min_length=1, max_length=500)]
+    target_athlete_id: uuid.UUID
+
+
+class MoveIn(MovePreviewIn):
+    expected: dict[uuid.UUID, datetime]
+    note: Note = ""
+
+
+class DeleteIn(StrictModel):
+    result_ids: ResultIds
+    expected: dict[uuid.UUID, datetime]
+    note: Note = ""
+
+
+class RestoreIn(StrictModel):
+    result_ids: ResultIds
+    note: Note = ""
+
+
+class CorrectionDoneOut(BaseModel):
+    results: int
+    changes: int
+
+
+class CorrectionResultOut(BaseModel):
+    id: uuid.UUID
+    athlete_id: uuid.UUID
+    athlete_name: str
+    session_id: uuid.UUID | None
+    test_name: str
+    measured_on: date
+    age_at_test: float | None
+    notes: str
+    measures: dict[str, Any]
+    entered_variables: list[str]
+    deleted_at: datetime | None
+    updated_at: datetime
+
+
+class ChangeLogOut(BaseModel):
+    id: int
+    occurred_at: datetime
+    actor_name: str | None
+    action: Literal["correct", "move", "delete", "restore", "import"]
+    result_id: uuid.UUID | None
+    athlete_id: uuid.UUID | None
+    field: str
+    old_value: Any
+    new_value: Any
+    note: str
+
+
 EvaluateOut.model_rebuild()
