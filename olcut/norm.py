@@ -21,7 +21,7 @@ from veri.normlar_kategorik import (
 from veri.normlar_tsyt import TSYT_KAYNAK, TSYT_NORMLARI
 from veri.normlar_yas import NORMATIF_YAS
 from olcut.esik import NORMATIF_ESIK_YAS
-from olcut.katalog_islemleri import TEST_KATALOGU, kanonik_test
+from olcut.katalog_islemleri import TEST_KATALOGU, kanonik_test, test_bilgisi
 from olcut.ortak import DOGUM_KOLON, _girildi, dogum_ceyregi, guvenli_float, tarih_coz, veri_yolu
 from olcut.tema import kategori_rengi
 
@@ -610,6 +610,18 @@ NORMATIF_KAPSAM = {
     # Paket 36: Morassutti 2025 örneklemi yalnız Sargent (duvar) sıçrama yüksekliğine
     "Sıçrama Yüksekliği — En İyi (cm)": lambda test: test == "Sargent Dikey Sıçrama Testi (Duvar)",
 }
+
+
+def test_norm_var_mi(ad):
+    """Adım 1 işareti (Performetre katalog uçları da kullanır; test_oturumu.py'den taşındı): testin normu ("norm"), yalnız örneklem karşılaştırması ("orneklem") ya da None."""
+    ad = kanonik_test(ad)
+    ds = (test_bilgisi(ad) or {}).get("degiskenler", [])
+    if ad in NORMATIF_TEST or any(f"{ad} › {x}" in NORMATIF_YAS or f"{ad} › {x}" in NORMATIF_ESIK_YAS for x in ds):
+        return "norm"
+    nd = [x for x in ds if x in NORMATIF and (x not in NORMATIF_KAPSAM or NORMATIF_KAPSAM[x](ad))]
+    if not nd:
+        return None
+    return "orneklem" if all(NORMATIF[x].get("tur") == "orneklem" for x in nd) else "norm"
 
 
 def orneklem_uygun(degisken, cinsiyet, yas, test_adi=None):

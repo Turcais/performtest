@@ -424,3 +424,44 @@ class ChangeLogEntry(Base):
         Index("ix_change_log_club_occurred", "club_id", "occurred_at"),
         Index("ix_change_log_result", "result_id"),
     )
+
+
+class SessionDraft(Base):
+    """
+    Saha modundaki Test Oturumu taslağı (eski `oturum_taslagi.json`). Ölçüm sırasında her değişiklikte sunucuya
+    yazılır; tablet kapansa da kaybolmaz. `version` iyimser eşzamanlılık içindir: iki cihaz aynı taslağı
+    yazarsa eski sürümle gelen yazma 409 alır (sessizce üzerine yazılmaz). `client_id` istemcinin ürettiği
+    kimliktir: çevrimdışı oluşturulan taslak bağlantı gelince iki kez oluşmaz.
+    Gönderilince (`submitted`) sonuçlar `test_results`'a yazılır ve taslak salt okunur kalır.
+
+    `payload` biçimi (sessions_service.DraftPayload): testler, sporcu kimlikleri, oturum bilgisi,
+    değerler {sporcu: {test: {değişken: "metin"}}}, notlar, durum (done/absent), konum.
+    """
+
+    __tablename__ = "session_drafts"
+
+    id: Mapped[uuid.UUID] = _uuid_pk()
+    club_id: Mapped[uuid.UUID] = _club_fk()
+    client_id: Mapped[uuid.UUID | None] = mapped_column()
+    created_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
+    updated_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
+    version: Mapped[int] = mapped_column(nullable=False, server_default=text("1"))
+    payload: Mapped[dict] = mapped_column(JSONB, nullable=False)
+    status: Mapped[str] = mapped_column(String(10), nullable=False, server_default=text("'open'"))
+    submitted_session_id: Mapped[uuid.UUID | None] = mapped_column()
+    submitted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    created_at: Mapped[datetime] = _created_at()
+    updated_at: Mapped[datetime] = _updated_at()
+
+    __table_args__ = (
+        ForeignKeyConstraint(["submitted_session_id", "club_id"], ["test_sessions.id", "test_sessions.club_id"],
+                             name="fk_session_drafts_session_club", ondelete="RESTRICT"),
+        CheckConstraint("status IN ('open', 'submitted')", name="status_valid"),
+        CheckConstraint("version >= 1", name="version_positive"),
+        CheckConstraint("jsonb_typeof(payload) = 'object'", name="payload_object"),
+        CheckConstraint("(status = 'submitted') = (submitted_session_id IS NOT NULL AND submitted_at IS NOT NULL)",
+                        name="submitted_consistent"),
+        Index("uq_session_drafts_club_client", "club_id", "client_id", unique=True,
+              postgresql_where=text("client_id IS NOT NULL")),
+        Index("ix_session_drafts_club_status", "club_id", "status", "updated_at"),
+    )

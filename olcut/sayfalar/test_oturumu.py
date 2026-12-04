@@ -23,7 +23,7 @@ from olcut.kayit import (
     GRUP_KOLON, TOPLU_GIRIS_DISI, calisma_dokun, calisma_oturum_adi, calisma_sporculari, calismalar_oku,
     deger_metni, kayitlari_yaz, oturum_kayitlari, oturum_kimligi, oturum_sutunu)
 from olcut.norm import (
-    NORMATIF, NORMATIF_KAPSAM, NORMATIF_YAS, OTURUM_ADI_KOLON, SPORCU_DOSYA, turetilmis_degerler,
+    NORMATIF, NORMATIF_KAPSAM, NORMATIF_YAS, OTURUM_ADI_KOLON, SPORCU_DOSYA, test_norm_var_mi, turetilmis_degerler,
     yas_persentil_bul)
 from olcut.ortak import (
     veri_yolu,
@@ -578,18 +578,6 @@ def _ot_kaydet_cb(bilgiler, testler, yollar, tarih, onayli):
     st.session_state["ots::sonuc"] = (f"✅ {len(kayitlar)} test kaydı yazıldı ({dolu_sporcu} sporcu). Oturum: {kimlik}. "
                                       "Norm karşılaştırması ve yorum Sonuçları Görüntüle sayfasında.")
     st.session_state["ot_adim"] = 1
-
-
-def test_norm_var_mi(ad):
-    """Adım 1 işareti: testin normu ("norm"), yalnız örneklem karşılaştırması ("orneklem") ya da None."""
-    ad = kanonik_test(ad)
-    ds = (test_bilgisi(ad) or {}).get("degiskenler", [])
-    if ad in NORMATIF_TEST or any(f"{ad} › {x}" in NORMATIF_YAS or f"{ad} › {x}" in NORMATIF_ESIK_YAS for x in ds):
-        return "norm"
-    nd = [x for x in ds if x in NORMATIF and (x not in NORMATIF_KAPSAM or NORMATIF_KAPSAM[x](ad))]
-    if not nd:
-        return None
-    return "orneklem" if all(NORMATIF[x].get("tur") == "orneklem" for x in nd) else "norm"
 
 
 NORM_ISARETI = {"norm": "✓ norm var", "orneklem": "✓ örneklem karşılaştırması", None: "○ norm yok"}

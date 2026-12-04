@@ -6,7 +6,10 @@ Bölme Aşama 2: uygulama.py'den birebir taşındı (davranış değişmedi).
 """
 import functools as _functools
 import math as _math
-import streamlit as st
+try:                                 # API motoru Streamlit'siz yükler (Performetre Faz 2); uygulamada değişiklik yok
+    import streamlit as st
+except ImportError:                  # pragma: no cover - yalnız Streamlit'siz ortam
+    st = None
 from olcut.gorseller.cizim import (
     TG_KALINLIK, TG_OLCEK, TG_OLCU_Y, TG_RENK, TG_ZEMIN, TgHareket, TgSahne, _TG_BOY, _TG_PARKURLAR,
     _TG_WINGATE, _TG_WINGATE_KRITIK, _TG_YOYO2_KRITIK, _TG_YOYO_IR1, _TG_YOYO_KRITIK)
@@ -2049,7 +2052,6 @@ def test_gorseli_html(test_adi, buyuk=False, kabuk=0, duragan=False):
     return f'<div class="tg-kap">{ic}</div>'
 
 
-@st.dialog("Test görseli", width="large")
 def test_gorseli_penceresi(test_adi, protokol):
     """Büyük görsel + en kritik ayrıntı + saha özeti adımları."""
     st.markdown(f"**{test_adi}**")
@@ -2057,3 +2059,7 @@ def test_gorseli_penceresi(test_adi, protokol):
     st.info(TEST_GORSELLERI[test_adi][1], icon=":material/priority_high:")
     st.markdown("**Adım adım**")
     st.markdown(protokol_ozet_cikar(protokol))
+
+
+if st is not None:
+    test_gorseli_penceresi = st.dialog("Test görseli", width="large")(test_gorseli_penceresi)

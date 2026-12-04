@@ -1,5 +1,5 @@
 """
-/api/v1 — sporcular, sonuçlar ve bilimsel motor (Faz 1: okuma + değerlendirme; yazma Faz 2'de).
+/api/v1 — sporcular, sonuçlar ve bilimsel motor (Faz 1: okuma + değerlendirme; Faz 2: ekleme, düzenleme, arşiv).
 
 Yetki iki katmanlı:
 1. Uygulama: kulüp üyeliği (liste), personel rolü (profil, değerlendirme).
@@ -12,14 +12,21 @@ import uuid
 from datetime import date
 from typing import Any, Literal
 
-from fastapi import APIRouter, Query, Request
+from datetime import UTC, datetime
+
+from fastapi import APIRouter, Query, Request, status
 from sqlalchemy import func, or_, select
 
-from ..auth import DB, CurrentPrincipal, deny
+from .. import athletes_service as rules
+from .. import audit
+from ..auth import DB, CurrentPrincipal, Principal, deny
 from ..engine import service
-from ..errors import not_found
-from ..models import Athlete, ClubRole, TestResult, TestSession
-from ..schemas import AthleteListOut, AthleteOut, EvaluateIn, EvaluateOut, ResultOut, SessionRefOut
+from ..errors import ApiError, conflict, not_found
+from ..models import Athlete, Club, ClubRole, TestResult, TestSession
+from ..schemas import (
+    AthleteCheckOut, AthleteIn, AthleteListOut, AthleteOptionsOut, AthleteOut, EvaluateIn, EvaluateOut, ResultOut,
+    SessionRefOut,
+)
 
 router = APIRouter(prefix="/api/v1", tags=["athletes"])
 
@@ -133,3 +140,114 @@ def norm_lookup(
 ) -> dict[str, Any]:
     """Yayımlanmış yaş/cinsiyet normundan persentil ve Z. Norm yoksa `norm: null`."""
     return {"norm": service.norm_lookup(test_name, variable, age, sex, value, birth_date, measured_on)}
+
+
+# ── Faz 2: ekleme, düzenleme, arşiv ────────────────────────────────────────
+
+
+@router.get("/athlete-options", response_model=AthleteOptionsOut)
+def athlete_options(_: CurrentPrincipal) -> dict:
+    """Formdaki seçenekler: kod (çeviri anahtarı) + saklanan değer (motorun okuduğu eski değer)."""
+    return {
+        "sports": [{"code": c, "value": v} for c, v in rules.SPORTS],
+        "levels": [{"code": c, "value": v} for c, v in rules.LEVELS],
+        "training": [{"code": c, "value": v} for c, v in rules.training_options()],
+    }
+
+
+def _require_club_staff(request: Request, principal: Principal, db: DB, club_id: uuid.UUID) -> Club:
+    if not principal.has_club_role(club_id, ClubRole.COACH):
+        raise deny(request, principal, "club_role_required:coach", club_id)
+    club = db.get(Club, club_id)
+    if club is None or club.archived_at is not None:
+        raise not_found("clubs.not_found")
+    return club
+
+
+def _values(body: AthleteIn) -> rules.AthleteValues:
+    return rules.AthleteValues(**body.model_dump(exclude={"confirm_warnings"}))
+
+
+def _checked(db: DB, club_id: uuid.UUID, body: AthleteIn, exclude: uuid.UUID | None = None
+             ) -> tuple[rules.Check, list[uuid.UUID]]:
+    c = rules.check(_values(body))
+    dups = rules.duplicates(db, club_id, c.values.first_name, c.values.last_name, exclude) if c.ok else []
+    if dups:
+        c.warnings.append({"kind": "duplicate_name", "count": len(dups)})
+    return c, dups
+
+
+def _enforce(c: rules.Check, confirm: bool) -> None:
+    if c.errors:
+        raise ApiError(422, "athletes.invalid", "Invalid athlete", {"fields": c.errors})
+    if c.warnings and not confirm:
+        raise conflict("athletes.confirm_warnings", {"warnings": c.warnings})
+
+
+@router.post("/clubs/{club_id}/athletes/check", response_model=AthleteCheckOut)
+def check_athlete(club_id: uuid.UUID, body: AthleteIn, request: Request, principal: CurrentPrincipal,
+                  db: DB, athlete_id: uuid.UUID | None = None) -> dict:
+    """Kaydetmeden denetler: engelleyen hatalar, onay isteyen uyarılar, aynı adlı sporcular."""
+    _require_club_staff(request, principal, db, club_id)
+    c, dups = _checked(db, club_id, body, athlete_id)
+    return {"errors": c.errors, "warnings": c.warnings, "duplicates": dups, "first_name": c.values.first_name,
+            "last_name": c.values.last_name, "age": c.values.age}
+
+
+@router.post("/clubs/{club_id}/athletes", response_model=AthleteOut, status_code=status.HTTP_201_CREATED)
+def create_athlete(club_id: uuid.UUID, body: AthleteIn, request: Request, principal: CurrentPrincipal,
+                   db: DB) -> AthleteOut:
+    """Uyarı varsa `confirm_warnings: true` olmadan 409 (eski formdaki "Değerleri kontrol ettim")."""
+    _require_club_staff(request, principal, db, club_id)
+    c, _ = _checked(db, club_id, body)
+    _enforce(c, body.confirm_warnings)
+    athlete = Athlete(club_id=club_id, first_name="", last_name="", sex=c.values.sex)
+    rules.apply(athlete, c.values)
+    athlete.legacy_name = ""
+    db.add(athlete)
+    db.flush()
+    audit.record(db, request, "athletes.create", actor_id=principal.id, actor_email=principal.user.email,
+                 club_id=club_id, target_type="athlete", target_id=str(athlete.id),
+                 details={"warnings_confirmed": [w["kind"] for w in c.warnings]})
+    db.commit()
+    return AthleteOut.model_validate(athlete)
+
+
+@router.put("/athletes/{athlete_id}", response_model=AthleteOut)
+def update_athlete(athlete_id: uuid.UUID, body: AthleteIn, request: Request, principal: CurrentPrincipal,
+                   db: DB) -> AthleteOut:
+    """Bütün profil alanları birlikte gönderilir (form). Değişen alan adları denetim kaydına (değerler değil)."""
+    athlete = _visible_athlete(db, athlete_id)
+    _require_staff(request, principal, athlete)
+    c, _ = _checked(db, athlete.club_id, body, athlete.id)
+    _enforce(c, body.confirm_warnings)
+    changed = rules.apply(athlete, c.values)
+    if changed:
+        audit.record(db, request, "athletes.update", actor_id=principal.id, actor_email=principal.user.email,
+                     club_id=athlete.club_id, target_type="athlete", target_id=str(athlete.id),
+                     details={"fields": sorted(changed), "warnings_confirmed": [w["kind"] for w in c.warnings]})
+    db.commit()
+    return AthleteOut.model_validate(athlete)
+
+
+@router.post("/athletes/{athlete_id}/archive", response_model=AthleteOut)
+def archive_athlete(athlete_id: uuid.UUID, request: Request, principal: CurrentPrincipal, db: DB) -> AthleteOut:
+    """Arşivlenen sporcu listelerde ve yeni oturumlarda görünmez; ölçümleri silinmez. Geri alınabilir."""
+    return _set_archived(athlete_id, request, principal, db, True)
+
+
+@router.post("/athletes/{athlete_id}/unarchive", response_model=AthleteOut)
+def unarchive_athlete(athlete_id: uuid.UUID, request: Request, principal: CurrentPrincipal, db: DB) -> AthleteOut:
+    return _set_archived(athlete_id, request, principal, db, False)
+
+
+def _set_archived(athlete_id: uuid.UUID, request: Request, principal: Principal, db: DB, archived: bool) -> AthleteOut:
+    athlete = _visible_athlete(db, athlete_id)
+    _require_staff(request, principal, athlete)
+    if (athlete.archived_at is not None) != archived:
+        athlete.archived_at = datetime.now(UTC) if archived else None
+        audit.record(db, request, "athletes.archive" if archived else "athletes.unarchive", actor_id=principal.id,
+                     actor_email=principal.user.email, club_id=athlete.club_id, target_type="athlete",
+                     target_id=str(athlete.id))
+    db.commit()
+    return AthleteOut.model_validate(athlete)

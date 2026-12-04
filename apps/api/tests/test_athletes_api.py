@@ -129,7 +129,9 @@ def test_evaluate_matches_single_entry_flow(setup):
     r = coach.post(f"/api/v1/athletes/{ids['child']}/evaluate", json={
         "test_name": "20m Sürat (TSYT)", "measured_on": "2026-10-01", "values": {"Süre (sn)": 15}})
     body = r.json()
-    assert len(body["warnings"]) == 1 and "olağandışı" in body["warnings"][0]
+    assert len(body["warnings"]) == 1
+    w = body["warnings"][0]
+    assert w["kind"] == "norm" and w["value"] == 15 and w["low"] < w["high"] < 15 and "olağandışı" in w["text_tr"]
     assert body["age_at_test"] is not None
     # Yazmaz.
     db = owner_session()

@@ -17,8 +17,8 @@ from . import __version__
 from .config import get_settings
 from .db import database_role_problems, get_engine
 from .errors import install_error_handlers
-from .middleware import RequestContextMiddleware
-from .routers import admin, athletes, auth, system
+from .middleware import BodySizeLimitMiddleware, RequestContextMiddleware
+from .routers import admin, athlete_import, athletes, auth, catalog, sessions, system
 
 
 log = logging.getLogger("performetre.startup")
@@ -71,11 +71,15 @@ def create_app() -> FastAPI:
             max_age=600,
         )
     app.add_middleware(RequestContextMiddleware)
+    app.add_middleware(BodySizeLimitMiddleware)
 
     app.include_router(system.router)
     app.include_router(auth.router)
     app.include_router(admin.router)
     app.include_router(athletes.router)
+    app.include_router(catalog.router)
+    app.include_router(athlete_import.router)
+    app.include_router(sessions.router)
     return app
 
 

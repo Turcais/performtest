@@ -9,7 +9,6 @@ Bölme Aşama 2: uygulama.py'den birebir taşındı (davranış değişmedi).
 import html as _html
 import math as _math
 import re
-import streamlit as st
 from collections import namedtuple as _namedtuple
 from olcut.tema import FIGUR_DERINLIK_OPAKLIK, FIGUR_KATMANI, YAZI_AILESI, tg_renk
 
@@ -864,6 +863,7 @@ TG_HAREKET_KITAPLIGI = ("hk_duz_kos", "hk_donuslu_kos", "hk_dikey_sicrama", "hk_
 
 def tg_kabugu(anahtar):
     """Gösterilecek görselin anahtarı (test, tekrar sayacı) öncekinden farklıysa kabuğu çevirir."""
+    import streamlit as st
     if st.session_state.get("tg_son_anahtar") != anahtar:
         st.session_state["tg_son_anahtar"] = anahtar
         st.session_state["tg_kabuk"] = 1 - st.session_state.get("tg_kabuk", 0)

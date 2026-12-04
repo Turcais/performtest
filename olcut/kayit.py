@@ -135,7 +135,9 @@ def makul_aralik(test_adi, degisken, yas, cinsiyet, dogum=None, tarih=None):
         return None
     kim = "kız" if cinsiyet == "Kadın" and ys["kullanilan_yas"] < 18 else cinsiyet.lower()
     hucre = f"{ys['kullanilan_yas']} yaş {kim}" + (f" ({ys['ceyrek']}. doğum çeyreği)" if ys.get("ceyrek") else "")
-    return {"alt": sinir[0], "ust": sinir[1], "hucre": hucre, "birim": ys.get("birim") or norm.get("birim", "")}
+    return {"alt": sinir[0], "ust": sinir[1], "hucre": hucre, "birim": ys.get("birim") or norm.get("birim", ""),
+            # Performetre: hücrenin parçaları (metin başka dilde kurulsun diye)
+            "yas": ys["kullanilan_yas"], "cinsiyet": cinsiyet, "ceyrek": ys.get("ceyrek")}
 
 
 def _sayi_kisa(x):
@@ -156,31 +158,51 @@ def _degisken_birimi(degisken):
     return m.group(1) if m and m.group(1).strip() in DEGISKEN_BIRIMLERI else ""
 
 
-def normsuz_uyarilar(test_adi, degisken, x, cinsiyet, onceki=None, on=""):
+def normsuz_ayrinti(test_adi, degisken, x, cinsiyet, onceki=None):
     """
-    Paket 38g: normu OLMAYAN değişken için olağandışı değer uyarıları (kayıt engellenmez).
+    Paket 38g: normu OLMAYAN değişken için olağandışı değer uyarıları (kayıt engellenmez) — yapısal biçim
+    (Performetre: metin istemcide kullanıcının dilinde kurulur; Türkçe metin `uyari_metni` ile aynen).
     (1) Mutlak sınır: DUNYA_REKORU'nda bu değişkenin rekoru varsa, testin yönüne göre rekoru aşan değer
         (süre testinde rekordan kısa, sıçramada rekordan uzun) fiziksel olarak olası değil.
     (2) Sporcunun kendi önceki ölçümü: onceki = (değer, tarih); yeni değer önceki × 3'ten büyük ya da ÷ 3'ten küçük.
     """
     birim = _degisken_birimi(degisken)
-    b = f" {birim}" if birim else ""
-    uyarilar = []
+    ayrinti = []
     rekor = (DUNYA_REKORU.get(degisken) or {}).get(cinsiyet)
     yon = degisken_yonu(test_adi, degisken)
     if rekor and yon is not None:
         r = float(rekor["deger"])
         if (x < r) if yon else (x > r):
-            uyarilar.append(f"{on}{test_adi} — {degisken} = {_sayi_kisa(x)}{b}: {cinsiyet.lower()} dünya rekorunun "
-                            f"({_sayi_kisa(r)}{b}, {rekor.get('sahibi', '')}) ötesinde; fiziksel olarak olası değil. "
-                            f"Doğru mu?")
+            ayrinti.append({"tur": "rekor", "test": test_adi, "degisken": degisken, "deger": x, "birim": birim,
+                            "cinsiyet": cinsiyet, "rekor": r, "sahibi": rekor.get("sahibi", "")})
     if onceki is not None:
         p, ptarih = onceki
         if p and p > 0 and x > 0 and (x > p * ONCEKI_KAT or x < p / ONCEKI_KAT):
-            yonu = "üç katından fazla" if x > p else "üçte birinden az"
-            uyarilar.append(f"{on}{test_adi} — {degisken} = {_sayi_kisa(x)}{b}: sporcunun önceki ölçümünün "
-                            f"({_sayi_kisa(p)}{b}{', ' + str(ptarih) if ptarih else ''}) {yonu}. Doğru mu?")
-    return uyarilar
+            ayrinti.append({"tur": "onceki", "test": test_adi, "degisken": degisken, "deger": x, "birim": birim,
+                            "onceki": p, "onceki_tarih": str(ptarih) if ptarih else "",
+                            "yon": "fazla" if x > p else "az"})
+    return ayrinti
+
+
+def uyari_metni(a, on=""):
+    """Yapısal uyarının eski Türkçe metni (Test Oturumu, Test Uygula, Kayıt düzelt bunu gösterir)."""
+    if a["tur"] == "norm":
+        return (f"{on}{a['test']} — {a['degisken']} = {_sayi_kisa(a['deger'])} {a['birim']}: {a['hucre']} için olağandışı "
+                f"(beklenen ≈ {_sayi_kisa(a['alt'])}–{_sayi_kisa(a['ust'])} {a['birim']}, P1–P99). "
+                f"Emin misiniz?")
+    b = f" {a['birim']}" if a["birim"] else ""
+    if a["tur"] == "rekor":
+        return (f"{on}{a['test']} — {a['degisken']} = {_sayi_kisa(a['deger'])}{b}: {a['cinsiyet'].lower()} dünya rekorunun "
+                f"({_sayi_kisa(a['rekor'])}{b}, {a['sahibi']}) ötesinde; fiziksel olarak olası değil. "
+                f"Doğru mu?")
+    yonu = "üç katından fazla" if a["yon"] == "fazla" else "üçte birinden az"
+    return (f"{on}{a['test']} — {a['degisken']} = {_sayi_kisa(a['deger'])}{b}: sporcunun önceki ölçümünün "
+            f"({_sayi_kisa(a['onceki'])}{b}{', ' + a['onceki_tarih'] if a['onceki_tarih'] else ''}) {yonu}. Doğru mu?")
+
+
+def normsuz_uyarilar(test_adi, degisken, x, cinsiyet, onceki=None, on=""):
+    """Paket 38g: normu OLMAYAN değişken için olağandışı değer uyarı metinleri (bkz. normsuz_ayrinti)."""
+    return [uyari_metni(a, on) for a in normsuz_ayrinti(test_adi, degisken, x, cinsiyet, onceki)]
 
 
 _GECMIS_ONBELLEK = {}
@@ -230,6 +252,12 @@ def makullukte_uyarilar(test_adi, degerler, yas, cinsiyet, dogum=None, tarih=Non
     uyarı (normsuz_uyarilar: dünya rekoru, önceki ölçümün ×3 / ÷3'ü). onceki: {değişken: (değer, tarih)}.
     Norm varsa eski yol aynen çalışır.
     """
+    on = f"{etiket}: " if etiket else ""
+    return [uyari_metni(a, on) for a in makullukte_ayrinti(test_adi, degerler, yas, cinsiyet, dogum, tarih, onceki)]
+
+
+def makullukte_ayrinti(test_adi, degerler, yas, cinsiyet, dogum=None, tarih=None, onceki=None):
+    """makullukte_uyarilar'ın yapısal biçimi (Performetre): her uyarı bir sözlük; tur = norm / rekor / onceki."""
     uyarilar = []
     for degisken, v in degerler.items():
         if not _girildi(v):
@@ -241,15 +269,12 @@ def makullukte_uyarilar(test_adi, degerler, yas, cinsiyet, dogum=None, tarih=Non
         if x == 0 and not sifir_gecerli(test_adi, degisken):
             continue
         ar = makul_aralik(test_adi, degisken, yas, cinsiyet, dogum, tarih)
-        on = f"{etiket}: " if etiket else ""
         if not ar:
-            uyarilar += normsuz_uyarilar(test_adi, degisken, x, cinsiyet, (onceki or {}).get(degisken), on)
+            uyarilar += normsuz_ayrinti(test_adi, degisken, x, cinsiyet, (onceki or {}).get(degisken))
             continue
         if ar["alt"] <= x <= ar["ust"]:
             continue
-        uyarilar.append(f"{on}{test_adi} — {degisken} = {_sayi_kisa(x)} {ar['birim']}: {ar['hucre']} için olağandışı "
-                        f"(beklenen ≈ {_sayi_kisa(ar['alt'])}–{_sayi_kisa(ar['ust'])} {ar['birim']}, P1–P99). "
-                        f"Emin misiniz?")
+        uyarilar.append({"tur": "norm", "test": test_adi, "degisken": degisken, "deger": x, **ar})
     return uyarilar
 
 
@@ -285,23 +310,36 @@ def _sporcu_formunu_temizle():
         st.session_state.pop(k, None)
 
 
-def profil_uyarilari(boy, kilo, yas, cinsiyet, dogum=None, ad=""):
-    uyarilar = []
+def profil_ayrinti(boy, kilo, yas, cinsiyet, dogum=None):
+    """profil_uyarilari'nın yapısal biçimi (Performetre): norm dışı boy/kilo ("alan" eklenir), yaş ↔ doğum, boy = kilo."""
+    ayrinti = []
     for alan, deger in (("Boy (cm)", boy), ("Kilo (kg)", kilo)):
         test_adi, degisken = PROFIL_MAKULLUK[alan]
-        for u in makullukte_uyarilar(test_adi, {degisken: deger}, yas, cinsiyet, dogum, date.today()):
-            uyarilar.append(u.replace(f"{test_adi} — {degisken}", alan))
+        for a in makullukte_ayrinti(test_adi, {degisken: deger}, yas, cinsiyet, dogum, date.today()):
+            ayrinti.append({**a, "alan": alan})
     yas_dogumdan = tam_yas(dogum, date.today()) if dogum else None
     try:
         if yas_dogumdan is not None and yas not in (None, "") and int(float(yas)) != yas_dogumdan:
-            uyarilar.append(f"Yaş {int(float(yas))} girildi ama doğum tarihine göre {yas_dogumdan} — biri yanlış olabilir.")
+            ayrinti.append({"tur": "yas_dogum", "yas": int(float(yas)), "yas_dogumdan": yas_dogumdan})
     except (TypeError, ValueError):
         pass
     try:
         if boy and kilo and float(boy) > 0 and abs(float(boy) - float(kilo)) < 0.01:
-            uyarilar.append(f"Boy ve kilo aynı sayı ({_sayi_kisa(float(boy))}) — biri yanlış alana yazılmış olabilir.")
+            ayrinti.append({"tur": "boy_kilo", "deger": float(boy)})
     except (TypeError, ValueError):
         pass
+    return ayrinti
+
+
+def profil_uyarilari(boy, kilo, yas, cinsiyet, dogum=None, ad=""):
+    uyarilar = []
+    for a in profil_ayrinti(boy, kilo, yas, cinsiyet, dogum):
+        if a["tur"] == "yas_dogum":
+            uyarilar.append(f"Yaş {a['yas']} girildi ama doğum tarihine göre {a['yas_dogumdan']} — biri yanlış olabilir.")
+        elif a["tur"] == "boy_kilo":
+            uyarilar.append(f"Boy ve kilo aynı sayı ({_sayi_kisa(a['deger'])}) — biri yanlış alana yazılmış olabilir.")
+        else:
+            uyarilar.append(uyari_metni(a).replace(f"{a['test']} — {a['degisken']}", a["alan"]))
     return [f"{ad}: {u}" if ad else u for u in uyarilar]
 
 

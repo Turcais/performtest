@@ -236,6 +236,8 @@ class AthleteOut(OutModel):
     group_name: str
     height_cm: float | None
     weight_kg: float | None
+    weekly_training: str
+    training_info_date: date | None
     archived_at: datetime | None
 
 
@@ -277,4 +279,361 @@ class EvaluateOut(BaseModel):
     derived: dict[str, Any]
     derived_notes: list[str]
     age_at_test: float | None
-    warnings: list[str]
+    warnings: list[PlausibilityWarningOut]
+
+
+class PlausibilityWarningOut(BaseModel):
+    """
+    Olağandışı değer uyarısı (kayıt ENGELLENMEZ). kind: norm (yaş/cinsiyet normunda ≈P1–P99 dışı), world_record
+    (fiziksel olarak olası değil), previous (sporcunun önceki ölçümünün ×3'ü üstü / ÷3'ü altı). Metni istemci
+    kullanıcının dilinde kurar; `text_tr` eski uygulamanın metnidir.
+    """
+
+    kind: Literal["norm", "world_record", "previous"]
+    test: str
+    variable: str
+    value: float
+    unit: str
+    low: float | None = None
+    high: float | None = None
+    norm_age: float | None = None
+    sex: Literal["female", "male"] | None = None
+    birth_quarter: int | None = None
+    record: float | None = None
+    record_holder: str | None = None
+    previous: float | None = None
+    previous_date: str | None = None
+    direction: Literal["above", "below"] | None = None
+    text_tr: str
+
+
+# ── Faz 2: katalog ─────────────────────────────────────────────────────────
+
+CatalogCard = Literal["max_strength", "power", "muscular_endurance", "speed", "agility", "aerobic", "flexibility",
+                      "balance", "body_size", "other"]
+Component = Literal["anthropometry", "flexibility", "speed_agility", "power", "strength", "muscular_endurance", "cardio"]
+
+
+class CatalogTestOut(BaseModel):
+    name: str
+    category: str
+    battery: str | None
+    branch: str | None
+    quality: str | None
+    card: CatalogCard
+    component: Component | None
+    variables: list[str]
+    norm: Literal["norm", "sample", "none"]
+    has_visual: bool
+    age_range: list[int] | None
+    bulk_entry: bool
+
+
+class CatalogShelfOut(BaseModel):
+    category: str
+    battery: str | None
+    branch: str | None
+
+
+class CatalogDetailOut(CatalogTestOut):
+    protocol: str
+    steps: str
+    source: str
+    battery_info: dict[str, str]
+    visual_note: str | None
+    no_visual_reason: str | None
+    shelves: list[CatalogShelfOut]
+
+
+class CatalogCategoryOut(BaseModel):
+    name: str
+    count: int
+
+
+class CatalogCardOut(BaseModel):
+    code: CatalogCard
+    count: int
+
+
+class CatalogVisualOut(BaseModel):
+    name: str
+    animated: str
+    static: str
+    note: str
+
+
+class OrderWarningsIn(StrictModel):
+    tests: list[Annotated[str, Field(min_length=1, max_length=300)]] = Field(max_length=60)
+
+
+class OrderWarningOut(BaseModel):
+    earlier: str
+    earlier_component: Component
+    later: str
+    later_component: Component
+
+
+# ── Faz 2: sporcu yazma ve toplu içe aktarma ───────────────────────────────
+
+Text120 = Annotated[str, Field(max_length=120)]
+
+
+class AthleteIn(StrictModel):
+    """Eksik/geçersiz alanlar 422 `athletes.invalid` ile alan alan döner (biçim denetimi `check`'te, tek yerde)."""
+
+    first_name: str = Field(default="", max_length=100)
+    last_name: str = Field(default="", max_length=100)
+    sex: Literal["female", "male"] | None = None
+    birth_date: date | None = None
+    age: float | None = Field(default=None, ge=0, le=150)
+    sport: Text120 = ""
+    level: Text120 = ""
+    height_cm: float | None = Field(default=None, ge=0, le=400)
+    weight_kg: float | None = Field(default=None, ge=0, le=400)
+    group_name: Text120 = ""
+    weekly_training: Text120 = "Bilinmiyor"
+    confirm_warnings: bool = False
+
+
+class FieldProblemOut(BaseModel):
+    field: str
+    code: str
+    limit: float | None = None
+
+
+class AthleteCheckOut(BaseModel):
+    errors: list[FieldProblemOut]
+    warnings: list[dict[str, Any]]
+    duplicates: list[uuid.UUID]
+    first_name: str
+    last_name: str
+    age: float | None
+
+
+class OptionOut(BaseModel):
+    code: str
+    value: str
+
+
+class AthleteOptionsOut(BaseModel):
+    sports: list[OptionOut]
+    levels: list[OptionOut]
+    training: list[OptionOut]
+
+
+Cell = Annotated[str, Field(max_length=200)]
+ImportField = Literal["full_name", "first_name", "last_name", "sex", "birth_date", "age", "height_cm", "weight_kg",
+                      "sport", "level", "group_name", "weekly_training"]
+
+
+class ImportParseIn(StrictModel):
+    filename: str = Field(min_length=1, max_length=200)
+    content_base64: str = Field(min_length=4, max_length=2_900_000)
+
+
+class ImportTableOut(BaseModel):
+    columns: list[str]
+    rows: list[list[str]]
+    suggested_mapping: dict[str, str | None]
+
+
+class ImportRowsIn(StrictModel):
+    columns: list[Cell] = Field(min_length=1, max_length=60)
+    rows: list[list[Cell]] = Field(min_length=1, max_length=2000)
+    mapping: dict[ImportField, Cell | None]
+    date_order: Literal["dmy", "mdy"] = "dmy"
+    skip: list[int] = Field(default_factory=list, max_length=2000)
+    confirm_warnings: bool = False
+
+
+class ImportRowOut(BaseModel):
+    index: int
+    first_name: str
+    last_name: str
+    sex: str | None
+    birth_date: date | None
+    age: float | None
+    height_cm: float | None
+    weight_kg: float | None
+    sport: str
+    level: str
+    group_name: str
+    weekly_training: str
+    errors: list[FieldProblemOut]
+    warnings: list[dict[str, Any]]
+    duplicate_existing: bool
+    duplicate_in_file: int | None
+
+
+class ImportPreviewOut(BaseModel):
+    rows: list[ImportRowOut]
+    ok: int
+    with_warnings: int
+    with_errors: int
+    skipped: int
+
+
+class ImportCommitOut(BaseModel):
+    created: int
+
+
+
+# ── Test Oturumu taslağı ve gönderim (Faz 2, saha modu) ─────────────────────
+
+NoteTag = Literal["tired", "suspected_injury", "slippery_surface", "repeated"]
+DraftValue = Annotated[str, Field(max_length=40)]
+
+
+class DraftInfo(BaseModel):
+    """Oturum bilgisi (eski Adım 3). Tarih boşsa gönderim günü; ad boşsa "OT-yyyymmdd-ssddss"."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    name: str = Field("", max_length=200)
+    held_on: date | None = None
+    location: str = Field("", max_length=200)
+    administrator: str = Field("", max_length=200)
+
+
+class DraftNote(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    tags: list[NoteTag] = Field(default_factory=list, max_length=4)
+    text: str = Field("", max_length=500)
+
+
+class DraftPosition(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    test: str = Field(max_length=300)
+    athlete_id: uuid.UUID
+
+
+class DraftPayload(BaseModel):
+    """
+    Taslağın içeriği (eski `oturum_taslagi.json`): testler ve sporcular SIRALIDIR (Sıradaki kipinin kuyruğu
+    test × sporcu bu sırayla). values: {sporcu: {test: {değişken: girilen metin}}} — sayı virgül ya da noktalı
+    ("4,52"); denetim gönderimde. state: done (ölçüldü) / absent (gelmedi).
+    """
+
+    model_config = ConfigDict(extra="forbid")
+
+    tests: list[Annotated[str, Field(max_length=300)]] = Field(default_factory=list, max_length=40)
+    athletes: list[uuid.UUID] = Field(default_factory=list, max_length=300)
+    info: DraftInfo = Field(default_factory=DraftInfo)
+    values: dict[uuid.UUID, dict[str, dict[str, DraftValue]]] = Field(default_factory=dict)
+    notes: dict[uuid.UUID, dict[str, DraftNote]] = Field(default_factory=dict)
+    state: dict[uuid.UUID, dict[str, Literal["done", "absent"]]] = Field(default_factory=dict)
+    position: DraftPosition | None = None
+
+
+class DraftCreateIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    client_id: uuid.UUID | None = None
+    payload: DraftPayload = Field(default_factory=DraftPayload)
+
+
+class DraftUpdateIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    version: int = Field(ge=1)
+    payload: DraftPayload
+
+
+class DraftOut(BaseModel):
+    id: uuid.UUID
+    club_id: uuid.UUID
+    client_id: uuid.UUID | None
+    version: int
+    status: Literal["open", "submitted"]
+    payload: DraftPayload
+    submitted_session_id: uuid.UUID | None
+    created_at: datetime
+    updated_at: datetime
+
+
+class DraftSummaryOut(BaseModel):
+    id: uuid.UUID
+    name: str
+    held_on: date | None
+    tests: int
+    athletes: int
+    values: int
+    version: int
+    updated_at: datetime
+
+
+class DraftProblemOut(BaseModel):
+    """Taslaktaki hatalı hücre/anahtar. code: unknown_test, not_bulk_entry, unknown_athlete, unknown_variable,
+    duplicate, not_a_number, not_in_draft."""
+
+    code: str
+    athlete_id: uuid.UUID | None = None
+    test: str | None = None
+    variable: str | None = None
+
+
+class SessionWarningOut(PlausibilityWarningOut):
+    athlete_id: uuid.UUID
+
+
+class DerivedNoteOut(BaseModel):
+    athlete_id: uuid.UUID
+    test: str
+    text_tr: str
+
+
+class DraftCheckOut(BaseModel):
+    """Gönderim öncesi denetim (yazmaz): kaç kayıt oluşacak, olağandışı değerler, hatalı hücreler."""
+
+    records: int
+    athletes: int
+    session_name: str
+    held_on: date
+    warnings: list[SessionWarningOut]
+    derived_notes: list[DerivedNoteOut]
+    problems: list[DraftProblemOut]
+
+
+class DraftSubmitIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    version: int = Field(ge=1)
+    confirm_warnings: bool = False
+
+
+class DraftSubmitOut(BaseModel):
+    session_id: uuid.UUID
+    session_name: str
+    records: int
+    athletes: int
+    already_submitted: bool = False
+
+
+class SessionSummaryOut(BaseModel):
+    id: uuid.UUID
+    name: str
+    held_on: date | None
+    location: str
+    administrator: str
+    athlete_count: int
+    result_count: int
+    created_at: datetime
+
+
+class SessionResultOut(BaseModel):
+    id: uuid.UUID
+    athlete_id: uuid.UUID
+    test_name: str
+    measured_on: date
+    age_at_test: float | None
+    notes: str
+    measures: dict[str, Any]
+
+
+class SessionDetailOut(SessionSummaryOut):
+    results: list[SessionResultOut]
+
+
+EvaluateOut.model_rebuild()

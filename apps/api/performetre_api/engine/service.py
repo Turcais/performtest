@@ -93,13 +93,28 @@ def athlete_profile(db: Session, athlete: Athlete) -> dict[str, Any]:
 def previous_measurements(db: Session, athlete: Athlete, test_name: str, until: date | None,
                           exclude_result_id: uuid.UUID | None = None) -> dict[str, tuple[float, str]]:
     """Eski `onceki_olcumler`: bu testteki son değerler {değişken: (değer, 'gg.aa.yyyy')}; silinenler sayılmaz."""
+    return previous_from(athlete_history(db, [athlete.id]).get(athlete.id, []), test_name, until, exclude_result_id)
+
+
+def athlete_history(db: Session, athlete_ids: list[uuid.UUID]) -> dict[uuid.UUID, list[TestResult]]:
+    """Sporcuların silinmemiş sonuçları, kayıt sırasıyla (tek sorgu; oturum gönderiminde sporcu × test sorgusu yok)."""
+    out: dict[uuid.UUID, list[TestResult]] = {a: [] for a in athlete_ids}
+    if not athlete_ids:
+        return out
+    stmt = (select(TestResult).where(TestResult.athlete_id.in_(athlete_ids), TestResult.deleted_at.is_(None))
+            .order_by(TestResult.measured_on, TestResult.created_at, TestResult.source_row))
+    for r in db.scalars(stmt):
+        out[r.athlete_id].append(r)
+    return out
+
+
+def previous_from(rows: list[TestResult], test_name: str, until: date | None,
+                  exclude_result_id: uuid.UUID | None = None) -> dict[str, tuple[float, str]]:
     katalog = load("katalog_islemleri")
     ortak = load("ortak")
     canon = katalog.kanonik_test(test_name)
-    stmt = (select(TestResult).where(TestResult.athlete_id == athlete.id, TestResult.deleted_at.is_(None))
-            .order_by(TestResult.measured_on, TestResult.created_at, TestResult.source_row))
     out: dict[str, tuple[float, str]] = {}
-    for r in db.scalars(stmt):
+    for r in rows:
         if katalog.kanonik_test(r.test_name) != canon or r.id == exclude_result_id:
             continue
         if until is not None and r.measured_on > until:
@@ -130,10 +145,29 @@ def evaluate_entry(db: Session, athlete: Athlete, test_name: str, values: dict[s
     birth = bilgi["Doğum Tarihi"]
     age = ortak.tam_yas(birth, measured_on) or bilgi["Yaş"]
     onceki = previous_measurements(db, athlete, test_name, measured_on, exclude_result_id)
-    warnings = kayit.makullukte_uyarilar(
+    warnings = kayit.makullukte_ayrinti(
         test_name, {**values, **{k: v for k, v in derived.items() if isinstance(v, (int, float))}},
         age, SEX_TR[athlete.sex], birth, measured_on, onceki=onceki)
-    return jsonable({"derived": derived, "derived_notes": notes, "age_at_test": age, "warnings": warnings})
+    return jsonable({"derived": derived, "derived_notes": notes, "age_at_test": age,
+                     "warnings": [plausibility_warning(w) for w in warnings]})
+
+
+_SEX_CODE = {v: k for k, v in SEX_TR.items()}
+
+
+def plausibility_warning(a: dict[str, Any]) -> dict[str, Any]:
+    """Motorun yapısal uyarısı (kayit.makullukte_ayrinti) → API biçimi; `text_tr` eski Türkçe metin."""
+    kayit = load("kayit")
+    out: dict[str, Any] = {"test": a["test"], "variable": a["degisken"], "value": a["deger"], "unit": a["birim"] or "",
+                           "sex": _SEX_CODE.get(a.get("cinsiyet")), "text_tr": kayit.uyari_metni(a)}
+    if a["tur"] == "norm":
+        out.update(kind="norm", low=a["alt"], high=a["ust"], norm_age=a["yas"], birth_quarter=a.get("ceyrek"))
+    elif a["tur"] == "rekor":
+        out.update(kind="world_record", record=a["rekor"], record_holder=a["sahibi"])
+    else:
+        out.update(kind="previous", previous=a["onceki"], previous_date=a["onceki_tarih"] or None,
+                   direction="above" if a["yon"] == "fazla" else "below")
+    return out
 
 
 # ── Norm sorgusu ────────────────────────────────────────────────────────────
