@@ -39,3 +39,11 @@ env/
 build/
 dist/
 *.egg-info/
+
+# Monorepo (Faz 0)
+.turbo/
+*.tsbuildinfo
+next-env.d.ts
+apps/web/.next/
+test-results/
+playwright-report/

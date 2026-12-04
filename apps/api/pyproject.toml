@@ -1,0 +1,32 @@
+[project]
+name = "performetre-api"
+version = "0.1.0"
+description = "Performetre REST API (FastAPI)"
+requires-python = ">=3.12"
+dependencies = [
+  "fastapi>=0.120,<1",
+  # fastapi 0.165 telemetrisi opentelemetry-api 1.46 ile uyumsuz (get_logger imzası değişti).
+  "opentelemetry-api>=1.44,<1.46",
+  "uvicorn[standard]>=0.30",
+  "sqlalchemy>=2.0,<3",
+  "alembic>=1.13",
+  "psycopg[binary]>=3.2",
+  "argon2-cffi>=23.1",
+  "pydantic>=2.8",
+  "pydantic-settings>=2.4",
+  "email-validator>=2.2",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "httpx>=0.27"]
+
+[tool.setuptools.packages.find]
+include = ["performetre_api*"]
+
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

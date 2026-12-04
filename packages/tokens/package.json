@@ -1,0 +1,21 @@
+{
+  "name": "@performetre/tokens",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Performetre tasarım token'ları (web + React Native)",
+  "exports": {
+    ".": "./src/index.ts",
+    "./contrast": "./src/contrast.ts",
+    "./tokens.css": "./generated/tokens.css"
+  },
+  "scripts": {
+    "build": "node scripts/build.ts",
+    "test": "node --test src/*.test.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3",
+    "@types/node": "22.20.7"
+  }
+}

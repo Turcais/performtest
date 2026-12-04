@@ -1,0 +1,16 @@
+{
+  "name": "performetre",
+  "private": true,
+  "description": "Performetre — performans ölçme ve değerlendirme platformu (monorepo)",
+  "packageManager": "pnpm@10.28.0",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "dev:web": "pnpm --filter @performetre/web dev",
+    "build": "pnpm -r --if-present build",
+    "typecheck": "pnpm -r --if-present typecheck",
+    "test": "pnpm -r --if-present test",
+    "tokens": "pnpm --filter @performetre/tokens build"
+  }
+}

@@ -1,0 +1,150 @@
+/* Otomatik üretildi: packages/tokens/scripts/build.ts — elle düzenlemeyin. */
+:root {
+  --pf-font-sans: "Inter Variable", "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --pf-font-arabic: "IBM Plex Sans Arabic", "Noto Sans Arabic", "Inter Variable", system-ui, sans-serif;
+  --pf-font-mono: ui-monospace, "SF Mono", "Cascadia Mono", "Roboto Mono", Menlo, monospace;
+  --pf-radius-sm: 6px;
+  --pf-radius-md: 8px;
+  --pf-radius-lg: 12px;
+  --pf-radius-xl: 16px;
+  --pf-radius-2xl: 20px;
+  --pf-radius-full: 9999px;
+  --pf-duration-fast: 120ms;
+  --pf-duration-base: 180ms;
+  --pf-duration-slow: 280ms;
+  --pf-ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --pf-ease-emphasized: cubic-bezier(0.3, 0, 0, 1.2);
+  --pf-ease-exit: cubic-bezier(0.4, 0, 1, 1);
+}
+
+:root,
+:root[data-theme="light"] {
+  --pf-canvas: #FBFBFA;
+  --pf-surface: #FFFFFF;
+  --pf-surface-sunken: #F6F6F4;
+  --pf-surface-raised: #FFFFFF;
+  --pf-border: #E2E2DE;
+  --pf-border-strong: #CBCBC5;
+  --pf-text: #1A1A18;
+  --pf-text-muted: #5B5B54;
+  --pf-text-subtle: #6B6B64;
+  --pf-primary: #0D6B64;
+  --pf-primary-hover: #0B5651;
+  --pf-primary-text: #FFFFFF;
+  --pf-primary-soft: #EEF7F6;
+  --pf-primary-soft-text: #0B4542;
+  --pf-focus-ring: #17837A;
+  --pf-accent: #935808;
+  --pf-success: #12703A;
+  --pf-success-soft: #DDF3E4;
+  --pf-warning: #935808;
+  --pf-warning-soft: #FBF0D9;
+  --pf-danger: #BE2830;
+  --pf-danger-hover: #A21F27;
+  --pf-danger-soft: #FBE1E1;
+  --pf-info: #1F5FBF;
+  --pf-info-soft: #DFE9FA;
+  --pf-overlay: rgb(15 15 14 / 0.45);
+  --pf-chart-1: #0D6B64;
+  --pf-chart-2: #C27C0E;
+  --pf-chart-3: #4B5BD6;
+  --pf-chart-4: #C2416A;
+  --pf-chart-5: #5E7F1F;
+  --pf-chart-6: #5C6B7A;
+  --pf-norm-below: #935808;
+  --pf-norm-within: #0D6B64;
+  --pf-norm-above: #1F5FBF;
+  --pf-shadow-xs: 0 1px 2px rgb(26 26 24 / 0.05);
+  --pf-shadow-sm: 0 1px 3px rgb(26 26 24 / 0.08), 0 1px 2px rgb(26 26 24 / 0.04);
+  --pf-shadow-md: 0 4px 12px rgb(26 26 24 / 0.08), 0 1px 3px rgb(26 26 24 / 0.05);
+  --pf-shadow-lg: 0 12px 32px rgb(26 26 24 / 0.12), 0 2px 6px rgb(26 26 24 / 0.05);
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  --pf-canvas: #0F0F0E;
+  --pf-surface: #151514;
+  --pf-surface-sunken: #1A1A18;
+  --pf-surface-raised: #222220;
+  --pf-border: #2C2C29;
+  --pf-border-strong: #43433E;
+  --pf-text: #EDEDEA;
+  --pf-text-muted: #B0B0A9;
+  --pf-text-subtle: #93938C;
+  --pf-primary: #4FB3A9;
+  --pf-primary-hover: #6FBDB5;
+  --pf-primary-text: #04201F;
+  --pf-primary-soft: #0E2A28;
+  --pf-primary-soft-text: #A7D8D3;
+  --pf-focus-ring: #6FBDB5;
+  --pf-accent: #E8A83A;
+  --pf-success: #5CC285;
+  --pf-success-soft: #0B2E17;
+  --pf-warning: #E8A83A;
+  --pf-warning-soft: #3D2604;
+  --pf-danger: #F27A7F;
+  --pf-danger-hover: #F59599;
+  --pf-danger-soft: #3B0D10;
+  --pf-info: #7FA7EC;
+  --pf-info-soft: #0D2347;
+  --pf-overlay: rgb(0 0 0 / 0.6);
+  --pf-chart-1: #4FB3A9;
+  --pf-chart-2: #E8A83A;
+  --pf-chart-3: #8C97F0;
+  --pf-chart-4: #EE7FA0;
+  --pf-chart-5: #A3C460;
+  --pf-chart-6: #9AA8B6;
+  --pf-norm-below: #E8A83A;
+  --pf-norm-within: #4FB3A9;
+  --pf-norm-above: #7FA7EC;
+  --pf-shadow-xs: 0 1px 2px rgb(0 0 0 / 0.4);
+  --pf-shadow-sm: 0 1px 3px rgb(0 0 0 / 0.5);
+  --pf-shadow-md: 0 4px 12px rgb(0 0 0 / 0.5);
+  --pf-shadow-lg: 0 12px 32px rgb(0 0 0 / 0.6);
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-theme="system"] {
+    --pf-canvas: #0F0F0E;
+    --pf-surface: #151514;
+    --pf-surface-sunken: #1A1A18;
+    --pf-surface-raised: #222220;
+    --pf-border: #2C2C29;
+    --pf-border-strong: #43433E;
+    --pf-text: #EDEDEA;
+    --pf-text-muted: #B0B0A9;
+    --pf-text-subtle: #93938C;
+    --pf-primary: #4FB3A9;
+    --pf-primary-hover: #6FBDB5;
+    --pf-primary-text: #04201F;
+    --pf-primary-soft: #0E2A28;
+    --pf-primary-soft-text: #A7D8D3;
+    --pf-focus-ring: #6FBDB5;
+    --pf-accent: #E8A83A;
+    --pf-success: #5CC285;
+    --pf-success-soft: #0B2E17;
+    --pf-warning: #E8A83A;
+    --pf-warning-soft: #3D2604;
+    --pf-danger: #F27A7F;
+    --pf-danger-hover: #F59599;
+    --pf-danger-soft: #3B0D10;
+    --pf-info: #7FA7EC;
+    --pf-info-soft: #0D2347;
+    --pf-overlay: rgb(0 0 0 / 0.6);
+    --pf-chart-1: #4FB3A9;
+    --pf-chart-2: #E8A83A;
+    --pf-chart-3: #8C97F0;
+    --pf-chart-4: #EE7FA0;
+    --pf-chart-5: #A3C460;
+    --pf-chart-6: #9AA8B6;
+    --pf-norm-below: #E8A83A;
+    --pf-norm-within: #4FB3A9;
+    --pf-norm-above: #7FA7EC;
+    --pf-shadow-xs: 0 1px 2px rgb(0 0 0 / 0.4);
+    --pf-shadow-sm: 0 1px 3px rgb(0 0 0 / 0.5);
+    --pf-shadow-md: 0 4px 12px rgb(0 0 0 / 0.5);
+    --pf-shadow-lg: 0 12px 32px rgb(0 0 0 / 0.6);
+    color-scheme: dark;
+  }
+}

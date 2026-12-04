@@ -1,0 +1,19 @@
+{
+  "name": "@performetre/i18n",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Performetre çeviri dosyaları (7 dil) ve dil meta verisi",
+  "exports": {
+    ".": "./src/index.ts",
+    "./messages/*": "./messages/*"
+  },
+  "scripts": {
+    "test": "node --test src/*.test.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3",
+    "@types/node": "22.20.7"
+  }
+}

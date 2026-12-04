@@ -1,0 +1,89 @@
+"""
+Uygulama yapılandırması.
+
+Bütün değerler ortam değişkenlerinden (`PERFORMETRE_` önekli) okunur.
+Üretimde (`PERFORMETRE_ENV=production`) güvenlik açısından kritik değerler
+verilmezse uygulama BAŞLAMAZ — sessizce güvensiz bir varsayılana düşmez.
+"""
+from __future__ import annotations
+
+from functools import lru_cache
+from typing import Annotated, Literal
+
+from pydantic import Field, field_validator, model_validator
+from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
+
+Environment = Literal["development", "test", "production"]
+
+_DEV_DATABASE_URL = "postgresql+psycopg://performetre:performetre_dev@localhost:5432/performetre"
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_prefix="PERFORMETRE_", env_file=".env", extra="ignore")
+
+    env: Environment = "development"
+    app_name: str = "Performetre"
+
+    database_url: str = _DEV_DATABASE_URL
+
+    # Oturum çerezleri ve CSRF token'ı için ek gizli değer (HMAC). Üretimde zorunlu.
+    secret_key: str = Field(default="", repr=False)
+
+    # Tarayıcıdan API'ye istek atabilecek kökenler (virgülle ayrılmış).
+    cors_origins: Annotated[list[str], NoDecode] = Field(default_factory=list)
+
+    # Oturum süreleri
+    session_idle_minutes: int = 12 * 60
+    session_absolute_days: int = 30
+    superadmin_session_absolute_hours: int = 12
+
+    # Giriş sınırlama
+    login_max_failures_per_account: int = 5
+    login_max_failures_per_ip: int = 30
+    login_window_minutes: int = 15
+
+    # Çerezler
+    cookie_secure: bool = True
+    cookie_domain: str | None = None
+
+    # Güvenilir ters vekil (nginx/caddy) arkasında X-Forwarded-For okunur mu?
+    trust_proxy_headers: bool = False
+
+    @field_validator("cors_origins", mode="before")
+    @classmethod
+    def _split_origins(cls, v: object) -> object:
+        if isinstance(v, str):
+            return [o.strip().rstrip("/") for o in v.split(",") if o.strip()]
+        return v
+
+    @model_validator(mode="after")
+    def _production_guard(self) -> "Settings":
+        if self.env == "production":
+            problems: list[str] = []
+            if len(self.secret_key) < 32:
+                problems.append("PERFORMETRE_SECRET_KEY en az 32 karakter olmalı")
+            if self.database_url == _DEV_DATABASE_URL:
+                problems.append("PERFORMETRE_DATABASE_URL verilmeli")
+            if not self.cors_origins:
+                problems.append("PERFORMETRE_CORS_ORIGINS verilmeli (ör. https://app.performetre.com)")
+            if "*" in self.cors_origins:
+                problems.append("PERFORMETRE_CORS_ORIGINS '*' olamaz")
+            if not self.cookie_secure:
+                problems.append("Üretimde PERFORMETRE_COOKIE_SECURE kapatılamaz")
+            if problems:
+                raise ValueError("Güvensiz üretim yapılandırması: " + "; ".join(problems))
+        elif not self.secret_key:
+            # Geliştirme/test: her çalıştırmada rastgele; kalıcı değil, bilinçli olarak.
+            import secrets
+
+            object.__setattr__(self, "secret_key", secrets.token_urlsafe(48))
+        return self
+
+    @property
+    def is_production(self) -> bool:
+        return self.env == "production"
+
+
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()
