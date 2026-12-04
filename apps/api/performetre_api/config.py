@@ -15,7 +15,11 @@ from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 Environment = Literal["development", "test", "production"]
 
-_DEV_DATABASE_URL = "postgresql+psycopg://performetre:performetre_dev@localhost:5432/performetre"
+# İki veritabanı rolü (Faz 1):
+# - uygulama rolü `performetre_app`: yalnız veri okur/yazar; tablo sahibi değildir, RLS'yi aşamaz.
+# - sahip rol `performetre`: göçleri (Alembic) ve içe aktarma aracını çalıştırır.
+_DEV_DATABASE_URL = "postgresql+psycopg://performetre_app:performetre_app_dev@localhost:5432/performetre"
+_DEV_MIGRATION_DATABASE_URL = "postgresql+psycopg://performetre:performetre_dev@localhost:5432/performetre"
 
 
 class Settings(BaseSettings):
@@ -24,7 +28,12 @@ class Settings(BaseSettings):
     env: Environment = "development"
     app_name: str = "Performetre"
 
+    # API'nin bağlandığı rol (uygulama rolü).
     database_url: str = _DEV_DATABASE_URL
+    # Göç ve içe aktarma (sahip rol). API kapsayıcısına verilmez; ayrı `migrate` hizmeti kullanır.
+    migration_database_url: str = Field(default=_DEV_MIGRATION_DATABASE_URL, repr=False)
+    # Göçün yetki verdiği uygulama rolünün adı.
+    app_db_role: str = "performetre_app"
 
     # Oturum çerezleri ve CSRF token'ı için ek gizli değer (HMAC). Üretimde zorunlu.
     secret_key: str = Field(default="", repr=False)
@@ -62,7 +71,7 @@ class Settings(BaseSettings):
             problems: list[str] = []
             if len(self.secret_key) < 32:
                 problems.append("PERFORMETRE_SECRET_KEY en az 32 karakter olmalı")
-            if self.database_url == _DEV_DATABASE_URL:
+            if self.database_url in (_DEV_DATABASE_URL, _DEV_MIGRATION_DATABASE_URL):
                 problems.append("PERFORMETRE_DATABASE_URL verilmeli")
             if not self.cors_origins:
                 problems.append("PERFORMETRE_CORS_ORIGINS verilmeli (ör. https://app.performetre.com)")

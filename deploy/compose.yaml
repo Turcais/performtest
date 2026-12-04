@@ -4,6 +4,9 @@
 #   docker compose up -d --build
 #   docker compose run --rm api python -m performetre_api.cli create-superadmin --email ... --name "..."
 #
+# Veritabanında üç rol (db-init/10-roles.sh, ilk açılışta): postgres (yalnız kurulum), performetre (tablo sahibi;
+# yalnız tek seferlik `migrate` hizmeti kullanır) ve performetre_app (API; RLS'e tabi, DDL yapamaz).
+#
 # Dışarıya yalnız Caddy açılır (80/443). API ve web yalnız iç ağdadır: API'nin istemci IP'si
 # Caddy'nin yazdığı X-Forwarded-For'dan okunur; iç servislere dışarıdan ulaşılabilseydi bu başlık taklit edilebilirdi.
 name: performetre
@@ -14,33 +17,55 @@ services:
     restart: unless-stopped
     environment:
       POSTGRES_DB: performetre
-      POSTGRES_USER: performetre
+      POSTGRES_USER: postgres
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD .env dosyasında verilmeli}
       POSTGRES_INITDB_ARGS: --auth-host=scram-sha-256
+      PERFORMETRE_DB_OWNER_PASSWORD: ${PERFORMETRE_DB_OWNER_PASSWORD:?PERFORMETRE_DB_OWNER_PASSWORD .env dosyasında verilmeli}
+      PERFORMETRE_DB_APP_PASSWORD: ${PERFORMETRE_DB_APP_PASSWORD:?PERFORMETRE_DB_APP_PASSWORD .env dosyasında verilmeli}
     volumes:
       - pgdata:/var/lib/postgresql/data
+      - ./db-init:/docker-entrypoint-initdb.d:ro
     networks: [backend]
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U performetre -d performetre"]
+      test: ["CMD-SHELL", "pg_isready -U postgres -d performetre"]
       interval: 10s
       timeout: 5s
       retries: 10
 
-  api:
+  # Tek seferlik: göçleri tablo sahibi rolle uygular ve çıkar. API ancak bu başarıyla bitince başlar.
+  migrate:
     build:
-      context: ../apps/api
+      context: ..
+      dockerfile: apps/api/Dockerfile
     image: performetre-api:${PERFORMETRE_VERSION:-latest}
-    restart: unless-stopped
+    command: ["migrate"]
+    restart: "no"
     depends_on:
       db:
         condition: service_healthy
     environment:
-      PERFORMETRE_ENV: production
-      PERFORMETRE_DATABASE_URL: postgresql+psycopg://performetre:${POSTGRES_PASSWORD}@db:5432/performetre
-      PERFORMETRE_SECRET_KEY: ${PERFORMETRE_SECRET_KEY:?PERFORMETRE_SECRET_KEY .env dosyasında verilmeli (en az 32 karakter)}
-      PERFORMETRE_CORS_ORIGINS: https://${PERFORMETRE_DOMAIN:?PERFORMETRE_DOMAIN .env dosyasında verilmeli}
-      PERFORMETRE_TRUST_PROXY_HEADERS: "true"
-      PERFORMETRE_WORKERS: ${PERFORMETRE_WORKERS:-2}
+      <<: &api-env
+        PERFORMETRE_ENV: production
+        PERFORMETRE_DATABASE_URL: postgresql+psycopg://performetre_app:${PERFORMETRE_DB_APP_PASSWORD}@db:5432/performetre
+        PERFORMETRE_SECRET_KEY: ${PERFORMETRE_SECRET_KEY:?PERFORMETRE_SECRET_KEY .env dosyasında verilmeli (en az 32 karakter)}
+        PERFORMETRE_CORS_ORIGINS: https://${PERFORMETRE_DOMAIN:?PERFORMETRE_DOMAIN .env dosyasında verilmeli}
+        PERFORMETRE_TRUST_PROXY_HEADERS: "true"
+        PERFORMETRE_WORKERS: ${PERFORMETRE_WORKERS:-2}
+      PERFORMETRE_MIGRATION_DATABASE_URL: postgresql+psycopg://performetre:${PERFORMETRE_DB_OWNER_PASSWORD}@db:5432/performetre
+    networks: [backend]
+    read_only: true
+    tmpfs: [/tmp]
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+
+  api:
+    image: performetre-api:${PERFORMETRE_VERSION:-latest}
+    restart: unless-stopped
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    # Yalnız uygulama rolü: sahip rolün parolası bu kapsayıcıda yok. Rol RLS'i aşabiliyorsa API başlamaz.
+    environment: *api-env
     networks: [backend, frontend]
     read_only: true
     tmpfs: [/tmp]

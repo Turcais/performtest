@@ -6,18 +6,27 @@ Yönetim komutları.
 
     python -m performetre_api.cli seed-dev
         YALNIZ geliştirme: örnek kulüpler ve rol başına birer kullanıcı. Üretimde çalışmaz.
+
+    python -m performetre_api.cli import-xlsx --path <klasör> --club <kod> [--club-name "Ad"] [--apply]
+        Eski Ölçüt çalışma klasörünü (Genel ya da kulupler/<kod>/) bir kulübe aktarır.
+    python -m performetre_api.cli import-sqlite --path <olcut_yerli.db> [--apply]
+        Eski Flask API'nin SQLite veritabanını aktarır (kulüp başına).
+        İkisi de varsayılan olarak KURU çalışır: rapor + yazma denemesi, sonra geri alma.
+        --apply ile yazar. Raporda hata varsa hiç yazmaz. --report dosya.json ayrıntılı rapor yazar.
+        Tablo sahibi rolle (PERFORMETRE_MIGRATION_DATABASE_URL) bağlanır.
 """
 from __future__ import annotations
 
 import argparse
 import getpass
+import json
 import os
 import sys
 
 from sqlalchemy import select
 
 from .config import get_settings
-from .db import new_session
+from .db import RlsContext, new_session, set_rls_context
 from .models import Club, Membership, User
 from .security.passwords import hash_password, password_problems
 
@@ -88,6 +97,73 @@ def seed_dev() -> int:
         db.close()
 
 
+def _owner_session():
+    from sqlalchemy import create_engine
+    from sqlalchemy.orm import Session
+
+    engine = create_engine(get_settings().migration_database_url, connect_args={"options": "-c timezone=UTC"})
+    db = Session(bind=engine, autoflush=False, expire_on_commit=False)
+    set_rls_context(db, RlsContext.system())
+    return db
+
+
+def _print_report(plan, label: str) -> None:
+    rep = plan.report
+    print(f"\n== {label} → kulüp '{plan.club.code}'" + (f" ({plan.club.name})" if plan.club.name else ""))
+    for k, v in plan.counts().items():
+        print(f"   {k:<16} {v}")
+    for title, items in (("HATA", rep.errors), ("UYARI", rep.warnings), ("BİLGİ", rep.info)):
+        for m in items:
+            print(f"   [{title}] {m}")
+
+
+def run_import(plans, *, apply: bool, club_name: str | None = None, report_path: str | None = None,
+               notes: list[str] | None = None) -> int:
+    """Planları yazar (ya da kuru çalıştırır). Dönüş: 0 başarılı, 1 hata."""
+    from .legacy.writer import ImportRefused, write_plan
+
+    for n in notes or []:
+        print(f"[BİLGİ] {n}")
+    failed = False
+    summary = []
+    for plan in plans:
+        _print_report(plan, plan.source)
+        entry = {"club": plan.club.code, "counts": plan.counts(), "errors": plan.report.errors,
+                 "warnings": plan.report.warnings, "info": plan.report.info, "written": False}
+        summary.append(entry)
+        if plan.report.errors:
+            failed = True
+            continue
+        db = _owner_session()
+        try:
+            result = write_plan(db, plan, club_name=club_name)
+            if apply:
+                db.commit()
+                entry["written"] = True
+                print(f"   ✓ yazıldı (kulüp {'oluşturuldu' if result.club_created else 'mevcuttu'})")
+            else:
+                db.rollback()
+                print("   ✓ kuru çalıştırma: veritabanı kısıtlarıyla denendi, geri alındı (yazmak için --apply)")
+        except ImportRefused as e:
+            db.rollback()
+            failed = True
+            entry["errors"].append(str(e))
+            print(f"   [HATA] {e}")
+        except Exception as e:  # kısıt ihlali vb.: ayrıntıyı göster, hiçbir şey yazılmadı
+            db.rollback()
+            failed = True
+            entry["errors"].append(f"Veritabanı reddetti: {e.__class__.__name__}: {str(e).splitlines()[0]}")
+            print(f"   [HATA] {entry['errors'][-1]}")
+        finally:
+            db.close()
+    if report_path:
+        with open(report_path, "w", encoding="utf-8") as f:
+            json.dump({"apply": apply, "notes": notes or [], "clubs": summary}, f, ensure_ascii=False, indent=2)
+    if failed:
+        print("\nHata var: hiçbir şey yazılmadı (hatalı kulüpler)." if apply else "\nHata var: düzeltip yeniden deneyin.")
+    return 1 if failed else 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="performetre_api.cli")
     sub = parser.add_subparsers(dest="cmd", required=True)
@@ -95,9 +171,29 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--email", required=True)
     p.add_argument("--name", required=True)
     sub.add_parser("seed-dev")
+    p = sub.add_parser("import-xlsx")
+    p.add_argument("--path", required=True)
+    p.add_argument("--club", required=True, help="hedef kulüp kodu (ör. arslan-sk)")
+    p.add_argument("--club-name")
+    p.add_argument("--apply", action="store_true")
+    p.add_argument("--report")
+    p = sub.add_parser("import-sqlite")
+    p.add_argument("--path", required=True)
+    p.add_argument("--apply", action="store_true")
+    p.add_argument("--report")
     args = parser.parse_args(argv)
     if args.cmd == "create-superadmin":
         return create_superadmin(args.email, args.name, None)
+    if args.cmd == "import-xlsx":
+        from .legacy.xlsx_source import read_folder
+
+        return run_import([read_folder(args.path, args.club)], apply=args.apply, club_name=args.club_name,
+                          report_path=args.report)
+    if args.cmd == "import-sqlite":
+        from .legacy.sqlite_source import read_sqlite
+
+        plans, notes = read_sqlite(args.path)
+        return run_import(plans, apply=args.apply, report_path=args.report, notes=notes)
     return seed_dev()
 
 

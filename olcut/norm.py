@@ -456,18 +456,27 @@ def bilesik_z_hesapla(ad, z_sozlugu):
             "dislanan": dislanan, "notlar": notlar, "bilesen_sayisi": len(zler)}
 
 
-def sporcu_z_profili(df_test, sporcu):
+def _profil_satiri(sporcu):
+    """sporcular.xlsx'te "Ad Soyad" == sporcu olan ilk satır (sözlük) ya da boş sözlük."""
+    if not os.path.exists(veri_yolu(SPORCU_DOSYA)):
+        return {}
+    df_sp = pd.read_excel(veri_yolu(SPORCU_DOSYA))
+    esl = df_sp[df_sp["Ad"].astype(str) + " " + df_sp["Soyad"].astype(str) == sporcu]
+    return esl.iloc[0].to_dict() if not esl.empty else {}
+
+
+def sporcu_z_profili(df_test, sporcu, *, bilgi=None):
     """
     Sporcunun yaş bazlı normu olan her (test, değişken) için EN SON ölçümünün Z skoru.
     Dönen: {"hata": str|None, "satirlar": [..], "z_sozlugu": {..}, "eski_yas": bool}
     Z-Skor Profili sekmesi, radar ve ileride branş eşleştirmesi bu tek kaynağı kullanır.
+    bilgi: sporcunun profil satırı (sporcular.xlsx sütun adlarıyla sözlük). Verilmezse dosyadan okunur;
+    Performetre API'si kendi veritabanındaki satırı verir (dosyaya dokunulmaz).
     """
-    bilgi = {}
-    if os.path.exists(veri_yolu(SPORCU_DOSYA)):
-        df_sp = pd.read_excel(veri_yolu(SPORCU_DOSYA))
-        esl = df_sp[df_sp["Ad"].astype(str) + " " + df_sp["Soyad"].astype(str) == sporcu]
-        if not esl.empty:
-            bilgi = esl.iloc[0].to_dict()
+    if bilgi is not None:
+        bilgi = dict(bilgi)
+    else:
+        bilgi = _profil_satiri(sporcu)
     cinsiyet = str(bilgi.get("Cinsiyet", "")).strip()
     profil_yas = bilgi.get("Yaş")
     sonuc = {"hata": None, "satirlar": [], "z_sozlugu": {}, "eski_yas": False}

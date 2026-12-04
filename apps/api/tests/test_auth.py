@@ -199,17 +199,29 @@ def test_cannot_revoke_someone_elses_session(client, app):
 
 
 def test_audit_log_is_append_only():
+    """İki katman: uygulama rolünün UPDATE/DELETE yetkisi yok; tablo sahibine de tetikleyici izin vermez."""
     from performetre_api.db import new_session
     from performetre_api.models import AuditEvent
+
+    from .conftest import owner_session
 
     db = new_session()
     db.add(AuditEvent(action="x", outcome="success"))
     db.commit()
-    with pytest.raises(Exception, match="append-only"):
-        db.execute(text("DELETE FROM audit_events"))
-        db.commit()
-    db.rollback()
+    for sql in ("DELETE FROM audit_events", "UPDATE audit_events SET action = 'y'"):
+        with pytest.raises(Exception, match="permission denied"):
+            db.execute(text(sql))
+        db.rollback()
     db.close()
+
+    owner = owner_session()
+    try:
+        for sql in ("DELETE FROM audit_events", "UPDATE audit_events SET action = 'y'"):
+            with pytest.raises(Exception, match="append-only"):
+                owner.execute(text(sql))
+            owner.rollback()
+    finally:
+        owner.close()
 
 
 @pytest.mark.parametrize(

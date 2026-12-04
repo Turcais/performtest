@@ -1,22 +1,27 @@
-# Performetre API — üretim imajı.
-# Derleme: docker build -t performetre-api apps/api
+# Performetre API — üretim imajı. Bağlam depo köküdür (bilimsel motor `olcut/` ve `veri/` de girer):
+#   docker build -f apps/api/Dockerfile -t performetre-api .
 FROM python:3.13-slim AS base
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PIP_NO_CACHE_DIR=1 \
-    PIP_DISABLE_PIP_VERSION_CHECK=1
+    PIP_DISABLE_PIP_VERSION_CHECK=1 \
+    PERFORMETRE_ENGINE_ROOT=/app/engine
 
 WORKDIR /app
 
 # Önce yalnız kilit dosyası: bağımlılık katmanı kod değişince yeniden kurulmaz.
-COPY requirements.lock.txt ./
+COPY apps/api/requirements.lock.txt ./
 RUN pip install --no-deps -r requirements.lock.txt
 
-COPY pyproject.toml alembic.ini ./
-COPY migrations ./migrations
-COPY performetre_api ./performetre_api
-COPY docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
+# Bilimsel motor (Ölçüt çekirdeği): değiştirilmeden, salt okunur.
+COPY olcut /app/engine/olcut
+COPY veri /app/engine/veri
+
+COPY apps/api/pyproject.toml apps/api/alembic.ini ./
+COPY apps/api/migrations ./migrations
+COPY apps/api/performetre_api ./performetre_api
+COPY apps/api/docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
 RUN pip install --no-deps . \
  && chmod 0755 /usr/local/bin/docker-entrypoint.sh \
  && useradd --system --uid 10001 --no-create-home --shell /usr/sbin/nologin performetre

@@ -2,8 +2,8 @@
 from __future__ import annotations
 
 import uuid
-from datetime import datetime
-from typing import Literal
+from datetime import date, datetime
+from typing import Annotated, Any, Literal
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
 
@@ -218,3 +218,63 @@ class DashboardOut(BaseModel):
     user: MeOut
     overview: OverviewOut | None
     recent_activity: list[AuditEventOut]
+
+
+# ── Faz 1: sporcu, sonuç, motor ─────────────────────────────────────────────
+
+
+class AthleteOut(OutModel):
+    id: uuid.UUID
+    club_id: uuid.UUID
+    first_name: str
+    last_name: str
+    sex: Literal["female", "male"]
+    birth_date: date | None
+    profile_age: float | None
+    sport: str
+    level: str
+    group_name: str
+    height_cm: float | None
+    weight_kg: float | None
+    archived_at: datetime | None
+
+
+class AthleteListOut(BaseModel):
+    items: list[AthleteOut]
+    total: int
+
+
+class SessionRefOut(OutModel):
+    id: uuid.UUID
+    name: str
+    held_on: date | None
+
+
+class ResultOut(BaseModel):
+    id: uuid.UUID
+    test_name: str
+    category: str
+    battery: str
+    measured_on: date
+    age_at_test: float | None
+    session: SessionRefOut | None
+    measures: dict[str, Any]
+    notes: str
+
+
+MeasureValue = Annotated[float | Annotated[str, Field(max_length=100)], Field(union_mode="left_to_right")]
+
+
+class EvaluateIn(StrictModel):
+    """Bir ölçümü kaydetmeden değerlendirir: türetilen değerler ve olağandışı değer uyarıları."""
+
+    test_name: str = Field(min_length=1, max_length=300)
+    measured_on: date
+    values: dict[Annotated[str, Field(min_length=1, max_length=200)], MeasureValue] = Field(max_length=100)
+
+
+class EvaluateOut(BaseModel):
+    derived: dict[str, Any]
+    derived_notes: list[str]
+    age_at_test: float | None
+    warnings: list[str]

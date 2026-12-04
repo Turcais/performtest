@@ -839,6 +839,434 @@
           }
         }
       }
+    },
+    "/api/v1/clubs/{club_id}/athletes": {
+      "get": {
+        "tags": [
+          "athletes"
+        ],
+        "summary": "List Athletes",
+        "description": "Kulübün sporcuları. Veli yalnız bağlı olduğu sporcuları görür (veritabanı süzer).",
+        "operationId": "list_athletes_api_v1_clubs__club_id__athletes_get",
+        "parameters": [
+          {
+            "name": "club_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Club Id"
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 100
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Q"
+            }
+          },
+          {
+            "name": "include_archived",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Include Archived"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 500,
+              "minimum": 1,
+              "default": 100,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100000,
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AthleteListOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/athletes/{athlete_id}": {
+      "get": {
+        "tags": [
+          "athletes"
+        ],
+        "summary": "Get Athlete",
+        "operationId": "get_athlete_api_v1_athletes__athlete_id__get",
+        "parameters": [
+          {
+            "name": "athlete_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Athlete Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AthleteOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/athletes/{athlete_id}/results": {
+      "get": {
+        "tags": [
+          "athletes"
+        ],
+        "summary": "Athlete Results",
+        "description": "Silinmemiş sonuçlar, en yeniden eskiye.",
+        "operationId": "athlete_results_api_v1_athletes__athlete_id__results_get",
+        "parameters": [
+          {
+            "name": "athlete_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Athlete Id"
+            }
+          },
+          {
+            "name": "test_name",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 300
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Test Name"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ResultOut"
+                  },
+                  "title": "Response Athlete Results Api V1 Athletes  Athlete Id  Results Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/athletes/{athlete_id}/profile": {
+      "get": {
+        "tags": [
+          "athletes"
+        ],
+        "summary": "Athlete Profile",
+        "description": "Bilimsel profil (antrenör görünümü): Z profili, bileşik Z, branş eşleştirmesi, ilgi × fiziksel pencere,\ngelişim, grup içi konum, sınır notları. Eski `rapor_verisi` ile aynı hesap; anahtarlar motorunkiler.\nVeli görünümü (veli dili kuralları) Faz 3'te raporla gelir; burada yalnız personel.",
+        "operationId": "athlete_profile_api_v1_athletes__athlete_id__profile_get",
+        "parameters": [
+          {
+            "name": "athlete_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Athlete Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Athlete Profile Api V1 Athletes  Athlete Id  Profile Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/athletes/{athlete_id}/evaluate": {
+      "post": {
+        "tags": [
+          "athletes"
+        ],
+        "summary": "Evaluate",
+        "description": "Ölçümü kaydetmeden değerlendirir: türetilen değerler, ölçüm yaşı, olağandışı değer uyarısı (engel değil).",
+        "operationId": "evaluate_api_v1_athletes__athlete_id__evaluate_post",
+        "parameters": [
+          {
+            "name": "athlete_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Athlete Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EvaluateIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EvaluateOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/norms/lookup": {
+      "get": {
+        "tags": [
+          "athletes"
+        ],
+        "summary": "Norm Lookup",
+        "description": "Yayımlanmış yaş/cinsiyet normundan persentil ve Z. Norm yoksa `norm: null`.",
+        "operationId": "norm_lookup_api_v1_norms_lookup_get",
+        "parameters": [
+          {
+            "name": "test_name",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300,
+              "title": "Test Name"
+            }
+          },
+          {
+            "name": "variable",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200,
+              "title": "Variable"
+            }
+          },
+          {
+            "name": "age",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "number",
+              "maximum": 110,
+              "minimum": 2,
+              "title": "Age"
+            }
+          },
+          {
+            "name": "sex",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "enum": [
+                "female",
+                "male"
+              ],
+              "type": "string",
+              "title": "Sex"
+            }
+          },
+          {
+            "name": "value",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "number",
+              "title": "Value"
+            }
+          },
+          {
+            "name": "birth_date",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Birth Date"
+            }
+          },
+          {
+            "name": "measured_on",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Measured On"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Norm Lookup Api V1 Norms Lookup Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -922,6 +1350,143 @@
           "memberships"
         ],
         "title": "AdminUserOut"
+      },
+      "AthleteListOut": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/AthleteOut"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "total"
+        ],
+        "title": "AthleteListOut"
+      },
+      "AthleteOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "club_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Club Id"
+          },
+          "first_name": {
+            "type": "string",
+            "title": "First Name"
+          },
+          "last_name": {
+            "type": "string",
+            "title": "Last Name"
+          },
+          "sex": {
+            "type": "string",
+            "enum": [
+              "female",
+              "male"
+            ],
+            "title": "Sex"
+          },
+          "birth_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Birth Date"
+          },
+          "profile_age": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Profile Age"
+          },
+          "sport": {
+            "type": "string",
+            "title": "Sport"
+          },
+          "level": {
+            "type": "string",
+            "title": "Level"
+          },
+          "group_name": {
+            "type": "string",
+            "title": "Group Name"
+          },
+          "height_cm": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Height Cm"
+          },
+          "weight_kg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Weight Kg"
+          },
+          "archived_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Archived At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "club_id",
+          "first_name",
+          "last_name",
+          "sex",
+          "birth_date",
+          "profile_age",
+          "sport",
+          "level",
+          "group_name",
+          "height_cm",
+          "weight_kg",
+          "archived_at"
+        ],
+        "title": "AthleteOut"
       },
       "AuditEventOut": {
         "properties": {
@@ -1274,6 +1839,92 @@
         ],
         "title": "DashboardOut"
       },
+      "EvaluateIn": {
+        "properties": {
+          "test_name": {
+            "type": "string",
+            "maxLength": 300,
+            "minLength": 1,
+            "title": "Test Name"
+          },
+          "measured_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Measured On"
+          },
+          "values": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "string",
+                  "maxLength": 100
+                }
+              ]
+            },
+            "propertyNames": {
+              "maxLength": 200,
+              "minLength": 1
+            },
+            "type": "object",
+            "maxProperties": 100,
+            "title": "Values"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "test_name",
+          "measured_on",
+          "values"
+        ],
+        "title": "EvaluateIn",
+        "description": "Bir ölçümü kaydetmeden değerlendirir: türetilen değerler ve olağandışı değer uyarıları."
+      },
+      "EvaluateOut": {
+        "properties": {
+          "derived": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Derived"
+          },
+          "derived_notes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Derived Notes"
+          },
+          "age_at_test": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Age At Test"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Warnings"
+          }
+        },
+        "type": "object",
+        "required": [
+          "derived",
+          "derived_notes",
+          "age_at_test",
+          "warnings"
+        ],
+        "title": "EvaluateOut"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -1574,6 +2225,75 @@
         ],
         "title": "PasswordChangeIn"
       },
+      "ResultOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "test_name": {
+            "type": "string",
+            "title": "Test Name"
+          },
+          "category": {
+            "type": "string",
+            "title": "Category"
+          },
+          "battery": {
+            "type": "string",
+            "title": "Battery"
+          },
+          "measured_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Measured On"
+          },
+          "age_at_test": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Age At Test"
+          },
+          "session": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SessionRefOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "measures": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Measures"
+          },
+          "notes": {
+            "type": "string",
+            "title": "Notes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "test_name",
+          "category",
+          "battery",
+          "measured_on",
+          "age_at_test",
+          "session",
+          "measures",
+          "notes"
+        ],
+        "title": "ResultOut"
+      },
       "SessionOut": {
         "properties": {
           "id": {
@@ -1632,6 +2352,38 @@
           "user_agent"
         ],
         "title": "SessionOut"
+      },
+      "SessionRefOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "held_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Held On"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "held_on"
+        ],
+        "title": "SessionRefOut"
       },
       "TemporaryPasswordOut": {
         "properties": {

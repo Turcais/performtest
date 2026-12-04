@@ -2,7 +2,10 @@
 Test altyapısı: gerçek PostgreSQL (performetre_test), şema Alembic göçüyle kurulur
 (göçün kendisi de test edilmiş olur); her testten önce tablolar boşaltılır.
 
-Veritabanı adresi: PERFORMETRE_TEST_DATABASE_URL (varsayılan yerel geliştirme).
+Üretimdeki gibi iki rol: uygulama (API) `performetre_app` ile bağlanır ve RLS'e tabidir;
+şema, temizlik ve test verisi kurulumu tablo sahibi `performetre` ile yapılır.
+
+Adresler: PERFORMETRE_TEST_DATABASE_URL (sahip) ve PERFORMETRE_TEST_APP_DATABASE_URL (uygulama).
 """
 from __future__ import annotations
 
@@ -16,9 +19,14 @@ TEST_DB = os.environ.get(
     "PERFORMETRE_TEST_DATABASE_URL",
     "postgresql+psycopg://performetre:performetre_dev@localhost:5432/performetre_test",
 )
+TEST_APP_DB = os.environ.get(
+    "PERFORMETRE_TEST_APP_DATABASE_URL",
+    "postgresql+psycopg://performetre_app:performetre_app_dev@localhost:5432/performetre_test",
+)
 os.environ.update(
     PERFORMETRE_ENV="test",
-    PERFORMETRE_DATABASE_URL=TEST_DB,
+    PERFORMETRE_DATABASE_URL=TEST_APP_DB,
+    PERFORMETRE_MIGRATION_DATABASE_URL=TEST_DB,
     PERFORMETRE_COOKIE_SECURE="false",
     PERFORMETRE_SECRET_KEY="test-secret-key-that-is-long-enough-0123456789",
     PERFORMETRE_CORS_ORIGINS="http://localhost:3000",
@@ -27,9 +35,10 @@ os.environ.update(
 from alembic import command  # noqa: E402
 from alembic.config import Config  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
-from sqlalchemy import text  # noqa: E402
+from sqlalchemy import create_engine, text  # noqa: E402
+from sqlalchemy.orm import Session  # noqa: E402
 
-from performetre_api.db import get_engine, new_session  # noqa: E402
+from performetre_api.db import RlsContext, get_engine, new_session, set_rls_context  # noqa: E402
 from performetre_api.main import create_app  # noqa: E402
 from performetre_api.models import Club, Membership, User  # noqa: E402
 from performetre_api.security.passwords import hash_password  # noqa: E402
@@ -46,10 +55,23 @@ def _schema() -> None:
     command.upgrade(cfg, "head")
 
 
+_owner_engine = create_engine(TEST_DB, connect_args={"options": "-c timezone=UTC"})
+
+ALL_TABLES = ("change_log, interest_surveys, test_results, test_sessions, studies, guardianships, athletes, "
+              "audit_events, login_attempts, auth_sessions, memberships, clubs, users")
+
+
+def owner_session() -> Session:
+    """Tablo sahibi rolle, sistem bağlamında oturum: test verisi kurmak ve doğrulamak için (RLS FORCE)."""
+    db = Session(bind=_owner_engine, autoflush=False, expire_on_commit=False)
+    set_rls_context(db, RlsContext.system())
+    return db
+
+
 @pytest.fixture(autouse=True)
 def _clean() -> None:
-    with get_engine().begin() as con:
-        con.execute(text("TRUNCATE audit_events, login_attempts, auth_sessions, memberships, clubs, users RESTART IDENTITY CASCADE"))
+    with _owner_engine.begin() as con:
+        con.execute(text(f"TRUNCATE {ALL_TABLES} RESTART IDENTITY CASCADE"))
 
 
 @pytest.fixture

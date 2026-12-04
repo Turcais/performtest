@@ -1,5 +1,12 @@
+# İzin listesi: imaja yalnız aşağıdakiler girer (bağlam depo kökü). Veri dosyaları, .env, testler girmez.
+*
+!apps/api/requirements.lock.txt
+!apps/api/pyproject.toml
+!apps/api/alembic.ini
+!apps/api/migrations
+!apps/api/performetre_api
+!apps/api/docker-entrypoint.sh
+!olcut
+!veri
 **/__pycache__
 **/*.pyc
-.pytest_cache
-.env
-tests

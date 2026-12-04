@@ -5,9 +5,8 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import text
 
-from performetre_api.db import new_session
 
-from .conftest import PASSWORD, audit_actions, login, make_club, make_user
+from .conftest import PASSWORD, audit_actions, login, make_club, make_user, owner_session
 
 ADMIN_ENDPOINTS = [
     ("GET", "/api/v1/admin/overview"),
@@ -184,7 +183,7 @@ def test_overview_security_counts_come_from_audit_log(admin, app):
         assert r.status_code == 401
     coach = login(TestClient(app), "c@example.org")
     assert coach.get("/api/v1/admin/overview").status_code == 403
-    with new_session() as db:
+    with owner_session() as db:  # TRUNCATE yalnız tablo sahibine açık
         db.execute(text("TRUNCATE login_attempts"))
         db.commit()
     ov = admin.get("/api/v1/admin/overview").json()

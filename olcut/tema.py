@@ -10,7 +10,6 @@ Bölme Aşama 2: uygulama.py'den birebir taşındı (davranış değişmedi).
 """
 import html as _html
 import os
-import streamlit as st
 
 
 UYGULAMA_ADI = "Ölçüt"                                   # Paket 11 kimlik kararı (Ertuğrul, 15.10.2026)
@@ -691,5 +690,6 @@ def config_toml_yaz(klasor=".streamlit"):
 
 def tasarimi_uygula():
     """CSS'i sayfaya basar; config.toml'u simgelerden yazar (tema bir sonraki açılışta etkinleşir)."""
+    import streamlit as st     # tembel: motor (norm, analiz) Streamlit'siz de içe aktarılabilsin (Performetre API)
     st.markdown(TEMA_CSS, unsafe_allow_html=True)
     config_toml_yaz()          # yazılamıyorsa CSS yine uygulanır

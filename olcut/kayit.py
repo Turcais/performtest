@@ -8,7 +8,6 @@ Bölme Aşama 2: uygulama.py'den birebir taşındı (davranış değişmedi).
 import os
 import pandas as pd
 import re
-import streamlit as st
 from datetime import date
 from veri.metinler import DUNYA_REKORU
 from olcut.analiz import BILINEN_BIRIMLER
@@ -281,6 +280,7 @@ def sporcu_form_hatalari(yas, boy, kilo):
 
 def _sporcu_formunu_temizle():
     """'Başka sporcu ekle': formun alanlarını boşaltır."""
+    import streamlit as st     # tembel: kayıt mantığı Streamlit'siz de içe aktarılabilsin (Performetre API)
     for k in SPORCU_FORM_ALANLARI:
         st.session_state.pop(k, None)
 

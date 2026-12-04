@@ -23,7 +23,7 @@ from sqlalchemy.orm import Session, selectinload
 
 from . import audit
 from .config import Settings, get_settings
-from .db import get_db
+from .db import RlsContext, get_db, set_rls_context
 from .errors import ApiError, forbidden, unauthorized
 from .models import AuthSession, ClubRole, Membership, User
 from .security.tokens import constant_time_equals, csrf_token_for, hash_token, new_session_token
@@ -74,6 +74,13 @@ class Principal:
             return True
         role = self.roles.get(club_id)
         return role is not None and ROLE_RANK[role] >= ROLE_RANK[minimum.value]
+
+    def rls_context(self) -> RlsContext:
+        """Veritabanı satır süzgecinin göreceği kimlik (bkz. göç 0002)."""
+        staff = frozenset(c for c, r in self.roles.items() if ROLE_RANK[r] >= ROLE_RANK[ClubRole.COACH.value])
+        parent = frozenset(c for c, r in self.roles.items() if r == ClubRole.PARENT.value)
+        return RlsContext(user_id=self.id, staff_club_ids=staff, parent_club_ids=parent,
+                          superadmin=self.is_superadmin)
 
 
 # ── Oturum oluşturma / sonlandırma ─────────────────────────────────────────
@@ -154,7 +161,7 @@ def _load_principal(request: Request, db: Session) -> Principal | None:
     session = db.scalars(
         select(AuthSession)
         .where(AuthSession.token_hash == hash_token(token))
-        .options(selectinload(AuthSession.user).selectinload(User.memberships))
+        .options(selectinload(AuthSession.user).selectinload(User.memberships).selectinload(Membership.club))
     ).one_or_none()
     if session is None:
         return None
@@ -175,7 +182,8 @@ def _load_principal(request: Request, db: Session) -> Principal | None:
         session.last_seen_at = now
         db.commit()
 
-    roles = {m.club_id: m.role for m in session.user.memberships}
+    # Arşivlenmiş kulübün üyeliği yetki vermez (eski uygulamada da arşivli kulübe geçilemiyordu).
+    roles = {m.club_id: m.role for m in session.user.memberships if m.club.archived_at is None}
     return Principal(user=session.user, session=session, via=via, roles=roles)
 
 
@@ -190,6 +198,8 @@ def current_principal(request: Request, db: Annotated[Session, Depends(get_db)])
     if principal.user.must_change_password and request.url.path not in _PASSWORD_CHANGE_ALLOWED:
         raise forbidden("auth.password_change_required")
     request.state.principal = principal
+    # Veritabanı da aynı kimlikle süzer (RLS): uygulama katmanında unutulan bir kulüp süzgeci veri sızdırmaz.
+    set_rls_context(db, principal.rls_context())
     return principal
 
 

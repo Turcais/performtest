@@ -15,6 +15,13 @@ dependencies = [
   "pydantic>=2.8",
   "pydantic-settings>=2.4",
   "email-validator>=2.2",
+  # Bilimsel motor (olcut/) ve eski veri içe aktarma. Sürümler eski uygulamayla (requirements.txt)
+  # aynı tutulur: norm/Z/branş çıktıları bit düzeyinde aynı kalsın (regresyon testi denetler).
+  "pandas==3.0.3",
+  "numpy==2.4.6",
+  "openpyxl==3.1.5",
+  # Eski zaman damgaları Europe/Istanbul; ince imajda sistem saat dilimi verisi olmayabilir.
+  "tzdata>=2024.1",
 ]
 
 [project.optional-dependencies]

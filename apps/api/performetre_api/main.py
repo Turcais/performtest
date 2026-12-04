@@ -7,15 +7,41 @@ Belgeler:    /api/docs (yalnız geliştirme ortamında)
 from __future__ import annotations
 
 import logging
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from . import __version__
 from .config import get_settings
+from .db import database_role_problems, get_engine
 from .errors import install_error_handlers
 from .middleware import RequestContextMiddleware
-from .routers import admin, auth, system
+from .routers import admin, athletes, auth, system
+
+
+log = logging.getLogger("performetre.startup")
+
+
+@asynccontextmanager
+async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+    """Açılışta veritabanı rolünü denetler: üretimde RLS'i aşabilecek bir rolle API başlamaz."""
+    settings = get_settings()
+    try:
+        with get_engine().connect() as conn:
+            problems = database_role_problems(conn)
+    except Exception:
+        if settings.is_production:
+            raise
+        log.warning("Veritabanına ulaşılamadı; rol denetimi atlandı (geliştirme).")
+        problems = []
+    if problems:
+        message = "Güvensiz veritabanı rolü: " + "; ".join(problems)
+        if settings.is_production:
+            raise RuntimeError(message)
+        log.warning(message)
+    yield
 
 
 def create_app() -> FastAPI:
@@ -29,6 +55,7 @@ def create_app() -> FastAPI:
         docs_url="/api/docs" if docs else None,
         redoc_url=None,
         openapi_url="/api/openapi.json" if docs else None,
+        lifespan=lifespan,
     )
     install_error_handlers(app)
 
@@ -48,6 +75,7 @@ def create_app() -> FastAPI:
     app.include_router(system.router)
     app.include_router(auth.router)
     app.include_router(admin.router)
+    app.include_router(athletes.router)
     return app
 
 

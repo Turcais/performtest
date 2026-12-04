@@ -1,5 +1,11 @@
 """
-Faz 0 veri modeli: kimlik, kulüp, üyelik, oturum, giriş denemesi, denetim kaydı.
+Veri modeli.
+
+Faz 0: kimlik, kulüp, üyelik, oturum, giriş denemesi, denetim kaydı.
+Faz 1: sporcu, veli bağı, ölçüm oturumu, test sonucu, ilgi anketi, çalışma (tez deseni),
+değişiklik kaydı. Bu tablolar kulübe aittir ve PostgreSQL satır düzeyi güvenliğiyle
+(RLS, `migrations/versions/0002_*`) yalıtılır: uygulama katmanında bir süzgeç unutulsa
+bile başka kulübün satırı dönmez.
 
 İlkeler
 - Birincil anahtarlar UUID (sporcu adına bağlı eski kimlik hatası tekrarlanmaz).
@@ -11,23 +17,27 @@ from __future__ import annotations
 
 import enum
 import uuid
-from datetime import datetime
+from datetime import date, datetime
+from decimal import Decimal
 
 from sqlalchemy import (
     BigInteger,
     Boolean,
     CheckConstraint,
+    Date,
     DateTime,
     ForeignKey,
+    ForeignKeyConstraint,
     Index,
     LargeBinary,
+    Numeric,
     String,
     Text,
     UniqueConstraint,
     func,
     text,
 )
-from sqlalchemy.dialects.postgresql import INET, JSONB, UUID
+from sqlalchemy.dialects.postgresql import INET, JSON, JSONB, UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from .db import Base
@@ -185,4 +195,232 @@ class AuditEvent(Base):
         Index("ix_audit_events_actor", "actor_user_id", "occurred_at"),
         Index("ix_audit_events_club", "club_id", "occurred_at"),
         Index("ix_audit_events_action", "action", "occurred_at"),
+    )
+
+
+# ── Faz 1: kulübe ait veriler ──────────────────────────────────────────────
+
+SEXES = ("female", "male")
+
+
+def _club_fk() -> Mapped[uuid.UUID]:
+    return mapped_column(ForeignKey("clubs.id", ondelete="RESTRICT"), nullable=False)
+
+
+def _created_in_order() -> Mapped[datetime]:
+    """
+    Satır başına ilerleyen zaman (clock_timestamp): aynı işlemde yazılan satırların sırası korunur
+    (now() işlem boyunca sabittir). Motor satırları kayıt sırasıyla okur.
+    """
+    return mapped_column(DateTime(timezone=True), nullable=False, server_default=text("clock_timestamp()"))
+
+
+def _updated_at() -> Mapped[datetime]:
+    return mapped_column(DateTime(timezone=True), nullable=False, server_default=func.now(), onupdate=func.now())
+
+
+class Athlete(Base):
+    """
+    Sporcu. Kimlik UUID'dir; ad yalnız gösterim içindir (eski sistemde ad kimlikti — O1).
+    `profile_age` eski kayıttaki sabit "Yaş"tır: ölçüm yaşı için tek başına kullanılmaz (38p),
+    önce ölçüm satırındaki yaş, sonra doğum tarihi.
+    """
+
+    __tablename__ = "athletes"
+
+    id: Mapped[uuid.UUID] = _uuid_pk()
+    club_id: Mapped[uuid.UUID] = _club_fk()
+    first_name: Mapped[str] = mapped_column(String(100), nullable=False)
+    last_name: Mapped[str] = mapped_column(String(100), nullable=False, server_default=text("''"))
+    sex: Mapped[str] = mapped_column(String(6), nullable=False)
+    birth_date: Mapped[date | None] = mapped_column(Date)
+    profile_age: Mapped[Decimal | None] = mapped_column(Numeric(4, 1))
+    sport: Mapped[str] = mapped_column(String(120), nullable=False, server_default=text("''"))
+    level: Mapped[str] = mapped_column(String(120), nullable=False, server_default=text("''"))
+    height_cm: Mapped[Decimal | None] = mapped_column(Numeric(5, 1))
+    weight_kg: Mapped[Decimal | None] = mapped_column(Numeric(5, 1))
+    weekly_training: Mapped[str] = mapped_column(String(120), nullable=False, server_default=text("''"))
+    training_info_date: Mapped[date | None] = mapped_column(Date)
+    group_name: Mapped[str] = mapped_column(String(120), nullable=False, server_default=text("''"))
+    # Eski kaynaktaki tam ad ("Ad Soyad"): göçte eşleştirme ve iz sürme için.
+    legacy_name: Mapped[str] = mapped_column(String(220), nullable=False, server_default=text("''"))
+    # Tanınmayan kaynak sütunları kaybolmasın diye.
+    extra: Mapped[dict] = mapped_column(JSONB, nullable=False, server_default=text("'{}'::jsonb"))
+    archived_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    created_at: Mapped[datetime] = _created_in_order()
+    updated_at: Mapped[datetime] = _updated_at()
+
+    __table_args__ = (
+        UniqueConstraint("id", "club_id", name="uq_athletes_id_club"),
+        CheckConstraint(f"sex IN {SEXES!r}", name="sex_valid"),
+        CheckConstraint("length(trim(first_name)) > 0", name="first_name_not_blank"),
+        CheckConstraint("birth_date IS NULL OR birth_date BETWEEN DATE '1900-01-01' AND DATE '2100-01-01'", name="birth_date_sane"),
+        CheckConstraint("height_cm IS NULL OR height_cm BETWEEN 30 AND 260", name="height_sane"),
+        CheckConstraint("weight_kg IS NULL OR weight_kg BETWEEN 5 AND 300", name="weight_sane"),
+        CheckConstraint("profile_age IS NULL OR profile_age BETWEEN 2 AND 110", name="profile_age_sane"),
+        CheckConstraint("jsonb_typeof(extra) = 'object'", name="extra_object"),
+        Index("ix_athletes_club_name", "club_id", func.lower(last_name), func.lower(first_name)),
+    )
+
+
+class Guardianship(Base):
+    """Veli ↔ sporcu bağı. Veli yalnız bağlı olduğu sporcuyu görür (RLS de uygular)."""
+
+    __tablename__ = "guardianships"
+
+    id: Mapped[uuid.UUID] = _uuid_pk()
+    club_id: Mapped[uuid.UUID] = _club_fk()
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    athlete_id: Mapped[uuid.UUID] = mapped_column(nullable=False)
+    created_at: Mapped[datetime] = _created_at()
+
+    __table_args__ = (
+        ForeignKeyConstraint(["athlete_id", "club_id"], ["athletes.id", "athletes.club_id"],
+                             name="fk_guardianships_athlete_club", ondelete="CASCADE"),
+        UniqueConstraint("user_id", "athlete_id", name="uq_guardianships_user_athlete"),
+        Index("ix_guardianships_athlete", "athlete_id"),
+    )
+
+
+class Study(Base):
+    """Çalışma (tez deseni): gruplar, ölçüm zamanları, sıralı testler — `design` içinde."""
+
+    __tablename__ = "studies"
+
+    id: Mapped[uuid.UUID] = _uuid_pk()
+    club_id: Mapped[uuid.UUID] = _club_fk()
+    name: Mapped[str] = mapped_column(String(200), nullable=False)
+    design: Mapped[dict] = mapped_column(JSONB, nullable=False, server_default=text("'{}'::jsonb"))
+    created_at: Mapped[datetime] = _created_at()
+    updated_at: Mapped[datetime] = _updated_at()
+
+    __table_args__ = (
+        UniqueConstraint("id", "club_id", name="uq_studies_id_club"),
+        Index("uq_studies_club_name", "club_id", func.lower(name), unique=True),
+        CheckConstraint("length(trim(name)) > 0", name="name_not_blank"),
+        CheckConstraint("jsonb_typeof(design) = 'object'", name="design_object"),
+    )
+
+
+class TestSession(Base):
+    """Ölçüm oturumu (test günü). Eski sistemde yalnız addı ("çalışma · zaman")."""
+
+    __test__ = False  # pytest bunu test sınıfı sanmasın
+    __tablename__ = "test_sessions"
+
+    id: Mapped[uuid.UUID] = _uuid_pk()
+    club_id: Mapped[uuid.UUID] = _club_fk()
+    name: Mapped[str] = mapped_column(String(200), nullable=False)
+    held_on: Mapped[date | None] = mapped_column(Date)
+    location: Mapped[str] = mapped_column(String(200), nullable=False, server_default=text("''"))
+    administrator: Mapped[str] = mapped_column(String(200), nullable=False, server_default=text("''"))
+    study_id: Mapped[uuid.UUID | None] = mapped_column()
+    created_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
+    created_at: Mapped[datetime] = _created_at()
+
+    __table_args__ = (
+        UniqueConstraint("id", "club_id", name="uq_test_sessions_id_club"),
+        Index("uq_test_sessions_club_name", "club_id", func.lower(name), unique=True),
+        ForeignKeyConstraint(["study_id", "club_id"], ["studies.id", "studies.club_id"],
+                             name="fk_test_sessions_study_club", ondelete="RESTRICT"),
+        CheckConstraint("length(trim(name)) > 0", name="name_not_blank"),
+    )
+
+
+class TestResult(Base):
+    """
+    Bir sporcuya bir testin bir kez uygulanışı (eski tablodaki bir satır).
+
+    `measures`: değişken adı → sayı ya da metin (ör. {"Deneme 1 (cm)": 24, "En İyi Değer (cm)": 26}).
+    Türü JSONB değil JSON: anahtar SIRASI korunur (JSONB yeniden sıralar). Bilimsel motor değişkenleri
+    sütun sırasıyla dolaşır; sıra eski tablodaki gibi kalmalı (motor regresyon testi denetler).
+    Değişken adları test kataloğundakiyle aynıdır; bilimsel motor bu satırı olduğu gibi okur.
+    Silme yumuşaktır (`deleted_at`): değişiklik kaydı ve geri alma için satır kalır.
+    """
+
+    __test__ = False
+    __tablename__ = "test_results"
+
+    id: Mapped[uuid.UUID] = _uuid_pk()
+    club_id: Mapped[uuid.UUID] = _club_fk()
+    athlete_id: Mapped[uuid.UUID] = mapped_column(nullable=False)
+    session_id: Mapped[uuid.UUID | None] = mapped_column()
+    test_name: Mapped[str] = mapped_column(String(300), nullable=False)
+    category: Mapped[str] = mapped_column(String(200), nullable=False, server_default=text("''"))
+    battery: Mapped[str] = mapped_column(String(200), nullable=False, server_default=text("''"))
+    branch: Mapped[str] = mapped_column(String(200), nullable=False, server_default=text("''"))
+    measured_on: Mapped[date] = mapped_column(Date, nullable=False)
+    age_at_test: Mapped[Decimal | None] = mapped_column(Numeric(4, 1))
+    notes: Mapped[str] = mapped_column(Text, nullable=False, server_default=text("''"))
+    location: Mapped[str] = mapped_column(String(200), nullable=False, server_default=text("''"))
+    administrator: Mapped[str] = mapped_column(String(200), nullable=False, server_default=text("''"))
+    measures: Mapped[dict] = mapped_column(JSON, nullable=False)
+    source: Mapped[str] = mapped_column(String(80), nullable=False, server_default=text("'api'"))
+    source_row: Mapped[int | None] = mapped_column()
+    created_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
+    created_at: Mapped[datetime] = _created_in_order()
+    updated_at: Mapped[datetime] = _updated_at()
+    deleted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    deleted_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
+
+    __table_args__ = (
+        ForeignKeyConstraint(["athlete_id", "club_id"], ["athletes.id", "athletes.club_id"],
+                             name="fk_test_results_athlete_club", ondelete="RESTRICT"),
+        ForeignKeyConstraint(["session_id", "club_id"], ["test_sessions.id", "test_sessions.club_id"],
+                             name="fk_test_results_session_club", ondelete="RESTRICT"),
+        CheckConstraint("json_typeof(measures) = 'object'", name="measures_object"),
+        CheckConstraint("length(trim(test_name)) > 0", name="test_name_not_blank"),
+        CheckConstraint("age_at_test IS NULL OR age_at_test BETWEEN 2 AND 110", name="age_sane"),
+        CheckConstraint("deleted_by IS NULL OR deleted_at IS NOT NULL", name="deleted_by_needs_deleted_at"),
+        Index("ix_test_results_athlete", "athlete_id", "measured_on"),
+        Index("ix_test_results_club_test", "club_id", "test_name", "measured_on"),
+        Index("ix_test_results_session", "session_id"),
+    )
+
+
+class InterestSurvey(Base):
+    """İlgi anketi yanıtları (madde kodu → yanıt)."""
+
+    __tablename__ = "interest_surveys"
+
+    id: Mapped[uuid.UUID] = _uuid_pk()
+    club_id: Mapped[uuid.UUID] = _club_fk()
+    athlete_id: Mapped[uuid.UUID] = mapped_column(nullable=False)
+    surveyed_on: Mapped[date] = mapped_column(Date, nullable=False)
+    survey: Mapped[str] = mapped_column(String(200), nullable=False, server_default=text("''"))
+    answers: Mapped[dict] = mapped_column(JSON, nullable=False)  # madde sırası korunur (bkz. TestResult)
+    created_at: Mapped[datetime] = _created_in_order()
+
+    __table_args__ = (
+        ForeignKeyConstraint(["athlete_id", "club_id"], ["athletes.id", "athletes.club_id"],
+                             name="fk_interest_surveys_athlete_club", ondelete="CASCADE"),
+        CheckConstraint("json_typeof(answers) = 'object'", name="answers_object"),
+        Index("ix_interest_surveys_athlete", "athlete_id", "surveyed_on"),
+    )
+
+
+class ChangeLogEntry(Base):
+    """
+    Kayıt düzeltme geçmişi (değer düzelt, taşı, sil, geri al, içe aktarma). Yalnız eklenir: tetikleyici
+    UPDATE/DELETE'i reddeder; tek istisna bağlı satır silindiğinde yabancı anahtarın NULL'a çekilmesidir.
+    """
+
+    __tablename__ = "change_log"
+
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
+    club_id: Mapped[uuid.UUID] = _club_fk()
+    occurred_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, server_default=func.now())
+    actor_user_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
+    action: Mapped[str] = mapped_column(String(20), nullable=False)
+    result_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("test_results.id", ondelete="SET NULL"))
+    athlete_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("athletes.id", ondelete="SET NULL"))
+    field: Mapped[str] = mapped_column(String(200), nullable=False, server_default=text("''"))
+    old_value: Mapped[dict | list | str | int | float | None] = mapped_column(JSONB)
+    new_value: Mapped[dict | list | str | int | float | None] = mapped_column(JSONB)
+    note: Mapped[str] = mapped_column(Text, nullable=False, server_default=text("''"))
+
+    __table_args__ = (
+        CheckConstraint("action IN ('correct', 'move', 'delete', 'restore', 'import')", name="action_valid"),
+        Index("ix_change_log_club_occurred", "club_id", "occurred_at"),
+        Index("ix_change_log_result", "result_id"),
     )

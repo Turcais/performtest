@@ -23,22 +23,18 @@ from olcut.ortak import METIN_DEGISKEN_KALIBI, _girildi, _yas_degeri, guvenli_fl
 from olcut.tema import BILESEN_CSS, YAZI_AILESI, b, palet, renk_css, sonuc_karti_html
 
 
-def sporcu_fsc_profili(df_test, sporcu):
+def sporcu_fsc_profili(df_test, sporcu, *, bilgi=None):
     """
     Sporcunun Opstoel (2015) değişkenlerine karşılık gelen ham değerleri.
     Her eşleşen test için EN SON kayıt kullanılır; boy/kilo sporcu profilinden gelir.
     Dönen: {"degerler": {kod: {"deger", "tarih", "kaynak"}}, "eksik": [kod], "eslesmeyen": [kod]}
     Paket 5'teki branş grubu eşleştirmesi bu fonksiyonun çıktısını kullanır.
+    bilgi: sporcunun profil satırı (sporcular.xlsx sütun adlarıyla); verilmezse dosyadan okunur.
     """
     tanim = BRANS_GRUBU_PROFILLERI["degiskenler"]
     sonuc = {"degerler": {}, "eksik": [], "eslesmeyen": [k for k, t in tanim.items() if not t["eslesme"]]}
 
-    bilgi = {}
-    if os.path.exists(veri_yolu(SPORCU_DOSYA)):
-        df_sp = pd.read_excel(veri_yolu(SPORCU_DOSYA))
-        esl = df_sp[df_sp["Ad"].astype(str) + " " + df_sp["Soyad"].astype(str) == sporcu]
-        if not esl.empty:
-            bilgi = esl.iloc[0].to_dict()
+    bilgi = dict(bilgi) if bilgi is not None else sporcu_profil_bilgisi(sporcu)
 
     df_s = df_test[df_test["Sporcu"] == sporcu]
     if "Tarih_dt" in df_s.columns:
@@ -249,11 +245,17 @@ ILGI_HAKKINDA = (
 )
 
 
-def ilgi_son_anket(sporcu):
-    """Sporcunun en son ilgi anketi kaydı (sözlük) ya da None."""
-    if not os.path.exists(veri_yolu(ILGI_DOSYA)):
+def ilgi_son_anket(sporcu, *, df_ilgi=None):
+    """
+    Sporcunun en son ilgi anketi kaydı (sözlük) ya da None.
+    df_ilgi: ilgi_anketi.xlsx biçiminde tablo (Sporcu, Tarih gg.aa.yyyy, madde kodları); verilmezse dosyadan okunur.
+    """
+    if df_ilgi is not None:
+        df_i = df_ilgi
+    elif not os.path.exists(veri_yolu(ILGI_DOSYA)):
         return None
-    df_i = pd.read_excel(veri_yolu(ILGI_DOSYA))
+    else:
+        df_i = pd.read_excel(veri_yolu(ILGI_DOSYA))
     df_i = df_i[df_i["Sporcu"] == sporcu]
     if df_i.empty:
         return None
@@ -383,16 +385,17 @@ GRUP_RADAR_ESLESME = {k: _grup_radar_norm_anahtari(k) for k in BRANS_GRUBU_PROFI
 GRUP_RENKLERI = palet("acik")["seri"]          # rapor radarı (kâğıt: açık palet); uygulama grafiği grafik_renk()
 
 
-def grup_radar_katmani(df_test, sporcu, gruplar):
+def grup_radar_katmani(df_test, sporcu, gruplar, *, bilgi=None):
     """
     Radarın ortak eksenleri: sporcunun Z'si ve seçilen grupların Z'si aynı norm hücresinden.
     Dönen: {"uygun", "neden", "eksenler": [{kod, ad, test, degisken, yas, deger, z, persentil,
             durum, gruplar: {grup: {ort, z, persentil, durum}}}], "cikarilan": [(ad, neden)],
             "cinsiyet"}
+    bilgi: sporcunun profil satırı; verilmezse sporcular.xlsx'ten okunur.
     """
     tanim = BRANS_GRUBU_PROFILLERI["degiskenler"]
     sonuc = {"uygun": False, "neden": None, "eksenler": [], "cikarilan": [], "cinsiyet": ""}
-    bilgi = sporcu_profil_bilgisi(sporcu)
+    bilgi = dict(bilgi) if bilgi is not None else sporcu_profil_bilgisi(sporcu)
     cins = str(bilgi.get("Cinsiyet", "")).strip()
     sonuc["cinsiyet"] = cins
     if cins not in ("Erkek", "Kadın"):
@@ -407,7 +410,7 @@ def grup_radar_katmani(df_test, sporcu, gruplar):
         sonuc["neden"] = (f"branş grubu profilleri {alt}-{ust} yaş çocuklardan elde edildi (Opstoel ve ark., 2015); "
                           f"sporcu {profil_yas} yaşında.")
         return sonuc
-    fsc = sporcu_fsc_profili(df_test, sporcu)
+    fsc = sporcu_fsc_profili(df_test, sporcu, bilgi=bilgi)
     for kod, (anahtar, neden) in GRUP_RADAR_ESLESME.items():
         ad = tanim[kod]["ad"]
         if tanim[kod]["tur"] == "antropometri":
@@ -944,25 +947,38 @@ def rapor_konum_degiskenleri(df_test, sporcu):
     return cift
 
 
-def rapor_verisi(sporcu):
-    """Veli ve antrenör raporunun ortak verisi. Test kaydı olmayan sporcu için de çalışır."""
-    bilgi = sporcu_profil_bilgisi(sporcu)
-    if os.path.exists(veri_yolu(TEST_DOSYA)):
-        df_test = test_tablosu_duzelt(pd.read_excel(veri_yolu(TEST_DOSYA)))
+def rapor_verisi(sporcu, *, veri=None):
+    """
+    Veli ve antrenör raporunun ortak verisi. Test kaydı olmayan sporcu için de çalışır.
+    veri: {"test": test_sonuclari.xlsx biçiminde tablo, "sporcular": sporcular.xlsx biçiminde tablo,
+    "ilgi": ilgi_anketi.xlsx biçiminde tablo ya da None}. Verilirse hiçbir dosya okunmaz (Performetre API).
+    """
+    bos_test = pd.DataFrame(columns=["Sporcu", "Test", "Tarih"])
+    if veri is not None:
+        df_sp_r = veri["sporcular"]
+        esl_sp = (df_sp_r[df_sp_r["Ad"].astype(str) + " " + df_sp_r["Soyad"].astype(str) == sporcu]
+                  if not df_sp_r.empty else df_sp_r)
+        bilgi = esl_sp.iloc[0].to_dict() if not esl_sp.empty else {}
+        df_test = test_tablosu_duzelt(veri["test"].copy()) if veri.get("test") is not None else bos_test
     else:
-        df_test = pd.DataFrame(columns=["Sporcu", "Test", "Tarih"])
+        bilgi = sporcu_profil_bilgisi(sporcu)
+        df_test = (test_tablosu_duzelt(pd.read_excel(veri_yolu(TEST_DOSYA)))
+                   if os.path.exists(veri_yolu(TEST_DOSYA)) else bos_test)
     df_test["Tarih_dt"] = pd.to_datetime(df_test["Tarih"], format="%d.%m.%Y", errors="coerce")
     df_s = df_test[df_test["Sporcu"] == sporcu]
 
-    zp = sporcu_z_profili(df_test, sporcu)
-    fsc = sporcu_fsc_profili(df_test, sporcu)
+    zp = sporcu_z_profili(df_test, sporcu, bilgi=bilgi)
+    fsc = sporcu_fsc_profili(df_test, sporcu, bilgi=bilgi)
     esl = brans_grubu_eslestir(fsc, bilgi.get("Yaş"))
-    ilgi = ilgi_son_anket(sporcu)
+    if veri is not None:
+        ilgi = ilgi_son_anket(sporcu, df_ilgi=veri["ilgi"]) if veri.get("ilgi") is not None else None
+    else:
+        ilgi = ilgi_son_anket(sporcu)
     puan = ilgi_grup_puanlari(ilgi) if ilgi else {}
     pen = ilgi_fiziksel_pencereler(esl, puan) if ilgi else None
     hacim, hacim_tarih = sporcu_antrenman(bilgi)
     fiziksel_uc = fiziksel_pencere(esl)                    # Paket 38p: ayırt edilemezse grup katmanı yok
-    katman = grup_radar_katmani(df_test, sporcu, fiziksel_uc) if fiziksel_uc else None
+    katman = grup_radar_katmani(df_test, sporcu, fiziksel_uc, bilgi=bilgi) if fiziksel_uc else None
     bilesikler = {ad: bilesik_z_hesapla(ad, zp["z_sozlugu"]) for ad in BILESIK_Z} if not zp["hata"] else {}
 
     # Kayıtlı testler: son tarih ve ölçüm sayısı
@@ -1009,7 +1025,8 @@ def rapor_verisi(sporcu):
     kaynaklar = sorted({str(z.get("kaynak", "")).split("\n")[0].strip()
                         for z in zp["z_sozlugu"].values() if z.get("kaynak")})
     # Paket 36: kendi gelişimi ve grup içi konum (başka sporcuların adı veride tutulmaz)
-    df_sp_r = pd.read_excel(veri_yolu(SPORCU_DOSYA)) if os.path.exists(veri_yolu(SPORCU_DOSYA)) else pd.DataFrame()
+    if veri is None:
+        df_sp_r = pd.read_excel(veri_yolu(SPORCU_DOSYA)) if os.path.exists(veri_yolu(SPORCU_DOSYA)) else pd.DataFrame()
     ciftler = rapor_konum_degiskenleri(df_test, sporcu)
     gelisim = [gelisim_ozeti(df_test, sporcu, t, d_) for t, d_ in ciftler]
     konum = [grup_ici_konum(df_test, df_sp_r, sporcu, t, d_) for t, d_ in ciftler]

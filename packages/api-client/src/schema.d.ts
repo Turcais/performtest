@@ -319,6 +319,125 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/clubs/{club_id}/athletes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Athletes
+         * @description Kulübün sporcuları. Veli yalnız bağlı olduğu sporcuları görür (veritabanı süzer).
+         */
+        get: operations["list_athletes_api_v1_clubs__club_id__athletes_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/athletes/{athlete_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Athlete */
+        get: operations["get_athlete_api_v1_athletes__athlete_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/athletes/{athlete_id}/results": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Athlete Results
+         * @description Silinmemiş sonuçlar, en yeniden eskiye.
+         */
+        get: operations["athlete_results_api_v1_athletes__athlete_id__results_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/athletes/{athlete_id}/profile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Athlete Profile
+         * @description Bilimsel profil (antrenör görünümü): Z profili, bileşik Z, branş eşleştirmesi, ilgi × fiziksel pencere,
+         *     gelişim, grup içi konum, sınır notları. Eski `rapor_verisi` ile aynı hesap; anahtarlar motorunkiler.
+         *     Veli görünümü (veli dili kuralları) Faz 3'te raporla gelir; burada yalnız personel.
+         */
+        get: operations["athlete_profile_api_v1_athletes__athlete_id__profile_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/athletes/{athlete_id}/evaluate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Evaluate
+         * @description Ölçümü kaydetmeden değerlendirir: türetilen değerler, ölçüm yaşı, olağandışı değer uyarısı (engel değil).
+         */
+        post: operations["evaluate_api_v1_athletes__athlete_id__evaluate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/norms/lookup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Norm Lookup
+         * @description Yayımlanmış yaş/cinsiyet normundan persentil ve Z. Norm yoksa `norm: null`.
+         */
+        get: operations["norm_lookup_api_v1_norms_lookup_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -354,6 +473,51 @@ export interface components {
             last_login_at: string | null;
             /** Memberships */
             memberships: components["schemas"]["MembershipOut"][];
+        };
+        /** AthleteListOut */
+        AthleteListOut: {
+            /** Items */
+            items: components["schemas"]["AthleteOut"][];
+            /** Total */
+            total: number;
+        };
+        /** AthleteOut */
+        AthleteOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Club Id
+             * Format: uuid
+             */
+            club_id: string;
+            /** First Name */
+            first_name: string;
+            /** Last Name */
+            last_name: string;
+            /**
+             * Sex
+             * @enum {string}
+             */
+            sex: "female" | "male";
+            /** Birth Date */
+            birth_date: string | null;
+            /** Profile Age */
+            profile_age: number | null;
+            /** Sport */
+            sport: string;
+            /** Level */
+            level: string;
+            /** Group Name */
+            group_name: string;
+            /** Height Cm */
+            height_cm: number | null;
+            /** Weight Kg */
+            weight_kg: number | null;
+            /** Archived At */
+            archived_at: string | null;
         };
         /** AuditEventOut */
         AuditEventOut: {
@@ -478,6 +642,36 @@ export interface components {
             /** Recent Activity */
             recent_activity: components["schemas"]["AuditEventOut"][];
         };
+        /**
+         * EvaluateIn
+         * @description Bir ölçümü kaydetmeden değerlendirir: türetilen değerler ve olağandışı değer uyarıları.
+         */
+        EvaluateIn: {
+            /** Test Name */
+            test_name: string;
+            /**
+             * Measured On
+             * Format: date
+             */
+            measured_on: string;
+            /** Values */
+            values: {
+                [key: string]: number | string;
+            };
+        };
+        /** EvaluateOut */
+        EvaluateOut: {
+            /** Derived */
+            derived: {
+                [key: string]: unknown;
+            };
+            /** Derived Notes */
+            derived_notes: string[];
+            /** Age At Test */
+            age_at_test: number | null;
+            /** Warnings */
+            warnings: string[];
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
@@ -591,6 +785,34 @@ export interface components {
             /** New Password */
             new_password: string;
         };
+        /** ResultOut */
+        ResultOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Test Name */
+            test_name: string;
+            /** Category */
+            category: string;
+            /** Battery */
+            battery: string;
+            /**
+             * Measured On
+             * Format: date
+             */
+            measured_on: string;
+            /** Age At Test */
+            age_at_test: number | null;
+            session: components["schemas"]["SessionRefOut"] | null;
+            /** Measures */
+            measures: {
+                [key: string]: unknown;
+            };
+            /** Notes */
+            notes: string;
+        };
         /** SessionOut */
         SessionOut: {
             /**
@@ -624,6 +846,18 @@ export interface components {
              * @default false
              */
             current: boolean;
+        };
+        /** SessionRefOut */
+        SessionRefOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /** Held On */
+            held_on: string | null;
         };
         /** TemporaryPasswordOut */
         TemporaryPasswordOut: {
@@ -1283,6 +1517,213 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AuditPageOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_athletes_api_v1_clubs__club_id__athletes_get: {
+        parameters: {
+            query?: {
+                q?: string | null;
+                include_archived?: boolean;
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path: {
+                club_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AthleteListOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_athlete_api_v1_athletes__athlete_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                athlete_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AthleteOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    athlete_results_api_v1_athletes__athlete_id__results_get: {
+        parameters: {
+            query?: {
+                test_name?: string | null;
+            };
+            header?: never;
+            path: {
+                athlete_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    athlete_profile_api_v1_athletes__athlete_id__profile_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                athlete_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    evaluate_api_v1_athletes__athlete_id__evaluate_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                athlete_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EvaluateIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EvaluateOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    norm_lookup_api_v1_norms_lookup_get: {
+        parameters: {
+            query: {
+                test_name: string;
+                variable: string;
+                age: number;
+                sex: "female" | "male";
+                value: number;
+                birth_date?: string | null;
+                measured_on?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
                 };
             };
             /** @description Validation Error */

@@ -89,6 +89,7 @@ performtest/
 - **Giriş sınırlama**: hesap başına (15 dk'da 5 hatalı → 15 dk kilit) **ve** IP başına; yanıt metni hesap varlığını sızdırmaz.
 - **Yetki modeli**: `is_superadmin` (genel) + **kulüp üyeliği** (`memberships`: kullanıcı × kulüp × rol: `club_admin`, `coach`, `parent`). Kulüp kimliği istekten değil, üyelikten doğrulanır. Kapalı varsayılan: kural yoksa 403.
 - **Veli ↔ sporcu**: `guardianships` tablosu (Faz 1); veli yalnız bağlı olduğu sporcuyu görür.
+- **Veritabanı katmanı (Faz 1)**: iki rol — `performetre` tabloların sahibi (yalnız göç ve içe aktarma), `performetre_app` API'nin rolü (yalnız veri işlemleri; süper kullanıcı değil, `NOBYPASSRLS`). Kulüp tablolarında RLS (`ENABLE` + `FORCE`); kimlik her işlemde `set_config(..., true)` ile (`app.user_id`, `app.staff_club_ids`, `app.parent_club_ids`, `app.superadmin`). Bağlam yoksa hiçbir satır görünmez. Arşivlenmiş kulübün üyeliği rol vermez. `change_log` ve `audit_events` uygulama rolüne yalnız SELECT/INSERT. Üretimde API, rolü süper kullanıcı / RLS'i aşabilen / tablo sahibi ise başlamaz.
 - **Denetim kaydı**: her giriş/çıkış, başarısız giriş, yetki reddi ve yönetim işlemi — kim, ne, hangi kulüp, IP, iz kimliği.
 - **Güvenlik başlıkları**: CSP, HSTS (üretim), `X-Content-Type-Options`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy`.
 - **Üretimde zorunlu yapılandırma**: gizli anahtar, veritabanı adresi ve izinli kökenler verilmezse uygulama **başlamaz** (sessizce varsayılana düşmez).
@@ -117,12 +118,16 @@ Her faz: ayrı commit(ler), testler yeşil, bilimsel regresyon (`araclar/reg.py`
 - Faz 0 sırasında yakalanıp düzeltilenler: girişte köken denetimi yoktu (giriş CSRF'i); güvenlik sayacı kısa ömürlü kilit tablosundan sayıyordu (denetim kaydına geçti); API kilit dosyası eksikti (imaj açılışta çökerdi); telefonda tablo sayfayı yatayda taşırıyordu.
 - Doğrulama: API 83 test, i18n 8 test, tokens 46 test, `next build` + standalone çalıştırma, temiz ortamda kilit dosyasıyla üretim açılışı. **Docker imajları bu oturumda derlenmedi** (ortamda Docker daemon'ı yok); derleme adımları temiz klasörde birebir taklit edildi. Caddyfile henüz `caddy validate` ile denetlenmedi.
 
-### Faz 1 — Veri modeli ve motor köprüsü
-- Tablolar: `athletes` (UUID, kulüp, ad, doğum tarihi, cinsiyet, el/ayak tercihi, grup), `guardianships`, `sessions` (ölçüm oturumu), `measurements` (sayısal sütunlar + birim; silme = `deleted_at`), `studies` (tez deseni), `interest_surveys`, `change_log`.
-- PostgreSQL **Row Level Security** ile kulüp yalıtımı (uygulama katmanı hatasında bile veri sızmaz).
-- Göç aracı: `kulupler/<kod>/*.xlsx` ve eski SQLite → PostgreSQL (kuru çalıştırma + rapor).
-- Motor köprüsü: `olcut` fonksiyonlarını saf girdi/çıktıyla saran servis; norm, Z, persentil, türetilen değerler, aykırı uyarı, branş eşleştirme uçları.
-- Regresyon: 5 örnek sporcuda eski ve yeni yolun çıktıları birebir aynı.
+### Faz 1 — Veri modeli ve motor köprüsü ✅
+- Tablolar (göç `0002`): `athletes` (UUID, kulüp, ad, doğum tarihi, cinsiyet, boy/kilo, branş, grup, eski addaki ek sütunlar `extra`, arşiv), `guardianships` (veli ↔ sporcu, aynı kulüpte: bileşik dış anahtar), `test_sessions` (ölçüm oturumu; çalışma + ölçüm zamanı), `test_results` (ölçüm değerleri `measures` — eski sütun sırası korunsun diye JSON, JSONB değil; silme = `deleted_at`/`deleted_by`, satır hiç çıkmaz; kaynak + kaynak satırı), `studies` (tez deseni), `interest_surveys`, `change_log` (düzeltme/taşıma/silme/geri alma/içe aktarma; yalnız ekleme — tetikleyici). Kayıt sırası `clock_timestamp()` ile korunur (motor kayıt sırasına duyarlı).
+- PostgreSQL **RLS** ile kulüp yalıtımı (§3.1). Testler: başka kulüp, veli (yalnız kendi çocuğu), bağlamsız bağlantı, arşiv, değişiklik kaydının değiştirilemezliği; politika bozulunca testler düşüyor (denendi).
+- Göç aracı (`python -m performetre_api.cli`): `import-xlsx --path <klasör> --club <kod> [--club-name ...]` (Genel ya da `kulupler/<kod>/`; sporcular, sonuçlar — `Silindi` satırları silinmiş olarak —, ilgi anketi, `ayarlar.json` çalışmaları, değişiklik kaydı) ve `import-sqlite --path <eski.db>` (eski Flask veritabanı; kullanıcılar yalnız raporlanır, parolalar taşınmaz). Varsayılan **kuru çalıştırma** (yazar, sayar, geri alır); `--apply` yazar, `--report dosya.json`. Dolu kulübe ikinci kez yazmaz. Demo: Genel 17 sporcu / 2 oturum / 402 sonuç / 11 anket.
+- Motor köprüsü (`apps/api/performetre_api/engine/`): veritabanı satırları → eski tablo biçimi (boş metin NaN, tarih gg.aa.yyyy, "Ad Soyad" anahtarı, aynı ad için " (2)"); `olcut` dosya okumadan çağrılır (`rapor_verisi(..., veri=)`, `sporcu_z_profili(..., bilgi=)` vb. — eski uygulamanın davranışı değişmedi: 233 eski test + `reg.py` çıktısı bayt bayt aynı). Motor `PERFORMETRE_ENGINE_ROOT`'tan (imajda `/app/engine`) yüklenir; Streamlit/Plotly gerekmez.
+- Uçlar: `GET /api/v1/clubs/{id}/athletes` (arama, sayfalama; veli yalnız kendi çocuğunu), `GET /athletes/{id}`, `/results`, `/profile` (antrenör+; Z profili, branş eşleştirmesi, iki pencere, gelişim, grup içi konum), `POST /athletes/{id}/evaluate` (kaydetmeden türetilen değer + ölçüm yaşı + olağandışı değer uyarısı), `GET /norms/lookup`. Görülemeyen sporcu: 404 (varlığı sızmaz).
+- Regresyon: 5 örnek sporcu (+24 sporculuk havuz, `araclar/reg_veri.py`) ve 17 sporculuk demo için eski yol (xlsx) == yeni yol (içe aktarma → PostgreSQL → köprü), bütün rapor alanlarında. pandas/numpy/openpyxl sürümleri eski uygulamayla aynı sabitlendi.
+- Dağıtım: veritabanında üç rol (`deploy/db-init/10-roles.sh`), tek seferlik `migrate` hizmeti (sahip rol), API yalnız uygulama rolüyle; imaj depo kökünden derlenir (`olcut/` + `veri/` → `/app/engine`).
+- Doğrulama: API 113 test; uçtan uca yerel deneme (boş veritabanı → rol betiği → göç → içe aktarma → API sağlık ve motor; sahip rolle üretim açılışı reddedildi). Docker imajı yine derlenmedi (daemon yok).
+- Faz 3'e not: veli profil görünümü motoru sistem bağlamında çalıştırıp çıktıyı süzerek gelecek (`/profile` şimdilik yalnız personel); motor çıktısındaki Türkçe anahtar/mesajlar için çeviri sözleşmesi gerekecek.
 
 ### Faz 2 — Çekirdek iş akışları
 - Sporcu yönetimi (liste, filtre, profil, toplu Excel içe aktarma sihirbazı: sütun eşleme → önizleme → doğrulama → aktarım).
@@ -182,12 +187,19 @@ Sunucuda Docker Engine + Compose eklentisi ve alan adının bu sunucuya yönlenm
 
 ```bash
 cd deploy
-cp .env.example .env          # PERFORMETRE_DOMAIN, ACME_EMAIL ve iki rastgele sır
-docker compose up -d --build  # ilk açılışta göçler kendiliğinden uygulanır
+cp .env.example .env          # PERFORMETRE_DOMAIN, ACME_EMAIL, gizli anahtar ve üç veritabanı parolası
+docker compose up -d --build  # db → migrate (göçler, bir kez) → api → web → caddy
 docker compose run --rm api python -m performetre_api.cli create-superadmin --email admin@kurum.org --name "Ad Soyad"
 ```
+
+- Veritabanı rolleri: `postgres` (yalnız ilk kurulum), `performetre` (tablo sahibi; göç ve içe aktarma), `performetre_app` (API). Roller boş veri hacminin ilk açılışında `db-init/10-roles.sh` ile kurulur. API kapsayıcısında sahip rolün parolası yoktur.
+- Eski veriyi aktarma (sahip rolle; önce kuru çalıştırma, raporu okuyun, sonra `--apply`). Dosyaları kapsayıcıya bağlayın:
+  `docker compose run --rm -v /yol/Olcut:/veri:ro -e PERFORMETRE_MIGRATION_DATABASE_URL=postgresql+psycopg://performetre:<parola>@db:5432/performetre api python -m performetre_api.cli import-xlsx --path /veri --club <kod> --club-name "<Kulüp adı>"`
+  Kulüp klasörleri için `--path /veri/kulupler/<kod>`; eski SQLite için `import-sqlite --path /veri/eski.db`.
+- **Faz 0 kurulumundan yükseltme**: Faz 0'da veritabanı tek roldü (`performetre`, süper kullanıcı). Yeni düzen için veri hacmini sıfırdan kurun (Faz 0'da gerçek veri yoktu): `docker compose down -v` → `.env`'e iki yeni parola → `up -d --build`.
+- Geliştirme ortamında (yerel PostgreSQL) uygulama rolü bir kez elle kurulur: `apps/api/.env.example` içindeki komutlar.
 
 - Dışarıya yalnız Caddy açılır (80/443); Let's Encrypt sertifikasını kendisi alır. API ve web iç ağdadır; veritabanı ağı (`backend`) internete kapalıdır.
 - Sırlar `.env` dosyasında verilmezse yığın **başlamaz** (eski sistemdeki gömülü varsayılan parolalar bilinçli olarak yok). API de üretimde zayıf anahtar, `*` köken ya da güvensiz çerezle açılmayı reddeder.
 - API kilit dosyası (`apps/api/requirements.lock.txt`) yenilenirken temiz bir sanal ortamda `pip install apps/api` → `pip freeze --exclude performetre-api`; sonra `pip install --no-deps -r ...` + `pip check` ile denetleyin.
-- Yedek: `docker compose exec db pg_dump -U performetre performetre > yedek.sql` (Faz 4'te arayüzden, Faz 6'da geri yükleme tatbikatı).
+- Yedek: `docker compose exec db pg_dump -U postgres performetre > yedek.sql` (Faz 4'te arayüzden, Faz 6'da geri yükleme tatbikatı).
