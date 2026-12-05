@@ -251,3 +251,38 @@ def test_coach_and_club_reports(reg_club):
     assert club.status_code == 200 and "Regresyon — Kulüp raporu" in club.text
     assert "Can B" not in club.text  # sporcu adı yalnız ekte
     assert "Can B" in coach.get(f"/api/v1/clubs/{ids['club']}/reports/club", params={"roster": True}).text
+
+
+# ── PDF (sunucuda başsız Chromium) ──────────────────────────────────────────
+
+
+def test_pdf_reports(reg_club, monkeypatch):
+    from performetre_api.reports import pdf
+
+    if not pdf.browser_path():
+        pytest.skip("Chromium yok")
+    ids, client_for = reg_club
+    coach = client_for("coach@example.org")
+    for lang in ("tr", "ar"):
+        r = coach.get(f"/api/v1/athletes/{ids['child']}/reports/parent", params={"lang": lang, "format": "pdf"})
+        assert r.status_code == 200 and r.headers["content-type"] == "application/pdf"
+        assert r.content[:4] == b"%PDF"
+        box = re.search(rb"/MediaBox \[0 0 ([\d.]+) ([\d.]+)\]", r.content)
+        assert box and abs(float(box[1]) - 595) < 1 and abs(float(box[2]) - 842) < 1  # A4 (595 × 842 pt)
+        disp = r.headers["content-disposition"]
+        assert disp.startswith('attachment; filename="') and "Can_B_" in disp
+    assert 'filename="Veli_raporu_Can_B_' in coach.get(
+        f"/api/v1/athletes/{ids['child']}/reports/parent", params={"lang": "tr", "format": "pdf"}).headers["content-disposition"]
+    club = coach.get(f"/api/v1/clubs/{ids['club']}/reports/club", params={"format": "pdf"})
+    assert club.status_code == 200 and 'filename="Kulup_raporu_Regresyon_' in club.headers["content-disposition"]
+
+
+def test_pdf_unavailable_is_503_and_print_csp(reg_club, monkeypatch):
+    from performetre_api.reports import pdf
+
+    ids, client_for = reg_club
+    monkeypatch.setattr(pdf, "browser_path", lambda: None)
+    r = client_for("coach@example.org").get(f"/api/v1/athletes/{ids['child']}/reports/coach", params={"format": "pdf"})
+    assert r.status_code == 503 and r.json()["error"]["code"] == "pdf.unavailable"
+    # Yazdırılan belgeye betik ve ağ yasağı eklenir
+    assert pdf.with_print_csp("<html><head><title>x</title>").startswith('<html><head><meta http-equiv="Content-Security-Policy"')

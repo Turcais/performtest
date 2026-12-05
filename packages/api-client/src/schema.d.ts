@@ -4303,6 +4303,8 @@ export interface operations {
             query?: {
                 /** @description Rapor dili; verilmezse Accept-Language, sonra tr */
                 lang?: ("tr" | "en" | "de" | "fr" | "es" | "ru" | "ar") | null;
+                /** @description html: ekranda gösterim; pdf: A4 PDF (sunucuda başsız Chromium) */
+                format?: "html" | "pdf";
             };
             header?: never;
             path: {
@@ -4334,7 +4336,10 @@ export interface operations {
     };
     coach_report_api_v1_athletes__athlete_id__reports_coach_get: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description html: ekranda gösterim; pdf: A4 PDF (sunucuda başsız Chromium) */
+                format?: "html" | "pdf";
+            };
             header?: never;
             path: {
                 athlete_id: string;
@@ -4368,6 +4373,8 @@ export interface operations {
             query?: {
                 /** @description Sporcu listesini ek olarak ekle (ad, yaş, cinsiyet, oturumlar) */
                 roster?: boolean;
+                /** @description html: ekranda gösterim; pdf: A4 PDF (sunucuda başsız Chromium) */
+                format?: "html" | "pdf";
             };
             header?: never;
             path: {

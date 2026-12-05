@@ -11,6 +11,16 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 WORKDIR /app
 
+# Sunucuda PDF (Faz 3): başsız Chromium + 7 dilin yazı tipleri (Latin, Kiril, Arap: Noto; yedek DejaVu).
+# Konteyner salt okunur, yalnız /tmp yazılabilir: Chromium profili, yazı tipi önbelleği ve HOME oraya.
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends chromium fonts-noto-core fonts-dejavu-core \
+ && rm -rf /var/lib/apt/lists/*
+ENV PERFORMETRE_CHROMIUM_PATH=/usr/bin/chromium \
+    HOME=/tmp \
+    XDG_CONFIG_HOME=/tmp/.config \
+    XDG_CACHE_HOME=/tmp/.cache
+
 # Önce yalnız kilit dosyası: bağımlılık katmanı kod değişince yeniden kurulmaz.
 COPY apps/api/requirements.lock.txt ./
 RUN pip install --no-deps -r requirements.lock.txt

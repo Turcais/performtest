@@ -19,34 +19,47 @@ from typing import Literal
 
 import pandas as pd
 from fastapi import APIRouter, Query, Request
-from fastapi.responses import HTMLResponse
+from fastapi.responses import HTMLResponse, Response
 from sqlalchemy import select
 
 from ..auth import DB, CurrentPrincipal, Principal, deny
 from ..db import RlsContext, new_session, set_rls_context
 from ..engine import load
 from ..engine.service import load_club_data, report_data
-from ..errors import not_found
+from ..errors import ApiError, not_found
 from ..models import Athlete, Club, ClubRole, Guardianship
-from ..reports.messages import DEFAULT_LOCALE, LOCALES
+from ..reports import pdf
+from ..reports.messages import DEFAULT_LOCALE, LOCALES, Messages
 from ..reports.parent import parent_report_html
 
 router = APIRouter(prefix="/api/v1", tags=["reports"])
 
 Locale = Literal["tr", "en", "de", "fr", "es", "ru", "ar"]
+Format = Literal["html", "pdf"]
+FORMAT_QUERY = Query(default="html", description="html: ekranda gösterim; pdf: A4 PDF (sunucuda başsız Chromium)")
 
 REPORT_CSP = ("default-src 'none'; style-src 'unsafe-inline'; img-src data:; frame-ancestors 'none'; "
               "base-uri 'none'; form-action 'none'; sandbox")
 
 
-def report_response(html: str, lang: str) -> HTMLResponse:
-    return HTMLResponse(html, headers={
+def report_response(html: str, lang: str, fmt: str = "html", file_parts: tuple[str, ...] = ()) -> Response:
+    headers = {
         "Content-Security-Policy": REPORT_CSP,
         "Content-Language": lang,
         "Cache-Control": "no-store",
         "X-Content-Type-Options": "nosniff",
         "Referrer-Policy": "no-referrer",
-    })
+    }
+    if fmt != "pdf":
+        return HTMLResponse(html, headers=headers)
+    try:
+        data = pdf.html_to_pdf(html)
+    except pdf.PdfUnavailable as exc:
+        # Yazdırıcı yok / meşgul / süre doldu: istemci HTML'i gösterip tarayıcıda yazdırmayı önerebilir.
+        raise ApiError(503, str(exc), "PDF şu an üretilemiyor.") from None
+    name = pdf.file_name(*file_parts)
+    headers["Content-Disposition"] = f'attachment; filename="{name}"'
+    return Response(data, media_type="application/pdf", headers=headers)
 
 
 def negotiate(lang: str | None, accept_language: str | None) -> str:
@@ -89,7 +102,8 @@ def _club_scope_report_data(principal: Principal, athlete: Athlete) -> dict:
 def parent_report(
     athlete_id: uuid.UUID, request: Request, principal: CurrentPrincipal, db: DB,
     lang: Locale | None = Query(default=None, description="Rapor dili; verilmezse Accept-Language, sonra tr"),
-) -> HTMLResponse:
+    format: Format = FORMAT_QUERY,
+) -> Response:
     athlete = _athlete(db, athlete_id)
     staff = principal.has_club_role(athlete.club_id, ClubRole.COACH)
     if not staff and not _is_guardian(db, principal, athlete):
@@ -99,24 +113,29 @@ def parent_report(
         v = report_data(load_club_data(db, athlete.club_id), athlete.id)
     else:
         v = _club_scope_report_data(principal, athlete)
-    return report_response(parent_report_html(v, locale), locale)
+    stem = Messages(locale).t("parent.fileStem")
+    return report_response(parent_report_html(v, locale), locale, format,
+                           (stem, athlete.first_name, athlete.last_name))
 
 
 @router.get("/athletes/{athlete_id}/reports/coach", response_class=HTMLResponse)
-def coach_report(athlete_id: uuid.UUID, request: Request, principal: CurrentPrincipal, db: DB) -> HTMLResponse:
+def coach_report(athlete_id: uuid.UUID, request: Request, principal: CurrentPrincipal, db: DB,
+                 format: Format = FORMAT_QUERY) -> Response:
     """Antrenör raporu: teknik (Z, persentil, radar, güven); şimdilik Türkçe (eski fonksiyon aynen)."""
     athlete = _athlete(db, athlete_id)
     if not principal.has_club_role(athlete.club_id, ClubRole.COACH):
         raise deny(request, principal, "club_role_required:coach", athlete.club_id)
     v = report_data(load_club_data(db, athlete.club_id), athlete.id)
-    return report_response(load("raporlar").antrenor_raporu_html(v), "tr")
+    return report_response(load("raporlar").antrenor_raporu_html(v), "tr", format,
+                           ("Antrenor_raporu", athlete.first_name, athlete.last_name))
 
 
 @router.get("/clubs/{club_id}/reports/club", response_class=HTMLResponse)
 def club_report(
     club_id: uuid.UUID, request: Request, principal: CurrentPrincipal, db: DB,
     roster: bool = Query(default=False, description="Sporcu listesini ek olarak ekle (ad, yaş, cinsiyet, oturumlar)"),
-) -> HTMLResponse:
+    format: Format = FORMAT_QUERY,
+) -> Response:
     """Kulüp raporu: sayım ve dağılım; sporcu adı yalnız istenirse ekte (değer ve sıra yok). Türkçe."""
     if not principal.has_club_role(club_id, ClubRole.COACH):
         raise deny(request, principal, "club_role_required:coach", club_id)
@@ -129,4 +148,4 @@ def club_report(
         df["Tarih_dt"] = pd.to_datetime(df["Tarih"], format="%d.%m.%Y", errors="coerce")
     bilgi = {"ad": club.name, "sehir": club.city or ""}
     html = load("kulup_raporu").kulup_raporu_html(bilgi, data.sporcular, df, sporcu_listesi=roster)
-    return report_response(html, "tr")
+    return report_response(html, "tr", format, ("Kulup_raporu", club.name))

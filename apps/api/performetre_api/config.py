@@ -58,6 +58,11 @@ class Settings(BaseSettings):
     # Güvenilir ters vekil (nginx/caddy) arkasında X-Forwarded-For okunur mu?
     trust_proxy_headers: bool = False
 
+    # Sunucuda PDF (Faz 3): başsız Chromium. Boşsa PATH'te aranır (chromium, google-chrome …); yoksa PDF 503.
+    chromium_path: str = ""
+    pdf_timeout_seconds: int = 20
+    pdf_max_concurrent: int = 2
+
     @field_validator("cors_origins", mode="before")
     @classmethod
     def _split_origins(cls, v: object) -> object:

@@ -2965,6 +2965,22 @@
               "title": "Lang"
             },
             "description": "Rapor dili; verilmezse Accept-Language, sonra tr"
+          },
+          {
+            "name": "format",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "html",
+                "pdf"
+              ],
+              "type": "string",
+              "description": "html: ekranda gösterim; pdf: A4 PDF (sunucuda başsız Chromium)",
+              "default": "html",
+              "title": "Format"
+            },
+            "description": "html: ekranda gösterim; pdf: A4 PDF (sunucuda başsız Chromium)"
           }
         ],
         "responses": {
@@ -3009,6 +3025,22 @@
               "format": "uuid",
               "title": "Athlete Id"
             }
+          },
+          {
+            "name": "format",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "html",
+                "pdf"
+              ],
+              "type": "string",
+              "description": "html: ekranda gösterim; pdf: A4 PDF (sunucuda başsız Chromium)",
+              "default": "html",
+              "title": "Format"
+            },
+            "description": "html: ekranda gösterim; pdf: A4 PDF (sunucuda başsız Chromium)"
           }
         ],
         "responses": {
@@ -3065,6 +3097,22 @@
               "title": "Roster"
             },
             "description": "Sporcu listesini ek olarak ekle (ad, yaş, cinsiyet, oturumlar)"
+          },
+          {
+            "name": "format",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "html",
+                "pdf"
+              ],
+              "type": "string",
+              "description": "html: ekranda gösterim; pdf: A4 PDF (sunucuda başsız Chromium)",
+              "default": "html",
+              "title": "Format"
+            },
+            "description": "html: ekranda gösterim; pdf: A4 PDF (sunucuda başsız Chromium)"
           }
         ],
         "responses": {
