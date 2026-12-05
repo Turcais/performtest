@@ -28,7 +28,7 @@ export const workNav: NavItem[] = [
   { href: "/sessions", key: "sessions", icon: Timer, staff: true },
   { href: "/catalog", key: "catalog", icon: Library },
   { href: "/corrections", key: "corrections", icon: FilePen, staff: true },
-  { href: "/results", key: "results", icon: BarChart3, phase: 3 },
+  { href: "/results", key: "results", icon: BarChart3, staff: true },
   { href: "/reports", key: "reports", icon: FileText, phase: 3 },
 ];
 

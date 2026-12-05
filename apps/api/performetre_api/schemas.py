@@ -727,3 +727,142 @@ class ChangeLogOut(BaseModel):
 
 
 EvaluateOut.model_rebuild()
+
+
+# ── Sonuçlar (Faz 3) ────────────────────────────────────────────────────────
+
+PositionCode = Literal["icinde", "ustunde", "altinda", "ustunde_belirgin", "altinda_belirgin", "ustunde_cok",
+                       "altinda_cok"]
+QualityCode = Literal["max_strength", "power", "muscular_endurance", "speed", "agility", "aerobic", "flexibility",
+                      "balance", "body_size"]
+SportGroupCode = Literal["ball", "dance", "gymnastics", "martial", "racket", "swimming"]
+
+
+class MeasurementPointOut(BaseModel):
+    date: date | None
+    value: float
+
+
+class PeersOut(BaseModel):
+    """
+    Yaşıtlarına göre: aynı cinsiyet ve 2 yıllık yaş bandındaki sporcuların SON ölçümleri. Yalnız eski
+    `veli_konum_uygun` ise dolu (yaş ≥ 11, n ≥ 20, yön tanımlı, vücut ölçüsü değil). Öbür sporcuların
+    değerleri yoktur: yalnız aralık (P10–P90), sporcunun değeri ve yüzdelik (antrenör notu).
+    """
+    available: bool
+    n: int | None = None
+    low: float | None = None
+    high: float | None = None
+    value: float | None = None
+    unit: str | None = None
+    position: PositionCode | None = None
+    percentile: int | None = None
+    sex: Literal["female", "male"] | None = None
+    age_band: list[int] | None = None
+    reason: Literal["not_enough_data", "body_measure", "under_age", "small_group", "no_direction"] | None = None
+    reason_args: dict[str, int] | None = None
+
+
+class ResultPairOut(BaseModel):
+    """Bir test × sonuç değişkeni: gelişim (son iki ölçümün farkı) ve yaşıt konumu."""
+    test: str
+    variable: str
+    unit: str
+    direction: Literal["lower_better", "higher_better"] | None
+    measurements: list[MeasurementPointOut]
+    first: bool
+    diff: float | None
+    percent: float | None
+    good_direction: bool | None
+    peers: PeersOut
+
+
+class ResultsSummaryOut(BaseModel):
+    tests: int
+    measurements: int
+    improving_tests: int
+    noted_measurements: int
+    last_measured_on: date | None
+
+
+class StrengthOut(BaseModel):
+    """Nitelik başına normatif seviye ortalaması (1–6); durum simge + sözcükle gösterilir. Yön göstericidir."""
+    quality: QualityCode
+    level: float
+    tests: int
+    state: Literal["strong", "middle", "develop"]
+
+
+class GroupDistanceOut(BaseModel):
+    group: SportGroupCode
+    distance: float
+
+
+class BranchOut(BaseModel):
+    """
+    Branş grubu eşleştirmesi (Opstoel 2015). status: too_few_qualities (en az `required_qualities` nitelik),
+    unavailable (reason: no_age, age_out_of_range, too_few_tests), indistinguishable (yayılım < eşik: grup adı
+    YOK), ok (window: sırasız yakın gruplar).
+    """
+    status: Literal["too_few_qualities", "unavailable", "indistinguishable", "ok"]
+    required_qualities: int
+    covered: list[QualityCode]
+    threshold: float
+    missing: list[QualityCode] | None = None
+    reason: Literal["no_age", "age_out_of_range", "too_few_tests"] | None = None
+    reason_args: dict[str, int] | None = None
+    reason_tr: str | None = None
+    spread: float | None = None
+    distances: list[GroupDistanceOut] | None = None
+    variables_used: int | None = None
+    excluded_by_age: list[str] | None = None
+    window: list[SportGroupCode] | None = None
+
+
+class NormRowOut(BaseModel):
+    """Yaş/cinsiyet normuna göre son ölçüm (antrenör görünümü). level 1–6: Çok düşük … Üstün."""
+    test: str | None
+    variable: str | None
+    value: float | None
+    date: date | None
+    norm_age: float | None
+    percentile: float | None
+    level: int | None
+    z: float | None
+    kind: Literal["performance", "descriptive"]
+    note_tr: str | None
+
+
+class CompositeOut(BaseModel):
+    name: str
+    value: float | None
+    missing: list[str]
+    notes_tr: list[str]
+
+
+class InterestOut(BaseModel):
+    likes: list[str]
+    physical: list[str]
+    both: list[str]
+    physical_indistinguishable: bool
+    scores: dict[str, float | None]
+
+
+class AnalysisOut(BaseModel):
+    norms: list[NormRowOut]
+    composites: list[CompositeOut]
+    interest: InterestOut | None
+    limits_tr: list[list[str]]
+    sources: list[str]
+
+
+class ResultsOverviewOut(BaseModel):
+    """Sonuçlar ekranı: özet kutuları, dört kart ve ayrıntılı analiz. Metinler istemcide 7 dilde kurulur."""
+    athlete_id: uuid.UUID
+    session_id: uuid.UUID | None
+    summary: ResultsSummaryOut
+    pairs: list[ResultPairOut]
+    default_pair: int | None
+    strengths: list[StrengthOut]
+    branch: BranchOut
+    analysis: AnalysisOut

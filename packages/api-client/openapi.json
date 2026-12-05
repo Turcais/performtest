@@ -1193,6 +1193,69 @@
         }
       }
     },
+    "/api/v1/athletes/{athlete_id}/results-overview": {
+      "get": {
+        "tags": [
+          "athletes"
+        ],
+        "summary": "Athlete Results Overview",
+        "description": "Sonuçlar ekranı (eski dört soru kartı + ayrıntılı analiz). Yaşıt konumu ve branş bütün kayıtlarla\nhesaplanır; havuzdaki öbür sporcuların değerleri yanıta girmez. Personel.",
+        "operationId": "athlete_results_overview_api_v1_athletes__athlete_id__results_overview_get",
+        "parameters": [
+          {
+            "name": "athlete_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Athlete Id"
+            }
+          },
+          {
+            "name": "session_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Oturum süzgeci (gelişim, özet, güçlü yönler)",
+              "title": "Session Id"
+            },
+            "description": "Oturum süzgeci (gelişim, özet, güçlü yönler)"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultsOverviewOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/athletes/{athlete_id}/evaluate": {
       "post": {
         "tags": [
@@ -3222,6 +3285,60 @@
         ],
         "title": "AdminUserOut"
       },
+      "AnalysisOut": {
+        "properties": {
+          "norms": {
+            "items": {
+              "$ref": "#/components/schemas/NormRowOut"
+            },
+            "type": "array",
+            "title": "Norms"
+          },
+          "composites": {
+            "items": {
+              "$ref": "#/components/schemas/CompositeOut"
+            },
+            "type": "array",
+            "title": "Composites"
+          },
+          "interest": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/InterestOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "limits_tr": {
+            "items": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "type": "array",
+            "title": "Limits Tr"
+          },
+          "sources": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Sources"
+          }
+        },
+        "type": "object",
+        "required": [
+          "norms",
+          "composites",
+          "interest",
+          "limits_tr",
+          "sources"
+        ],
+        "title": "AnalysisOut"
+      },
       "AthleteCheckOut": {
         "properties": {
           "errors": {
@@ -3700,6 +3817,193 @@
           "next_before_id"
         ],
         "title": "AuditPageOut"
+      },
+      "BranchOut": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "too_few_qualities",
+              "unavailable",
+              "indistinguishable",
+              "ok"
+            ],
+            "title": "Status"
+          },
+          "required_qualities": {
+            "type": "integer",
+            "title": "Required Qualities"
+          },
+          "covered": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "max_strength",
+                "power",
+                "muscular_endurance",
+                "speed",
+                "agility",
+                "aerobic",
+                "flexibility",
+                "balance",
+                "body_size"
+              ]
+            },
+            "type": "array",
+            "title": "Covered"
+          },
+          "threshold": {
+            "type": "number",
+            "title": "Threshold"
+          },
+          "missing": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "max_strength",
+                    "power",
+                    "muscular_endurance",
+                    "speed",
+                    "agility",
+                    "aerobic",
+                    "flexibility",
+                    "balance",
+                    "body_size"
+                  ]
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Missing"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "no_age",
+                  "age_out_of_range",
+                  "too_few_tests"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "reason_args": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "integer"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason Args"
+          },
+          "reason_tr": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason Tr"
+          },
+          "spread": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Spread"
+          },
+          "distances": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/GroupDistanceOut"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Distances"
+          },
+          "variables_used": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Variables Used"
+          },
+          "excluded_by_age": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Excluded By Age"
+          },
+          "window": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "ball",
+                    "dance",
+                    "gymnastics",
+                    "martial",
+                    "racket",
+                    "swimming"
+                  ]
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Window"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "required_qualities",
+          "covered",
+          "threshold"
+        ],
+        "title": "BranchOut",
+        "description": "Branş grubu eşleştirmesi (Opstoel 2015). status: too_few_qualities (en az `required_qualities` nitelik),\nunavailable (reason: no_age, age_out_of_range, too_few_tests), indistinguishable (yayılım < eşik: grup adı\nYOK), ok (window: sırasız yakın gruplar)."
       },
       "CatalogCardOut": {
         "properties": {
@@ -4468,6 +4772,47 @@
         "additionalProperties": false,
         "type": "object",
         "title": "ClubUpdateIn"
+      },
+      "CompositeOut": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          },
+          "missing": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Missing"
+          },
+          "notes_tr": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Notes Tr"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "value",
+          "missing",
+          "notes_tr"
+        ],
+        "title": "CompositeOut"
       },
       "CorrectIn": {
         "properties": {
@@ -5390,6 +5735,32 @@
         ],
         "title": "FieldProblemOut"
       },
+      "GroupDistanceOut": {
+        "properties": {
+          "group": {
+            "type": "string",
+            "enum": [
+              "ball",
+              "dance",
+              "gymnastics",
+              "martial",
+              "racket",
+              "swimming"
+            ],
+            "title": "Group"
+          },
+          "distance": {
+            "type": "number",
+            "title": "Distance"
+          }
+        },
+        "type": "object",
+        "required": [
+          "group",
+          "distance"
+        ],
+        "title": "GroupDistanceOut"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -5743,6 +6114,58 @@
         ],
         "title": "ImportTableOut"
       },
+      "InterestOut": {
+        "properties": {
+          "likes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Likes"
+          },
+          "physical": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Physical"
+          },
+          "both": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Both"
+          },
+          "physical_indistinguishable": {
+            "type": "boolean",
+            "title": "Physical Indistinguishable"
+          },
+          "scores": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "type": "object",
+            "title": "Scores"
+          }
+        },
+        "type": "object",
+        "required": [
+          "likes",
+          "physical",
+          "both",
+          "physical_indistinguishable",
+          "scores"
+        ],
+        "title": "InterestOut"
+      },
       "LoginIn": {
         "properties": {
           "email": {
@@ -5899,6 +6322,32 @@
         "type": "object",
         "title": "MeUpdateIn"
       },
+      "MeasurementPointOut": {
+        "properties": {
+          "date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Date"
+          },
+          "value": {
+            "type": "number",
+            "title": "Value"
+          }
+        },
+        "type": "object",
+        "required": [
+          "date",
+          "value"
+        ],
+        "title": "MeasurementPointOut"
+      },
       "MembershipIn": {
         "properties": {
           "club_id": {
@@ -6033,6 +6482,133 @@
           "target_athlete_id"
         ],
         "title": "MovePreviewIn"
+      },
+      "NormRowOut": {
+        "properties": {
+          "test": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Test"
+          },
+          "variable": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Variable"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          },
+          "date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Date"
+          },
+          "norm_age": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Norm Age"
+          },
+          "percentile": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Percentile"
+          },
+          "level": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Level"
+          },
+          "z": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Z"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "performance",
+              "descriptive"
+            ],
+            "title": "Kind"
+          },
+          "note_tr": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note Tr"
+          }
+        },
+        "type": "object",
+        "required": [
+          "test",
+          "variable",
+          "value",
+          "date",
+          "norm_age",
+          "percentile",
+          "level",
+          "z",
+          "kind",
+          "note_tr"
+        ],
+        "title": "NormRowOut",
+        "description": "Yaş/cinsiyet normuna göre son ölçüm (antrenör görünümü). level 1–6: Çok düşük … Üstün."
       },
       "OptionOut": {
         "properties": {
@@ -6183,6 +6759,167 @@
           "new_password"
         ],
         "title": "PasswordChangeIn"
+      },
+      "PeersOut": {
+        "properties": {
+          "available": {
+            "type": "boolean",
+            "title": "Available"
+          },
+          "n": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "N"
+          },
+          "low": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Low"
+          },
+          "high": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "High"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          },
+          "unit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit"
+          },
+          "position": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "icinde",
+                  "ustunde",
+                  "altinda",
+                  "ustunde_belirgin",
+                  "altinda_belirgin",
+                  "ustunde_cok",
+                  "altinda_cok"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Position"
+          },
+          "percentile": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Percentile"
+          },
+          "sex": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "female",
+                  "male"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sex"
+          },
+          "age_band": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "integer"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Age Band"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "not_enough_data",
+                  "body_measure",
+                  "under_age",
+                  "small_group",
+                  "no_direction"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "reason_args": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "integer"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason Args"
+          }
+        },
+        "type": "object",
+        "required": [
+          "available"
+        ],
+        "title": "PeersOut",
+        "description": "Yaşıtlarına göre: aynı cinsiyet ve 2 yıllık yaş bandındaki sporcuların SON ölçümleri. Yalnız eski\n`veli_konum_uygun` ise dolu (yaş ≥ 11, n ≥ 20, yön tanımlı, vücut ölçüsü değil). Öbür sporcuların\ndeğerleri yoktur: yalnız aralık (P10–P90), sporcunun değeri ve yüzdelik (antrenör notu)."
       },
       "PlausibilityWarningOut": {
         "properties": {
@@ -6440,6 +7177,208 @@
           "notes"
         ],
         "title": "ResultOut"
+      },
+      "ResultPairOut": {
+        "properties": {
+          "test": {
+            "type": "string",
+            "title": "Test"
+          },
+          "variable": {
+            "type": "string",
+            "title": "Variable"
+          },
+          "unit": {
+            "type": "string",
+            "title": "Unit"
+          },
+          "direction": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "lower_better",
+                  "higher_better"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Direction"
+          },
+          "measurements": {
+            "items": {
+              "$ref": "#/components/schemas/MeasurementPointOut"
+            },
+            "type": "array",
+            "title": "Measurements"
+          },
+          "first": {
+            "type": "boolean",
+            "title": "First"
+          },
+          "diff": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Diff"
+          },
+          "percent": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Percent"
+          },
+          "good_direction": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Good Direction"
+          },
+          "peers": {
+            "$ref": "#/components/schemas/PeersOut"
+          }
+        },
+        "type": "object",
+        "required": [
+          "test",
+          "variable",
+          "unit",
+          "direction",
+          "measurements",
+          "first",
+          "diff",
+          "percent",
+          "good_direction",
+          "peers"
+        ],
+        "title": "ResultPairOut",
+        "description": "Bir test × sonuç değişkeni: gelişim (son iki ölçümün farkı) ve yaşıt konumu."
+      },
+      "ResultsOverviewOut": {
+        "properties": {
+          "athlete_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Athlete Id"
+          },
+          "session_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Session Id"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/ResultsSummaryOut"
+          },
+          "pairs": {
+            "items": {
+              "$ref": "#/components/schemas/ResultPairOut"
+            },
+            "type": "array",
+            "title": "Pairs"
+          },
+          "default_pair": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Default Pair"
+          },
+          "strengths": {
+            "items": {
+              "$ref": "#/components/schemas/StrengthOut"
+            },
+            "type": "array",
+            "title": "Strengths"
+          },
+          "branch": {
+            "$ref": "#/components/schemas/BranchOut"
+          },
+          "analysis": {
+            "$ref": "#/components/schemas/AnalysisOut"
+          }
+        },
+        "type": "object",
+        "required": [
+          "athlete_id",
+          "session_id",
+          "summary",
+          "pairs",
+          "default_pair",
+          "strengths",
+          "branch",
+          "analysis"
+        ],
+        "title": "ResultsOverviewOut",
+        "description": "Sonuçlar ekranı: özet kutuları, dört kart ve ayrıntılı analiz. Metinler istemcide 7 dilde kurulur."
+      },
+      "ResultsSummaryOut": {
+        "properties": {
+          "tests": {
+            "type": "integer",
+            "title": "Tests"
+          },
+          "measurements": {
+            "type": "integer",
+            "title": "Measurements"
+          },
+          "improving_tests": {
+            "type": "integer",
+            "title": "Improving Tests"
+          },
+          "noted_measurements": {
+            "type": "integer",
+            "title": "Noted Measurements"
+          },
+          "last_measured_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Measured On"
+          }
+        },
+        "type": "object",
+        "required": [
+          "tests",
+          "measurements",
+          "improving_tests",
+          "noted_measurements",
+          "last_measured_on"
+        ],
+        "title": "ResultsSummaryOut"
       },
       "SessionDetailOut": {
         "properties": {
@@ -6876,6 +7815,51 @@
           "athlete_id"
         ],
         "title": "SessionWarningOut"
+      },
+      "StrengthOut": {
+        "properties": {
+          "quality": {
+            "type": "string",
+            "enum": [
+              "max_strength",
+              "power",
+              "muscular_endurance",
+              "speed",
+              "agility",
+              "aerobic",
+              "flexibility",
+              "balance",
+              "body_size"
+            ],
+            "title": "Quality"
+          },
+          "level": {
+            "type": "number",
+            "title": "Level"
+          },
+          "tests": {
+            "type": "integer",
+            "title": "Tests"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "strong",
+              "middle",
+              "develop"
+            ],
+            "title": "State"
+          }
+        },
+        "type": "object",
+        "required": [
+          "quality",
+          "level",
+          "tests",
+          "state"
+        ],
+        "title": "StrengthOut",
+        "description": "Nitelik başına normatif seviye ortalaması (1–6); durum simge + sözcükle gösterilir. Yön göstericidir."
       },
       "TemporaryPasswordOut": {
         "properties": {

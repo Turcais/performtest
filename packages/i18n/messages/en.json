@@ -807,5 +807,167 @@
       "1_5h": "1–5 hours a week",
       "1h_or_less": "1 hour a week or less"
     }
+  },
+  "results": {
+    "title": "Results and analysis",
+    "subtitle": "An athlete's progress, position among peers, strengths and sport-group matching.",
+    "search": "Search athlete",
+    "searchPlaceholder": "First or last name",
+    "athlete": "Athlete",
+    "athletePlaceholder": "Select an athlete",
+    "session": "Test session",
+    "allSessions": "All records",
+    "pickTitle": "Select an athlete",
+    "pickBody": "Results are shown for the selected athlete in four question cards and a detailed analysis.",
+    "notFound": "This athlete was not found in this club.",
+    "ageValue": "{age} years",
+    "lastMeasured": "last measured {date}",
+    "openProfile": "Athlete profile",
+    "openReports": "Reports",
+    "summary": {
+      "tests": "Tests",
+      "measurements": "Measurements",
+      "improving": "Improving tests",
+      "noted": "Measurements with notes"
+    },
+    "testPicker": "Test shown in the cards",
+    "listSeparator": ", ",
+    "cards": {
+      "development": {
+        "title": "How is the athlete progressing?",
+        "empty": "This athlete has no numeric results.",
+        "lastValue": "Latest value: <b>{value}</b> ({date})",
+        "firstOnly": "First measurement; progress appears with the second one.",
+        "lowerBetter": "In this test a lower value is better."
+      },
+      "peers": {
+        "title": "Where does the athlete stand among peers?",
+        "noData": "Not enough data for a comparison.",
+        "reason": {
+          "not_enough_data": "Not enough measurements in the same age band and sex (n = {n}).",
+          "body_measure": "No peer comparison is shown for body measurements.",
+          "under_age": "No peer comparison is shown under the age of {min_age}.",
+          "small_group": "At least {min_n} athletes are needed; currently n = {n}.",
+          "no_direction": "No better direction is defined for this measure."
+        },
+        "range": "Most of the {n} athletes of the same sex and age band are between {low} and {high}{unit}.",
+        "position": {
+          "icinde": "{name} is within this range.",
+          "ustunde": "{name} is slightly above this range.",
+          "altinda": "{name} is slightly below this range.",
+          "ustunde_belirgin": "{name} is clearly above this range.",
+          "altinda_belirgin": "{name} is clearly below this range.",
+          "ustunde_cok": "{name} is far above this range.",
+          "altinda_cok": "{name} is far below this range."
+        },
+        "checkTitle": "Is the value correct?",
+        "checkBody": "This result is very far from the range; it may be a measurement or recording error. Please check the measurement and the record.",
+        "coachNote": "Coach note: n = {n}",
+        "coachNotePercentile": "Coach note: percentile ≈ P{p} · n = {n}"
+      },
+      "strengths": {
+        "title": "Strengths and areas to develop",
+        "note": "Indicative, not a diagnosis. Bar: average normative level (1–6) of the tests in that quality.",
+        "empty": "No performance test compared with norms.",
+        "state": {
+          "strong": "strong",
+          "middle": "average",
+          "develop": "develop"
+        },
+        "barLabel": "{quality}: {state} (average level {level} / 6, {tests, plural, one {# test} other {# tests}})"
+      },
+      "branch": {
+        "title": "Which sport group fits?",
+        "tooFew": "Tests covering at least {required} different qualities are needed; there are currently {count}.",
+        "suggest": "Suggest missing tests",
+        "missingTests": "{quality} tests",
+        "unavailable": "Sport-group matching could not be done.",
+        "reason": {
+          "no_age": "The athlete profile has no age.",
+          "age_out_of_range": "No comparison possible: the sport-group profiles come from children aged {min_age}–{max_age} (Opstoel et al., 2015); the athlete is {age}.",
+          "too_few_tests": "At least {min} performance tests are needed for the comparison; there are currently {count}."
+        },
+        "spread": "Spread (farthest − nearest group) {spread}, threshold {threshold}.",
+        "indistinguishable": "The physical profile shows no clear difference between sport groups, so no group name is given here.",
+        "window": "Physical profile is close to these groups (no order):",
+        "windowNote": "Informative, not selective; read together with interest and training time."
+      }
+    },
+    "change": {
+      "first": "First measurement.",
+      "same": "No change",
+      "better": "better",
+      "worse": "worse",
+      "sentence": "{kind, select, increased {up {amount}} decreased {down {amount}} longer {{amount} longer} shorter {{amount} shorter} other {{amount}}}"
+    },
+    "chart": {
+      "development": "{test}: {count, plural, one {# measurement} other {# measurements}}, first {first}, latest {last}",
+      "date": "Date",
+      "value": "Value",
+      "range": "Peer range {low}–{high}; athlete's value {value}"
+    },
+    "analysis": {
+      "title": "Detailed analysis",
+      "tab": {
+        "trend": "Performance trend",
+        "norms": "Normative position",
+        "zprofile": "Z-score profile",
+        "branch": "Sport-group guidance",
+        "records": "All records"
+      },
+      "norms": {
+        "empty": "No measurement with an age/sex norm.",
+        "test": "Test and variable",
+        "value": "Value",
+        "date": "Date",
+        "percentile": "Percentile",
+        "level": "Level",
+        "z": "Z",
+        "normAge": "norm age {age}",
+        "levelName": {
+          "1": "Very low",
+          "2": "Low",
+          "3": "Below average",
+          "4": "Above average",
+          "5": "Good",
+          "6": "Excellent"
+        },
+        "descriptive": "Descriptive measure",
+        "footnote": "Latest measurement of each test; percentile and Z by age on the measurement day and sex. Notes and source names are in the scientific source language."
+      },
+      "zprofile": {
+        "title": "Z-score profile",
+        "barLabel": "{test}: Z {z}",
+        "empty": "No performance measurement that can be converted to Z.",
+        "note": "Z > 0: above the peer norm (in the performance direction; for timed tests a lower value). Bars are clipped at ±3; the number is the real value.",
+        "composites": "Composite scores",
+        "missing": "Missing tests: {tests}",
+        "limits": "Boundary notes"
+      },
+      "branch": {
+        "title": "Distances to sport groups",
+        "group": "Group",
+        "distance": "Distance",
+        "inWindow": "Window",
+        "near": "close",
+        "method": "Calculated with {n, plural, one {# variable} other {# variables}} (Opstoel et al., 2015). A smaller distance means a more similar profile; read the window, not the order."
+      },
+      "interest": {
+        "title": "Interest × physical profile",
+        "likes": "Likes",
+        "physical": "Physical profile close to",
+        "both": "Both",
+        "indistinguishable": "No clear difference",
+        "none": "No interest survey."
+      }
+    },
+    "sportGroup": {
+      "ball": "Ball sports",
+      "dance": "Dance",
+      "gymnastics": "Gymnastics",
+      "martial": "Combat sports",
+      "racket": "Racket sports",
+      "swimming": "Swimming"
+    }
   }
 }

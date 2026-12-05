@@ -21,11 +21,12 @@ from .. import athletes_service as rules
 from .. import audit
 from ..auth import DB, CurrentPrincipal, Principal, deny
 from ..engine import service
+from ..engine.results import results_overview
 from ..errors import ApiError, conflict, not_found
 from ..models import Athlete, Club, ClubRole, TestResult, TestSession
 from ..schemas import (
     AthleteCheckOut, AthleteIn, AthleteListOut, AthleteOptionsOut, AthleteOut, EvaluateIn, EvaluateOut, ResultOut,
-    SessionRefOut,
+    ResultsOverviewOut, SessionRefOut,
 )
 
 router = APIRouter(prefix="/api/v1", tags=["athletes"])
@@ -116,6 +117,24 @@ def athlete_profile(athlete_id: uuid.UUID, request: Request, principal: CurrentP
     athlete = _visible_athlete(db, athlete_id)
     _require_staff(request, principal, athlete)
     return service.athlete_profile(db, athlete)
+
+
+@router.get("/athletes/{athlete_id}/results-overview", response_model=ResultsOverviewOut)
+def athlete_results_overview(
+    athlete_id: uuid.UUID, request: Request, principal: CurrentPrincipal, db: DB,
+    session_id: uuid.UUID | None = Query(default=None, description="Oturum süzgeci (gelişim, özet, güçlü yönler)"),
+) -> dict[str, Any]:
+    """
+    Sonuçlar ekranı (eski dört soru kartı + ayrıntılı analiz). Yaşıt konumu ve branş bütün kayıtlarla
+    hesaplanır; havuzdaki öbür sporcuların değerleri yanıta girmez. Personel.
+    """
+    athlete = _visible_athlete(db, athlete_id)
+    _require_staff(request, principal, athlete)
+    if session_id is not None:
+        sess = db.get(TestSession, session_id)
+        if sess is None or sess.club_id != athlete.club_id:
+            raise not_found("sessions.not_found")
+    return results_overview(db, athlete, session_id)
 
 
 @router.post("/athletes/{athlete_id}/evaluate", response_model=EvaluateOut)

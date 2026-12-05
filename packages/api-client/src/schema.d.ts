@@ -406,6 +406,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/athletes/{athlete_id}/results-overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Athlete Results Overview
+         * @description Sonuçlar ekranı (eski dört soru kartı + ayrıntılı analiz). Yaşıt konumu ve branş bütün kayıtlarla
+         *     hesaplanır; havuzdaki öbür sporcuların değerleri yanıta girmez. Personel.
+         */
+        get: operations["athlete_results_overview_api_v1_athletes__athlete_id__results_overview_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/athletes/{athlete_id}/evaluate": {
         parameters: {
             query?: never;
@@ -1069,6 +1090,18 @@ export interface components {
             /** Memberships */
             memberships: components["schemas"]["MembershipOut"][];
         };
+        /** AnalysisOut */
+        AnalysisOut: {
+            /** Norms */
+            norms: components["schemas"]["NormRowOut"][];
+            /** Composites */
+            composites: components["schemas"]["CompositeOut"][];
+            interest: components["schemas"]["InterestOut"] | null;
+            /** Limits Tr */
+            limits_tr: string[][];
+            /** Sources */
+            sources: string[];
+        };
         /** AthleteCheckOut */
         AthleteCheckOut: {
             /** Errors */
@@ -1233,6 +1266,45 @@ export interface components {
             items: components["schemas"]["AuditEventOut"][];
             /** Next Before Id */
             next_before_id: number | null;
+        };
+        /**
+         * BranchOut
+         * @description Branş grubu eşleştirmesi (Opstoel 2015). status: too_few_qualities (en az `required_qualities` nitelik),
+         *     unavailable (reason: no_age, age_out_of_range, too_few_tests), indistinguishable (yayılım < eşik: grup adı
+         *     YOK), ok (window: sırasız yakın gruplar).
+         */
+        BranchOut: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "too_few_qualities" | "unavailable" | "indistinguishable" | "ok";
+            /** Required Qualities */
+            required_qualities: number;
+            /** Covered */
+            covered: ("max_strength" | "power" | "muscular_endurance" | "speed" | "agility" | "aerobic" | "flexibility" | "balance" | "body_size")[];
+            /** Threshold */
+            threshold: number;
+            /** Missing */
+            missing?: ("max_strength" | "power" | "muscular_endurance" | "speed" | "agility" | "aerobic" | "flexibility" | "balance" | "body_size")[] | null;
+            /** Reason */
+            reason?: ("no_age" | "age_out_of_range" | "too_few_tests") | null;
+            /** Reason Args */
+            reason_args?: {
+                [key: string]: number;
+            } | null;
+            /** Reason Tr */
+            reason_tr?: string | null;
+            /** Spread */
+            spread?: number | null;
+            /** Distances */
+            distances?: components["schemas"]["GroupDistanceOut"][] | null;
+            /** Variables Used */
+            variables_used?: number | null;
+            /** Excluded By Age */
+            excluded_by_age?: string[] | null;
+            /** Window */
+            window?: ("ball" | "dance" | "gymnastics" | "martial" | "racket" | "swimming")[] | null;
         };
         /** CatalogCardOut */
         CatalogCardOut: {
@@ -1474,6 +1546,17 @@ export interface components {
             comparison_consent?: boolean | null;
             /** Archived */
             archived?: boolean | null;
+        };
+        /** CompositeOut */
+        CompositeOut: {
+            /** Name */
+            name: string;
+            /** Value */
+            value: number | null;
+            /** Missing */
+            missing: string[];
+            /** Notes Tr */
+            notes_tr: string[];
         };
         /**
          * CorrectIn
@@ -1855,6 +1938,16 @@ export interface components {
             /** Limit */
             limit?: number | null;
         };
+        /** GroupDistanceOut */
+        GroupDistanceOut: {
+            /**
+             * Group
+             * @enum {string}
+             */
+            group: "ball" | "dance" | "gymnastics" | "martial" | "racket" | "swimming";
+            /** Distance */
+            distance: number;
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
@@ -1957,6 +2050,21 @@ export interface components {
                 [key: string]: string | null;
             };
         };
+        /** InterestOut */
+        InterestOut: {
+            /** Likes */
+            likes: string[];
+            /** Physical */
+            physical: string[];
+            /** Both */
+            both: string[];
+            /** Physical Indistinguishable */
+            physical_indistinguishable: boolean;
+            /** Scores */
+            scores: {
+                [key: string]: number | null;
+            };
+        };
         /** LoginIn */
         LoginIn: {
             /**
@@ -2014,6 +2122,13 @@ export interface components {
             /** Preferred Locale */
             preferred_locale?: ("tr" | "en" | "de" | "fr" | "es" | "ru" | "ar") | null;
         };
+        /** MeasurementPointOut */
+        MeasurementPointOut: {
+            /** Date */
+            date: string | null;
+            /** Value */
+            value: number;
+        };
         /** MembershipIn */
         MembershipIn: {
             /**
@@ -2070,6 +2185,35 @@ export interface components {
              */
             target_athlete_id: string;
         };
+        /**
+         * NormRowOut
+         * @description Yaş/cinsiyet normuna göre son ölçüm (antrenör görünümü). level 1–6: Çok düşük … Üstün.
+         */
+        NormRowOut: {
+            /** Test */
+            test: string | null;
+            /** Variable */
+            variable: string | null;
+            /** Value */
+            value: number | null;
+            /** Date */
+            date: string | null;
+            /** Norm Age */
+            norm_age: number | null;
+            /** Percentile */
+            percentile: number | null;
+            /** Level */
+            level: number | null;
+            /** Z */
+            z: number | null;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "performance" | "descriptive";
+            /** Note Tr */
+            note_tr: string | null;
+        };
         /** OptionOut */
         OptionOut: {
             /** Code */
@@ -2122,6 +2266,40 @@ export interface components {
             current_password: string;
             /** New Password */
             new_password: string;
+        };
+        /**
+         * PeersOut
+         * @description Yaşıtlarına göre: aynı cinsiyet ve 2 yıllık yaş bandındaki sporcuların SON ölçümleri. Yalnız eski
+         *     `veli_konum_uygun` ise dolu (yaş ≥ 11, n ≥ 20, yön tanımlı, vücut ölçüsü değil). Öbür sporcuların
+         *     değerleri yoktur: yalnız aralık (P10–P90), sporcunun değeri ve yüzdelik (antrenör notu).
+         */
+        PeersOut: {
+            /** Available */
+            available: boolean;
+            /** N */
+            n?: number | null;
+            /** Low */
+            low?: number | null;
+            /** High */
+            high?: number | null;
+            /** Value */
+            value?: number | null;
+            /** Unit */
+            unit?: string | null;
+            /** Position */
+            position?: ("icinde" | "ustunde" | "altinda" | "ustunde_belirgin" | "altinda_belirgin" | "ustunde_cok" | "altinda_cok") | null;
+            /** Percentile */
+            percentile?: number | null;
+            /** Sex */
+            sex?: ("female" | "male") | null;
+            /** Age Band */
+            age_band?: number[] | null;
+            /** Reason */
+            reason?: ("not_enough_data" | "body_measure" | "under_age" | "small_group" | "no_direction") | null;
+            /** Reason Args */
+            reason_args?: {
+                [key: string]: number;
+            } | null;
         };
         /**
          * PlausibilityWarningOut
@@ -2203,6 +2381,66 @@ export interface components {
             };
             /** Notes */
             notes: string;
+        };
+        /**
+         * ResultPairOut
+         * @description Bir test × sonuç değişkeni: gelişim (son iki ölçümün farkı) ve yaşıt konumu.
+         */
+        ResultPairOut: {
+            /** Test */
+            test: string;
+            /** Variable */
+            variable: string;
+            /** Unit */
+            unit: string;
+            /** Direction */
+            direction: ("lower_better" | "higher_better") | null;
+            /** Measurements */
+            measurements: components["schemas"]["MeasurementPointOut"][];
+            /** First */
+            first: boolean;
+            /** Diff */
+            diff: number | null;
+            /** Percent */
+            percent: number | null;
+            /** Good Direction */
+            good_direction: boolean | null;
+            peers: components["schemas"]["PeersOut"];
+        };
+        /**
+         * ResultsOverviewOut
+         * @description Sonuçlar ekranı: özet kutuları, dört kart ve ayrıntılı analiz. Metinler istemcide 7 dilde kurulur.
+         */
+        ResultsOverviewOut: {
+            /**
+             * Athlete Id
+             * Format: uuid
+             */
+            athlete_id: string;
+            /** Session Id */
+            session_id: string | null;
+            summary: components["schemas"]["ResultsSummaryOut"];
+            /** Pairs */
+            pairs: components["schemas"]["ResultPairOut"][];
+            /** Default Pair */
+            default_pair: number | null;
+            /** Strengths */
+            strengths: components["schemas"]["StrengthOut"][];
+            branch: components["schemas"]["BranchOut"];
+            analysis: components["schemas"]["AnalysisOut"];
+        };
+        /** ResultsSummaryOut */
+        ResultsSummaryOut: {
+            /** Tests */
+            tests: number;
+            /** Measurements */
+            measurements: number;
+            /** Improving Tests */
+            improving_tests: number;
+            /** Noted Measurements */
+            noted_measurements: number;
+            /** Last Measured On */
+            last_measured_on: string | null;
         };
         /** SessionDetailOut */
         SessionDetailOut: {
@@ -2372,6 +2610,26 @@ export interface components {
              * Format: uuid
              */
             athlete_id: string;
+        };
+        /**
+         * StrengthOut
+         * @description Nitelik başına normatif seviye ortalaması (1–6); durum simge + sözcükle gösterilir. Yön göstericidir.
+         */
+        StrengthOut: {
+            /**
+             * Quality
+             * @enum {string}
+             */
+            quality: "max_strength" | "power" | "muscular_endurance" | "speed" | "agility" | "aerobic" | "flexibility" | "balance" | "body_size";
+            /** Level */
+            level: number;
+            /** Tests */
+            tests: number;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "strong" | "middle" | "develop";
         };
         /** TemporaryPasswordOut */
         TemporaryPasswordOut: {
@@ -3234,6 +3492,40 @@ export interface operations {
                     "application/json": {
                         [key: string]: unknown;
                     };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    athlete_results_overview_api_v1_athletes__athlete_id__results_overview_get: {
+        parameters: {
+            query?: {
+                /** @description Oturum süzgeci (gelişim, özet, güçlü yönler) */
+                session_id?: string | null;
+            };
+            header?: never;
+            path: {
+                athlete_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultsOverviewOut"];
                 };
             };
             /** @description Validation Error */

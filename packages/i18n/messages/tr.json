@@ -807,5 +807,167 @@
       "1_5h": "Haftada 1–5 saat",
       "1h_or_less": "Haftada 1 saat veya daha az"
     }
+  },
+  "results": {
+    "title": "Sonuçlar ve analiz",
+    "subtitle": "Bir sporcunun gelişimi, yaşıtlarına göre yeri, güçlü yönleri ve branş eşleştirmesi.",
+    "search": "Sporcu ara",
+    "searchPlaceholder": "Ad ya da soyad",
+    "athlete": "Sporcu",
+    "athletePlaceholder": "Sporcu seçin",
+    "session": "Test oturumu",
+    "allSessions": "Tüm kayıtlar",
+    "pickTitle": "Bir sporcu seçin",
+    "pickBody": "Sonuçlar seçtiğiniz sporcu için dört soru kartında ve ayrıntılı analizde gösterilir.",
+    "notFound": "Bu sporcu bu kulüpte bulunamadı.",
+    "ageValue": "{age} yaş",
+    "lastMeasured": "son ölçüm {date}",
+    "openProfile": "Sporcu profili",
+    "openReports": "Raporlar",
+    "summary": {
+      "tests": "Test",
+      "measurements": "Ölçüm",
+      "improving": "Gelişen test",
+      "noted": "Not düşülen ölçüm"
+    },
+    "testPicker": "Kartlardaki test",
+    "listSeparator": ", ",
+    "cards": {
+      "development": {
+        "title": "Nasıl gelişiyor?",
+        "empty": "Bu sporcunun sayısal sonucu yok.",
+        "lastValue": "Son değer: <b>{value}</b> ({date})",
+        "firstOnly": "İlk ölçüm; gelişim ikinci ölçümle görünür.",
+        "lowerBetter": "Bu testte düşük değer daha iyidir."
+      },
+      "peers": {
+        "title": "Yaşıtlarına göre nerede?",
+        "noData": "Karşılaştırma için yeterli veri yok.",
+        "reason": {
+          "not_enough_data": "Aynı yaş bandı ve cinsiyette yeterli ölçüm yok (n = {n}).",
+          "body_measure": "Vücut ölçülerinde yaşıt karşılaştırması gösterilmez.",
+          "under_age": "{min_age} yaş altında yaşıt karşılaştırması gösterilmez.",
+          "small_group": "En az {min_n} sporcu gerekir; şu an n = {n}.",
+          "no_direction": "Bu ölçünün iyi yönü tanımlı değil."
+        },
+        "range": "Aynı yaş bandı ve cinsiyetteki {n} sporcunun çoğu {low}–{high}{unit} arasında.",
+        "position": {
+          "icinde": "{name} bu aralığın içinde.",
+          "ustunde": "{name} bu aralığın biraz üstünde.",
+          "altinda": "{name} bu aralığın biraz altında.",
+          "ustunde_belirgin": "{name} bu aralığın belirgin şekilde üstünde.",
+          "altinda_belirgin": "{name} bu aralığın belirgin şekilde altında.",
+          "ustunde_cok": "{name} bu aralığın çok üstünde.",
+          "altinda_cok": "{name} bu aralığın çok altında."
+        },
+        "checkTitle": "Değer doğru mu?",
+        "checkBody": "Bu sonuç aralıktan çok uzak; ölçüm ya da kayıt hatası olabilir. Ölçümü ve kaydı kontrol edin.",
+        "coachNote": "Antrenör notu: n = {n}",
+        "coachNotePercentile": "Antrenör notu: yüzdelik ≈ P{p} · n = {n}"
+      },
+      "strengths": {
+        "title": "Güçlü ve geliştirilecek yönler",
+        "note": "Yön göstericidir, tanı değil. Çubuk: o nitelikteki testlerin normatif seviye ortalaması (1-6).",
+        "empty": "Normla karşılaştırılan performans testi yok.",
+        "state": {
+          "strong": "güçlü",
+          "middle": "orta",
+          "develop": "geliştir"
+        },
+        "barLabel": "{quality}: {state} (ortalama seviye {level} / 6, {tests} test)"
+      },
+      "branch": {
+        "title": "Hangi branşa uygun?",
+        "tooFew": "En az {required} farklı niteliği kapsayan test gerekir; şu an {count} nitelik var.",
+        "suggest": "Eksik testleri öner",
+        "missingTests": "{quality} testleri",
+        "unavailable": "Branş eşleştirmesi yapılamadı.",
+        "reason": {
+          "no_age": "Sporcu profilinde yaş yok.",
+          "age_out_of_range": "Karşılaştırma yapılamaz: branş grubu profilleri {min_age}-{max_age} yaş çocuklardan elde edildi (Opstoel ve ark., 2015); sporcu {age} yaşında.",
+          "too_few_tests": "Karşılaştırma için en az {min} performans testi gerekli; şu an {count} test var."
+        },
+        "spread": "Yayılım (en uzak − en yakın grup) {spread}, eşik {threshold}.",
+        "indistinguishable": "Fiziksel özellikleri spor grupları arasında belirgin bir fark göstermiyor. Bu yüzden burada grup adı yazılmadı.",
+        "window": "Fiziksel profili bu gruplara yakın (sıra yok):",
+        "windowNote": "Bilgilendiricidir, eleyici değildir; ilgi ve antrenman süresiyle birlikte okunur."
+      }
+    },
+    "change": {
+      "first": "İlk ölçüm.",
+      "same": "Değişmedi",
+      "better": "daha iyi",
+      "worse": "daha kötü",
+      "sentence": "{kind, select, increased {{amount} arttı} decreased {{amount} azaldı} longer {{amount} uzadı} shorter {{amount} kısaldı} other {{amount}}}"
+    },
+    "chart": {
+      "development": "{test}: {count} ölçüm, ilk {first}, son {last}",
+      "date": "Tarih",
+      "value": "Değer",
+      "range": "Yaşıt aralığı {low}–{high}; sporcunun değeri {value}"
+    },
+    "analysis": {
+      "title": "Ayrıntılı analiz",
+      "tab": {
+        "trend": "Performans trendi",
+        "norms": "Normatif konum",
+        "zprofile": "Z-skor profili",
+        "branch": "Branşa yönlendirme",
+        "records": "Tüm kayıtlar"
+      },
+      "norms": {
+        "empty": "Yaş/cinsiyet normu olan ölçüm yok.",
+        "test": "Test ve değişken",
+        "value": "Değer",
+        "date": "Tarih",
+        "percentile": "Persentil",
+        "level": "Düzey",
+        "z": "Z",
+        "normAge": "norm yaşı {age}",
+        "levelName": {
+          "1": "Çok düşük",
+          "2": "Düşük",
+          "3": "Ortalama altı",
+          "4": "Ortalama üstü",
+          "5": "İyi",
+          "6": "Üstün"
+        },
+        "descriptive": "Tanımlayıcı ölçü",
+        "footnote": "Her test için en son ölçüm; persentil ve Z sporcunun ölçüm günündeki yaşa ve cinsiyete göre. Notlar ve kaynak adları bilimsel kaynak dilinde."
+      },
+      "zprofile": {
+        "title": "Z-skor profili",
+        "barLabel": "{test}: Z {z}",
+        "empty": "Z'ye çevrilebilen performans ölçümü yok.",
+        "note": "Z > 0: yaşıt normunun üstü (performans yönünde; süre testlerinde düşük değer). Çubuk ±3'te kırpılır, sayı gerçek değerdir.",
+        "composites": "Bileşik puanlar",
+        "missing": "Eksik testler: {tests}",
+        "limits": "Sınır notları"
+      },
+      "branch": {
+        "title": "Branş grubu uzaklıkları",
+        "group": "Grup",
+        "distance": "Uzaklık",
+        "inWindow": "Pencere",
+        "near": "yakın",
+        "method": "{n} değişkenle hesaplandı (Opstoel ve ark., 2015). Küçük uzaklık daha benzer profil demektir; sıralama değil, pencere yorumlanır."
+      },
+      "interest": {
+        "title": "İlgi × fiziksel profil",
+        "likes": "Sevdiği",
+        "physical": "Fiziksel profili yakın",
+        "both": "İkisi birden",
+        "indistinguishable": "Belirgin fark yok",
+        "none": "İlgi anketi yok."
+      }
+    },
+    "sportGroup": {
+      "ball": "Top sporları",
+      "dance": "Dans",
+      "gymnastics": "Jimnastik",
+      "martial": "Dövüş sporları",
+      "racket": "Raket sporları",
+      "swimming": "Yüzme"
+    }
   }
 }

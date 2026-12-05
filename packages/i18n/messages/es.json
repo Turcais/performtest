@@ -807,5 +807,167 @@
       "1_5h": "1–5 horas a la semana",
       "1h_or_less": "1 hora a la semana o menos"
     }
+  },
+  "results": {
+    "title": "Resultados y análisis",
+    "subtitle": "Evolución de un deportista, posición entre sus pares, puntos fuertes y afinidad con grupos de deportes.",
+    "search": "Buscar deportista",
+    "searchPlaceholder": "Nombre o apellido",
+    "athlete": "Deportista",
+    "athletePlaceholder": "Elija un deportista",
+    "session": "Sesión de pruebas",
+    "allSessions": "Todos los registros",
+    "pickTitle": "Elija un deportista",
+    "pickBody": "Los resultados del deportista elegido se muestran en cuatro tarjetas de preguntas y un análisis detallado.",
+    "notFound": "Este deportista no se encontró en este club.",
+    "ageValue": "{age} años",
+    "lastMeasured": "última medición {date}",
+    "openProfile": "Perfil del deportista",
+    "openReports": "Informes",
+    "summary": {
+      "tests": "Pruebas",
+      "measurements": "Mediciones",
+      "improving": "Pruebas que mejoran",
+      "noted": "Mediciones con nota"
+    },
+    "testPicker": "Prueba mostrada en las tarjetas",
+    "listSeparator": ", ",
+    "cards": {
+      "development": {
+        "title": "¿Cómo evoluciona?",
+        "empty": "Este deportista no tiene resultados numéricos.",
+        "lastValue": "Último valor: <b>{value}</b> ({date})",
+        "firstOnly": "Primera medición; la evolución aparecerá con la segunda.",
+        "lowerBetter": "En esta prueba, un valor más bajo es mejor."
+      },
+      "peers": {
+        "title": "¿Dónde está respecto a sus pares?",
+        "noData": "No hay datos suficientes para comparar.",
+        "reason": {
+          "not_enough_data": "No hay suficientes mediciones en la misma franja de edad y sexo (n = {n}).",
+          "body_measure": "No se muestra comparación con pares en las medidas corporales.",
+          "under_age": "No se muestra comparación con pares antes de los {min_age} años.",
+          "small_group": "Se necesitan al menos {min_n} deportistas; ahora n = {n}.",
+          "no_direction": "Esta medida no tiene definida una dirección mejor."
+        },
+        "range": "La mayoría de los {n} deportistas del mismo sexo y franja de edad está entre {low} y {high}{unit}.",
+        "position": {
+          "icinde": "{name} está dentro de este rango.",
+          "ustunde": "{name} está ligeramente por encima de este rango.",
+          "altinda": "{name} está ligeramente por debajo de este rango.",
+          "ustunde_belirgin": "{name} está claramente por encima de este rango.",
+          "altinda_belirgin": "{name} está claramente por debajo de este rango.",
+          "ustunde_cok": "{name} está muy por encima de este rango.",
+          "altinda_cok": "{name} está muy por debajo de este rango."
+        },
+        "checkTitle": "¿Es correcto el valor?",
+        "checkBody": "Este resultado está muy lejos del rango; puede ser un error de medición o de registro. Revise la medición y el registro.",
+        "coachNote": "Nota para el entrenador: n = {n}",
+        "coachNotePercentile": "Nota para el entrenador: percentil ≈ P{p} · n = {n}"
+      },
+      "strengths": {
+        "title": "Puntos fuertes y aspectos a desarrollar",
+        "note": "Orientativo, no un diagnóstico. Barra: nivel normativo medio (1–6) de las pruebas de esa cualidad.",
+        "empty": "Ninguna prueba de rendimiento comparada con normas.",
+        "state": {
+          "strong": "fuerte",
+          "middle": "medio",
+          "develop": "a desarrollar"
+        },
+        "barLabel": "{quality}: {state} (nivel medio {level} / 6, {tests, plural, one {# prueba} other {# pruebas}})"
+      },
+      "branch": {
+        "title": "¿Qué grupo de deportes encaja?",
+        "tooFew": "Se necesitan pruebas que cubran al menos {required} cualidades distintas; ahora hay {count}.",
+        "suggest": "Sugerir las pruebas que faltan",
+        "missingTests": "Pruebas: {quality}",
+        "unavailable": "No se pudo hacer la afinidad con grupos de deportes.",
+        "reason": {
+          "no_age": "El perfil del deportista no tiene edad.",
+          "age_out_of_range": "No es posible comparar: los perfiles de los grupos de deportes proceden de niños de {min_age} a {max_age} años (Opstoel et al., 2015); el deportista tiene {age} años.",
+          "too_few_tests": "Se necesitan al menos {min} pruebas de rendimiento para comparar; ahora hay {count}."
+        },
+        "spread": "Dispersión (grupo más lejano − más cercano) {spread}, umbral {threshold}.",
+        "indistinguishable": "El perfil físico no muestra una diferencia clara entre los grupos de deportes; por eso aquí no se indica ningún grupo.",
+        "window": "El perfil físico se parece a estos grupos (sin orden):",
+        "windowNote": "Informativo, no selectivo; se lee junto con el interés y el tiempo de entrenamiento."
+      }
+    },
+    "change": {
+      "first": "Primera medición.",
+      "same": "Sin cambios",
+      "better": "mejor",
+      "worse": "peor",
+      "sentence": "{kind, select, increased {subió {amount}} decreased {bajó {amount}} longer {{amount} más} shorter {{amount} menos} other {{amount}}}"
+    },
+    "chart": {
+      "development": "{test}: {count, plural, one {# medición} other {# mediciones}}, primera {first}, última {last}",
+      "date": "Fecha",
+      "value": "Valor",
+      "range": "Rango de los pares {low}–{high}; valor del deportista {value}"
+    },
+    "analysis": {
+      "title": "Análisis detallado",
+      "tab": {
+        "trend": "Tendencia del rendimiento",
+        "norms": "Posición normativa",
+        "zprofile": "Perfil de puntuaciones Z",
+        "branch": "Orientación deportiva",
+        "records": "Todos los registros"
+      },
+      "norms": {
+        "empty": "No hay mediciones con norma por edad y sexo.",
+        "test": "Prueba y variable",
+        "value": "Valor",
+        "date": "Fecha",
+        "percentile": "Percentil",
+        "level": "Nivel",
+        "z": "Z",
+        "normAge": "edad de la norma {age}",
+        "levelName": {
+          "1": "Muy bajo",
+          "2": "Bajo",
+          "3": "Por debajo de la media",
+          "4": "Por encima de la media",
+          "5": "Bueno",
+          "6": "Excelente"
+        },
+        "descriptive": "Medida descriptiva",
+        "footnote": "Última medición de cada prueba; percentil y Z según la edad el día de la medición y el sexo. Las notas y los nombres de las fuentes están en el idioma de la fuente científica."
+      },
+      "zprofile": {
+        "title": "Perfil de puntuaciones Z",
+        "barLabel": "{test}: Z {z}",
+        "empty": "No hay mediciones de rendimiento convertibles a Z.",
+        "note": "Z > 0: por encima de la norma de los pares (en el sentido del rendimiento; en pruebas cronometradas, un valor más bajo). Las barras se recortan en ±3; el número es el valor real.",
+        "composites": "Puntuaciones compuestas",
+        "missing": "Pruebas que faltan: {tests}",
+        "limits": "Notas de límite"
+      },
+      "branch": {
+        "title": "Distancias a los grupos de deportes",
+        "group": "Grupo",
+        "distance": "Distancia",
+        "inWindow": "Ventana",
+        "near": "cercano",
+        "method": "Calculado con {n, plural, one {# variable} other {# variables}} (Opstoel et al., 2015). Una distancia menor significa un perfil más parecido; se interpreta la ventana, no el orden."
+      },
+      "interest": {
+        "title": "Interés × perfil físico",
+        "likes": "Le gusta",
+        "physical": "Perfil físico cercano a",
+        "both": "Ambos",
+        "indistinguishable": "Sin diferencia clara",
+        "none": "No hay cuestionario de intereses."
+      }
+    },
+    "sportGroup": {
+      "ball": "Deportes de pelota",
+      "dance": "Danza",
+      "gymnastics": "Gimnasia",
+      "martial": "Deportes de combate",
+      "racket": "Deportes de raqueta",
+      "swimming": "Natación"
+    }
   }
 }

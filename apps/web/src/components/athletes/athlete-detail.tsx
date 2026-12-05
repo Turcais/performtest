@@ -2,7 +2,7 @@
 
 import type { Athlete, AthleteResult } from "@performetre/api-client";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Archive, ArchiveRestore, ArrowLeft, ClipboardList, Pencil } from "lucide-react";
+import { Archive, ArchiveRestore, ArrowLeft, BarChart3, ClipboardList, Pencil } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
@@ -92,6 +92,9 @@ function Detail({ athlete: a }: { athlete: Athlete }) {
               {busy ? null : a.archived_at ? <ArchiveRestore aria-hidden="true" /> : <Archive aria-hidden="true" />}
               {a.archived_at ? t("athletes.unarchive") : t("athletes.archive")}
             </Button>
+            <Button variant="secondary" asChild>
+              <Link href={`/results?athlete=${a.id}`}><BarChart3 aria-hidden="true" />{t("nav.results")}</Link>
+            </Button>
             <Button onClick={() => setEditing(true)}><Pencil aria-hidden="true" />{t("common.edit")}</Button>
           </>
         }
@@ -109,7 +112,7 @@ function Detail({ athlete: a }: { athlete: Athlete }) {
           </dl>
         </CardContent>
       </Card>
-      <ResultsCard athleteId={a.id} />
+      <MeasurementsCard athleteId={a.id} />
       <AthleteFormDialog
         clubId={a.club_id}
         athlete={a}
@@ -126,8 +129,8 @@ function Detail({ athlete: a }: { athlete: Athlete }) {
   );
 }
 
-/** Kayıtlı ölçümler (ham değerler). Norm kıyası ve gelişim grafiği Faz 3'teki Sonuçlar ekranındadır. */
-function ResultsCard({ athleteId }: { athleteId: string }) {
+/** Kayıtlı ölçümler (ham değerler). Norm kıyası ve gelişim grafiği Sonuçlar ekranında. */
+export function MeasurementsCard({ athleteId }: { athleteId: string }) {
   const t = useTranslations("athletes");
   const f = useFormatter();
   const num = useMeasureFormat();

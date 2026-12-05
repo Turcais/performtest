@@ -47,6 +47,9 @@
   --color-chart-4: var(--pf-chart-4);
   --color-chart-5: var(--pf-chart-5);
   --color-chart-6: var(--pf-chart-6);
+  --color-norm-below: var(--pf-norm-below);
+  --color-norm-within: var(--pf-norm-within);
+  --color-norm-above: var(--pf-norm-above);
 
   --font-sans: var(--pf-font-sans);
   --font-mono: var(--pf-font-mono);

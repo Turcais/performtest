@@ -3,6 +3,7 @@
 import type { CatalogCardCode, CatalogTest } from "@performetre/api-client";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { BookOpenCheck, Image as ImageIcon, Library, Search, Users } from "lucide-react";
+import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useDeferredValue, useState } from "react";
 import { Badge } from "@/components/ui/badge";
@@ -17,7 +18,9 @@ export function CatalogScreen() {
   const t = useTranslations("catalog");
   const [q, setQ] = useState("");
   const query = useDeferredValue(q.trim());
-  const [card, setCard] = useState<CatalogCardCode | "">("");
+  // Sonuçlar ekranından "eksik nitelik" bağlantısı: /catalog?card=<kod>
+  const initialCard = useSearchParams().get("card") ?? "";
+  const [card, setCard] = useState<CatalogCardCode | "">(initialCard as CatalogCardCode | "");
   const [category, setCategory] = useState("");
 
   const cards = useQuery({ queryKey: ["catalog", "cards"], queryFn: () => api.catalog.cards(), staleTime: Infinity });

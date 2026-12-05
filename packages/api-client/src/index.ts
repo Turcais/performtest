@@ -69,6 +69,15 @@ export type CorrectionPreview = S["CorrectionPreviewOut"];
 export type CorrectionDone = S["CorrectionDoneOut"];
 export type ChangeLogEntry = S["ChangeLogOut"];
 export type CatalogCardCode = NonNullable<CatalogTest["card"]>;
+export type ResultsOverview = S["ResultsOverviewOut"];
+export type ResultPair = S["ResultPairOut"];
+export type Peers = S["PeersOut"];
+export type Strength = S["StrengthOut"];
+export type Branch = S["BranchOut"];
+export type NormRow = S["NormRowOut"];
+export type QualityCode = Strength["quality"];
+export type SportGroupCode = S["GroupDistanceOut"]["group"];
+export type PositionCode = NonNullable<Peers["position"]>;
 export type Locale = Me["preferred_locale"];
 
 export type FieldError = { field: string; type: string };
@@ -214,6 +223,8 @@ export function createApiClient(opts: ClientOptions) {
       results: (id: string, test_name?: string) =>
         request<AthleteResult[]>("GET", `/api/v1/athletes/${enc(id)}/results`, { query: { test_name } }),
       evaluate: (id: string, body: EvaluateInput) => request<Evaluation>("POST", `/api/v1/athletes/${enc(id)}/evaluate`, { body }),
+      resultsOverview: (id: string, session_id?: string) =>
+        request<ResultsOverview>("GET", `/api/v1/athletes/${enc(id)}/results-overview`, { query: { session_id } }),
       importParse: (clubId: string, filename: string, content_base64: string) =>
         request<ImportTable>("POST", `/api/v1/clubs/${enc(clubId)}/athletes/import/parse`, { body: { filename, content_base64 } }),
       importPreview: (clubId: string, body: ImportRowsInput) =>
