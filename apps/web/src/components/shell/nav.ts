@@ -1,6 +1,7 @@
 import {
   BarChart3,
   Building2,
+  FilePen,
   FileText,
   LayoutDashboard,
   Library,
@@ -17,13 +18,16 @@ export type NavItem = {
   icon: LucideIcon;
   /** Henüz yeni platformda olmayan modül: hangi fazda geleceği. */
   phase?: number;
+  /** Yalnız antrenör, kulüp yöneticisi ve sistem yöneticisi (veli bu ekranları görmez). */
+  staff?: boolean;
 };
 
 export const workNav: NavItem[] = [
   { href: "/", key: "dashboard", icon: LayoutDashboard },
-  { href: "/athletes", key: "athletes", icon: UsersRound, phase: 1 },
-  { href: "/sessions", key: "sessions", icon: Timer, phase: 2 },
-  { href: "/catalog", key: "catalog", icon: Library, phase: 2 },
+  { href: "/athletes", key: "athletes", icon: UsersRound, staff: true },
+  { href: "/sessions", key: "sessions", icon: Timer, staff: true },
+  { href: "/catalog", key: "catalog", icon: Library },
+  { href: "/corrections", key: "corrections", icon: FilePen, staff: true },
   { href: "/results", key: "results", icon: BarChart3, phase: 3 },
   { href: "/reports", key: "reports", icon: FileText, phase: 3 },
 ];

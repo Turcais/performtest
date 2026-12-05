@@ -718,6 +718,8 @@ class ChangeLogOut(BaseModel):
     action: Literal["correct", "move", "delete", "restore", "import"]
     result_id: uuid.UUID | None
     athlete_id: uuid.UUID | None
+    athlete_name: str | None = None
+    test_name: str | None = None
     field: str
     old_value: Any
     new_value: Any

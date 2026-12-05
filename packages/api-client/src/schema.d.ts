@@ -332,7 +332,11 @@ export interface paths {
          */
         get: operations["list_athletes_api_v1_clubs__club_id__athletes_get"];
         put?: never;
-        post?: never;
+        /**
+         * Create Athlete
+         * @description Uyarı varsa `confirm_warnings: true` olmadan 409 (eski formdaki "Değerleri kontrol ettim").
+         */
+        post: operations["create_athlete_api_v1_clubs__club_id__athletes_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -348,7 +352,11 @@ export interface paths {
         };
         /** Get Athlete */
         get: operations["get_athlete_api_v1_athletes__athlete_id__get"];
-        put?: never;
+        /**
+         * Update Athlete
+         * @description Bütün profil alanları birlikte gönderilir (form). Değişen alan adları denetim kaydına (değerler değil).
+         */
+        put: operations["update_athlete_api_v1_athletes__athlete_id__put"];
         post?: never;
         delete?: never;
         options?: never;
@@ -438,6 +446,536 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/athlete-options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Athlete Options
+         * @description Formdaki seçenekler: kod (çeviri anahtarı) + saklanan değer (motorun okuduğu eski değer).
+         */
+        get: operations["athlete_options_api_v1_athlete_options_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/clubs/{club_id}/athletes/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Check Athlete
+         * @description Kaydetmeden denetler: engelleyen hatalar, onay isteyen uyarılar, aynı adlı sporcular.
+         */
+        post: operations["check_athlete_api_v1_clubs__club_id__athletes_check_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/athletes/{athlete_id}/archive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Archive Athlete
+         * @description Arşivlenen sporcu listelerde ve yeni oturumlarda görünmez; ölçümleri silinmez. Geri alınabilir.
+         */
+        post: operations["archive_athlete_api_v1_athletes__athlete_id__archive_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/athletes/{athlete_id}/unarchive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Unarchive Athlete */
+        post: operations["unarchive_athlete_api_v1_athletes__athlete_id__unarchive_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/catalog/tests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Search Tests
+         * @description Ad + eş anlamlı etiket araması (Türkçe karakter ve ek duyarsız), eski sıralamayla; nitelik/kategori süzgeci.
+         */
+        get: operations["search_tests_api_v1_catalog_tests_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/catalog/categories": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Categories */
+        get: operations["categories_api_v1_catalog_categories_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/catalog/cards": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Cards
+         * @description Niteliğe göre test bul: kartlar ve test sayıları.
+         */
+        get: operations["cards_api_v1_catalog_cards_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/catalog/test": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Test Detail
+         * @description Protokol, saha adımları, kaynak, değişkenler, batarya künyesi. Takma ad asıl teste çözülür.
+         */
+        get: operations["test_detail_api_v1_catalog_test_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/catalog/visual": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Test Visual
+         * @description Temizlenmiş SVG: hareketli ve durağan (hareket azaltma tercihi için). Görseli olmayan test: 404.
+         */
+        get: operations["test_visual_api_v1_catalog_visual_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/catalog/order-warnings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Order Warnings
+         * @description Test sırası ExRx bileşen sırasını bozuyorsa uyarılar (engellemez). Önerilen sıra: component_order.
+         */
+        post: operations["order_warnings_api_v1_catalog_order_warnings_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/catalog/component-order": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Component Order */
+        get: operations["component_order_api_v1_catalog_component_order_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/clubs/{club_id}/athletes/import/parse": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Parse */
+        post: operations["parse_api_v1_clubs__club_id__athletes_import_parse_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/clubs/{club_id}/athletes/import/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Preview */
+        post: operations["preview_api_v1_clubs__club_id__athletes_import_preview_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/clubs/{club_id}/athletes/import/commit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Commit */
+        post: operations["commit_api_v1_clubs__club_id__athletes_import_commit_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/clubs/{club_id}/session-drafts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Drafts
+         * @description Açık (gönderilmemiş) taslaklar, en son yazılan önce — "Yarım kalan oturum".
+         */
+        get: operations["list_drafts_api_v1_clubs__club_id__session_drafts_get"];
+        put?: never;
+        /**
+         * Create Draft
+         * @description `client_id` aynıysa yeni taslak açılmaz, var olan döner (200): çevrimdışı oluşturulan taslak iki kez oluşmaz.
+         */
+        post: operations["create_draft_api_v1_clubs__club_id__session_drafts_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/session-drafts/{draft_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Draft */
+        get: operations["get_draft_api_v1_session_drafts__draft_id__get"];
+        /**
+         * Update Draft
+         * @description Bütün taslak gönderilir (ölçüm sırasında her değerde). Denetim kaydına yazılmaz (çok sık; değer içerir).
+         */
+        put: operations["update_draft_api_v1_session_drafts__draft_id__put"];
+        post?: never;
+        /**
+         * Delete Draft
+         * @description Yalnız açık taslak silinir (eski "Taslağı sil"); gönderilmiş taslak oturumun izidir, kalır.
+         */
+        delete: operations["delete_draft_api_v1_session_drafts__draft_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/session-drafts/{draft_id}/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Check Draft
+         * @description Gönderim öncesi özet: yazmaz. Olağandışı değerler kaydı engellemez; hatalı hücreler engeller.
+         */
+        post: operations["check_draft_api_v1_session_drafts__draft_id__check_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/session-drafts/{draft_id}/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Submit Draft */
+        post: operations["submit_draft_api_v1_session_drafts__draft_id__submit_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/clubs/{club_id}/sessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Sessions
+         * @description Kulübün oturumları, en yeni önce (eski oturum süzgecindeki sıra). Sayılar silinmemiş kayıtlardan.
+         */
+        get: operations["list_sessions_api_v1_clubs__club_id__sessions_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sessions/{session_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Session */
+        get: operations["get_session_api_v1_sessions__session_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/clubs/{club_id}/results": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Club Results */
+        get: operations["club_results_api_v1_clubs__club_id__results_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/results/{result_id}/correct/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Correct Preview */
+        post: operations["correct_preview_api_v1_results__result_id__correct_preview_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/results/{result_id}/correct": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Correct */
+        post: operations["correct_api_v1_results__result_id__correct_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/results/move/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Move Preview */
+        post: operations["move_preview_api_v1_results_move_preview_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/results/move": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Move */
+        post: operations["move_api_v1_results_move_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/results/delete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Delete
+         * @description Kapsam istemcide seçilir (tek kayıt · sporcunun oturumdaki kayıtları · bütün oturum); kalıcı silme yok.
+         */
+        post: operations["delete_api_v1_results_delete_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/results/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Restore
+         * @description Silinmemiş kayıt sessizce atlanır (eski `kayit_geri_al`).
+         */
+        post: operations["restore_api_v1_results_restore_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/clubs/{club_id}/change-log": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Change Log
+         * @description En yeni önce; `before_id` ile sayfalanır.
+         */
+        get: operations["change_log_api_v1_clubs__club_id__change_log_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -474,12 +1012,89 @@ export interface components {
             /** Memberships */
             memberships: components["schemas"]["MembershipOut"][];
         };
+        /** AthleteCheckOut */
+        AthleteCheckOut: {
+            /** Errors */
+            errors: components["schemas"]["FieldProblemOut"][];
+            /** Warnings */
+            warnings: {
+                [key: string]: unknown;
+            }[];
+            /** Duplicates */
+            duplicates: string[];
+            /** First Name */
+            first_name: string;
+            /** Last Name */
+            last_name: string;
+            /** Age */
+            age: number | null;
+        };
+        /**
+         * AthleteIn
+         * @description Eksik/geçersiz alanlar 422 `athletes.invalid` ile alan alan döner (biçim denetimi `check`'te, tek yerde).
+         */
+        AthleteIn: {
+            /**
+             * First Name
+             * @default
+             */
+            first_name: string;
+            /**
+             * Last Name
+             * @default
+             */
+            last_name: string;
+            /** Sex */
+            sex?: ("female" | "male") | null;
+            /** Birth Date */
+            birth_date?: string | null;
+            /** Age */
+            age?: number | null;
+            /**
+             * Sport
+             * @default
+             */
+            sport: string;
+            /**
+             * Level
+             * @default
+             */
+            level: string;
+            /** Height Cm */
+            height_cm?: number | null;
+            /** Weight Kg */
+            weight_kg?: number | null;
+            /**
+             * Group Name
+             * @default
+             */
+            group_name: string;
+            /**
+             * Weekly Training
+             * @default Bilinmiyor
+             */
+            weekly_training: string;
+            /**
+             * Confirm Warnings
+             * @default false
+             */
+            confirm_warnings: boolean;
+        };
         /** AthleteListOut */
         AthleteListOut: {
             /** Items */
             items: components["schemas"]["AthleteOut"][];
             /** Total */
             total: number;
+        };
+        /** AthleteOptionsOut */
+        AthleteOptionsOut: {
+            /** Sports */
+            sports: components["schemas"]["OptionOut"][];
+            /** Levels */
+            levels: components["schemas"]["OptionOut"][];
+            /** Training */
+            training: components["schemas"]["OptionOut"][];
         };
         /** AthleteOut */
         AthleteOut: {
@@ -516,6 +1131,10 @@ export interface components {
             height_cm: number | null;
             /** Weight Kg */
             weight_kg: number | null;
+            /** Weekly Training */
+            weekly_training: string;
+            /** Training Info Date */
+            training_info_date: string | null;
             /** Archived At */
             archived_at: string | null;
         };
@@ -557,6 +1176,170 @@ export interface components {
             items: components["schemas"]["AuditEventOut"][];
             /** Next Before Id */
             next_before_id: number | null;
+        };
+        /** CatalogCardOut */
+        CatalogCardOut: {
+            /**
+             * Code
+             * @enum {string}
+             */
+            code: "max_strength" | "power" | "muscular_endurance" | "speed" | "agility" | "aerobic" | "flexibility" | "balance" | "body_size" | "other";
+            /** Count */
+            count: number;
+        };
+        /** CatalogCategoryOut */
+        CatalogCategoryOut: {
+            /** Name */
+            name: string;
+            /** Count */
+            count: number;
+        };
+        /** CatalogDetailOut */
+        CatalogDetailOut: {
+            /** Name */
+            name: string;
+            /** Category */
+            category: string;
+            /** Battery */
+            battery: string | null;
+            /** Branch */
+            branch: string | null;
+            /** Quality */
+            quality: string | null;
+            /**
+             * Card
+             * @enum {string}
+             */
+            card: "max_strength" | "power" | "muscular_endurance" | "speed" | "agility" | "aerobic" | "flexibility" | "balance" | "body_size" | "other";
+            /** Component */
+            component: ("anthropometry" | "flexibility" | "speed_agility" | "power" | "strength" | "muscular_endurance" | "cardio") | null;
+            /** Variables */
+            variables: string[];
+            /**
+             * Norm
+             * @enum {string}
+             */
+            norm: "norm" | "sample" | "none";
+            /** Has Visual */
+            has_visual: boolean;
+            /** Age Range */
+            age_range: number[] | null;
+            /** Bulk Entry */
+            bulk_entry: boolean;
+            /** Protocol */
+            protocol: string;
+            /** Steps */
+            steps: string;
+            /** Source */
+            source: string;
+            /** Battery Info */
+            battery_info: {
+                [key: string]: string;
+            };
+            /** Visual Note */
+            visual_note: string | null;
+            /** No Visual Reason */
+            no_visual_reason: string | null;
+            /** Shelves */
+            shelves: components["schemas"]["CatalogShelfOut"][];
+        };
+        /** CatalogShelfOut */
+        CatalogShelfOut: {
+            /** Category */
+            category: string;
+            /** Battery */
+            battery: string | null;
+            /** Branch */
+            branch: string | null;
+        };
+        /** CatalogTestOut */
+        CatalogTestOut: {
+            /** Name */
+            name: string;
+            /** Category */
+            category: string;
+            /** Battery */
+            battery: string | null;
+            /** Branch */
+            branch: string | null;
+            /** Quality */
+            quality: string | null;
+            /**
+             * Card
+             * @enum {string}
+             */
+            card: "max_strength" | "power" | "muscular_endurance" | "speed" | "agility" | "aerobic" | "flexibility" | "balance" | "body_size" | "other";
+            /** Component */
+            component: ("anthropometry" | "flexibility" | "speed_agility" | "power" | "strength" | "muscular_endurance" | "cardio") | null;
+            /** Variables */
+            variables: string[];
+            /**
+             * Norm
+             * @enum {string}
+             */
+            norm: "norm" | "sample" | "none";
+            /** Has Visual */
+            has_visual: boolean;
+            /** Age Range */
+            age_range: number[] | null;
+            /** Bulk Entry */
+            bulk_entry: boolean;
+        };
+        /** CatalogVisualOut */
+        CatalogVisualOut: {
+            /** Name */
+            name: string;
+            /** Animated */
+            animated: string;
+            /** Static */
+            static: string;
+            /** Note */
+            note: string;
+        };
+        /** ChangeLogOut */
+        ChangeLogOut: {
+            /** Id */
+            id: number;
+            /**
+             * Occurred At
+             * Format: date-time
+             */
+            occurred_at: string;
+            /** Actor Name */
+            actor_name: string | null;
+            /**
+             * Action
+             * @enum {string}
+             */
+            action: "correct" | "move" | "delete" | "restore" | "import";
+            /** Result Id */
+            result_id: string | null;
+            /** Athlete Id */
+            athlete_id: string | null;
+            /** Athlete Name */
+            athlete_name?: string | null;
+            /** Test Name */
+            test_name?: string | null;
+            /** Field */
+            field: string;
+            /** Old Value */
+            old_value: unknown;
+            /** New Value */
+            new_value: unknown;
+            /** Note */
+            note: string;
+        };
+        /**
+         * ChangeOut
+         * @description field: değişken adı, "Test Yaşı", "Sporcu" ({id, name}) ya da "Silindi" (zaman).
+         */
+        ChangeOut: {
+            /** Field */
+            field: string;
+            /** Old */
+            old: unknown;
+            /** New */
+            new: unknown;
         };
         /** ClubCreateIn */
         ClubCreateIn: {
@@ -635,12 +1418,346 @@ export interface components {
             /** Archived */
             archived?: boolean | null;
         };
+        /**
+         * CorrectIn
+         * @description `expected_updated_at`: önizlemedeki kaydın `updated_at`'i; kayıt o arada değiştiyse 409 (eski "dosya değişmiş").
+         */
+        CorrectIn: {
+            /** Variable */
+            variable: string;
+            /** Value */
+            value: string;
+            /**
+             * Expected Updated At
+             * Format: date-time
+             */
+            expected_updated_at: string;
+            /**
+             * Note
+             * @default
+             */
+            note: string;
+        };
+        /** CorrectPreviewIn */
+        CorrectPreviewIn: {
+            /** Variable */
+            variable: string;
+            /** Value */
+            value: string;
+        };
+        /** CorrectionDoneOut */
+        CorrectionDoneOut: {
+            /** Results */
+            results: number;
+            /** Changes */
+            changes: number;
+        };
+        /** CorrectionPreviewOut */
+        CorrectionPreviewOut: {
+            /**
+             * Result Id
+             * Format: uuid
+             */
+            result_id: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /** Changes */
+            changes: components["schemas"]["ChangeOut"][];
+            /** Warnings */
+            warnings: components["schemas"]["PlausibilityWarningOut"][];
+        };
+        /** CorrectionResultOut */
+        CorrectionResultOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Athlete Id
+             * Format: uuid
+             */
+            athlete_id: string;
+            /** Athlete Name */
+            athlete_name: string;
+            /** Session Id */
+            session_id: string | null;
+            /** Test Name */
+            test_name: string;
+            /**
+             * Measured On
+             * Format: date
+             */
+            measured_on: string;
+            /** Age At Test */
+            age_at_test: number | null;
+            /** Notes */
+            notes: string;
+            /** Measures */
+            measures: {
+                [key: string]: unknown;
+            };
+            /** Entered Variables */
+            entered_variables: string[];
+            /** Deleted At */
+            deleted_at: string | null;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
         /** DashboardOut */
         DashboardOut: {
             user: components["schemas"]["MeOut"];
             overview: components["schemas"]["OverviewOut"] | null;
             /** Recent Activity */
             recent_activity: components["schemas"]["AuditEventOut"][];
+        };
+        /** DeleteIn */
+        DeleteIn: {
+            /** Result Ids */
+            result_ids: string[];
+            /** Expected */
+            expected: {
+                [key: string]: string;
+            };
+            /**
+             * Note
+             * @default
+             */
+            note: string;
+        };
+        /** DerivedNoteOut */
+        DerivedNoteOut: {
+            /**
+             * Athlete Id
+             * Format: uuid
+             */
+            athlete_id: string;
+            /** Test */
+            test: string;
+            /** Text Tr */
+            text_tr: string;
+        };
+        /**
+         * DraftCheckOut
+         * @description Gönderim öncesi denetim (yazmaz): kaç kayıt oluşacak, olağandışı değerler, hatalı hücreler.
+         */
+        DraftCheckOut: {
+            /** Records */
+            records: number;
+            /** Athletes */
+            athletes: number;
+            /** Session Name */
+            session_name: string;
+            /**
+             * Held On
+             * Format: date
+             */
+            held_on: string;
+            /** Warnings */
+            warnings: components["schemas"]["SessionWarningOut"][];
+            /** Derived Notes */
+            derived_notes: components["schemas"]["DerivedNoteOut"][];
+            /** Problems */
+            problems: components["schemas"]["DraftProblemOut"][];
+        };
+        /** DraftCreateIn */
+        DraftCreateIn: {
+            /** Client Id */
+            client_id?: string | null;
+            payload?: components["schemas"]["DraftPayload"];
+        };
+        /**
+         * DraftInfo
+         * @description Oturum bilgisi (eski Adım 3). Tarih boşsa gönderim günü; ad boşsa "OT-yyyymmdd-ssddss".
+         */
+        DraftInfo: {
+            /**
+             * Name
+             * @default
+             */
+            name: string;
+            /** Held On */
+            held_on?: string | null;
+            /**
+             * Location
+             * @default
+             */
+            location: string;
+            /**
+             * Administrator
+             * @default
+             */
+            administrator: string;
+        };
+        /** DraftNote */
+        DraftNote: {
+            /** Tags */
+            tags?: ("tired" | "suspected_injury" | "slippery_surface" | "repeated")[];
+            /**
+             * Text
+             * @default
+             */
+            text: string;
+        };
+        /** DraftOut */
+        DraftOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Club Id
+             * Format: uuid
+             */
+            club_id: string;
+            /** Client Id */
+            client_id: string | null;
+            /** Version */
+            version: number;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "open" | "submitted";
+            payload: components["schemas"]["DraftPayload"];
+            /** Submitted Session Id */
+            submitted_session_id: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /**
+         * DraftPayload
+         * @description Taslağın içeriği (eski `oturum_taslagi.json`): testler ve sporcular SIRALIDIR (Sıradaki kipinin kuyruğu
+         *     test × sporcu bu sırayla). values: {sporcu: {test: {değişken: girilen metin}}} — sayı virgül ya da noktalı
+         *     ("4,52"); denetim gönderimde. state: done (ölçüldü) / absent (gelmedi).
+         */
+        DraftPayload: {
+            /** Tests */
+            tests?: string[];
+            /** Athletes */
+            athletes?: string[];
+            info?: components["schemas"]["DraftInfo"];
+            /** Values */
+            values?: {
+                [key: string]: {
+                    [key: string]: {
+                        [key: string]: string;
+                    };
+                };
+            };
+            /** Notes */
+            notes?: {
+                [key: string]: {
+                    [key: string]: components["schemas"]["DraftNote"];
+                };
+            };
+            /** State */
+            state?: {
+                [key: string]: {
+                    [key: string]: "done" | "absent";
+                };
+            };
+            position?: components["schemas"]["DraftPosition"] | null;
+        };
+        /** DraftPosition */
+        DraftPosition: {
+            /** Test */
+            test: string;
+            /**
+             * Athlete Id
+             * Format: uuid
+             */
+            athlete_id: string;
+        };
+        /**
+         * DraftProblemOut
+         * @description Taslaktaki hatalı hücre/anahtar. code: unknown_test, not_bulk_entry, unknown_athlete, unknown_variable,
+         *     duplicate, not_a_number, not_in_draft.
+         */
+        DraftProblemOut: {
+            /** Code */
+            code: string;
+            /** Athlete Id */
+            athlete_id?: string | null;
+            /** Test */
+            test?: string | null;
+            /** Variable */
+            variable?: string | null;
+        };
+        /** DraftSubmitIn */
+        DraftSubmitIn: {
+            /** Version */
+            version: number;
+            /**
+             * Confirm Warnings
+             * @default false
+             */
+            confirm_warnings: boolean;
+        };
+        /** DraftSubmitOut */
+        DraftSubmitOut: {
+            /**
+             * Session Id
+             * Format: uuid
+             */
+            session_id: string;
+            /** Session Name */
+            session_name: string;
+            /** Records */
+            records: number;
+            /** Athletes */
+            athletes: number;
+            /**
+             * Already Submitted
+             * @default false
+             */
+            already_submitted: boolean;
+        };
+        /** DraftSummaryOut */
+        DraftSummaryOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /** Held On */
+            held_on: string | null;
+            /** Tests */
+            tests: number;
+            /** Athletes */
+            athletes: number;
+            /** Values */
+            values: number;
+            /** Version */
+            version: number;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /** DraftUpdateIn */
+        DraftUpdateIn: {
+            /** Version */
+            version: number;
+            payload: components["schemas"]["DraftPayload"];
         };
         /**
          * EvaluateIn
@@ -670,12 +1787,118 @@ export interface components {
             /** Age At Test */
             age_at_test: number | null;
             /** Warnings */
-            warnings: string[];
+            warnings: components["schemas"]["PlausibilityWarningOut"][];
+        };
+        /** FieldProblemOut */
+        FieldProblemOut: {
+            /** Field */
+            field: string;
+            /** Code */
+            code: string;
+            /** Limit */
+            limit?: number | null;
         };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
+        };
+        /** ImportCommitOut */
+        ImportCommitOut: {
+            /** Created */
+            created: number;
+        };
+        /** ImportParseIn */
+        ImportParseIn: {
+            /** Filename */
+            filename: string;
+            /** Content Base64 */
+            content_base64: string;
+        };
+        /** ImportPreviewOut */
+        ImportPreviewOut: {
+            /** Rows */
+            rows: components["schemas"]["ImportRowOut"][];
+            /** Ok */
+            ok: number;
+            /** With Warnings */
+            with_warnings: number;
+            /** With Errors */
+            with_errors: number;
+            /** Skipped */
+            skipped: number;
+        };
+        /** ImportRowOut */
+        ImportRowOut: {
+            /** Index */
+            index: number;
+            /** First Name */
+            first_name: string;
+            /** Last Name */
+            last_name: string;
+            /** Sex */
+            sex: string | null;
+            /** Birth Date */
+            birth_date: string | null;
+            /** Age */
+            age: number | null;
+            /** Height Cm */
+            height_cm: number | null;
+            /** Weight Kg */
+            weight_kg: number | null;
+            /** Sport */
+            sport: string;
+            /** Level */
+            level: string;
+            /** Group Name */
+            group_name: string;
+            /** Weekly Training */
+            weekly_training: string;
+            /** Errors */
+            errors: components["schemas"]["FieldProblemOut"][];
+            /** Warnings */
+            warnings: {
+                [key: string]: unknown;
+            }[];
+            /** Duplicate Existing */
+            duplicate_existing: boolean;
+            /** Duplicate In File */
+            duplicate_in_file: number | null;
+        };
+        /** ImportRowsIn */
+        ImportRowsIn: {
+            /** Columns */
+            columns: string[];
+            /** Rows */
+            rows: string[][];
+            /** Mapping */
+            mapping: {
+                [key: string]: string | null;
+            };
+            /**
+             * Date Order
+             * @default dmy
+             * @enum {string}
+             */
+            date_order: "dmy" | "mdy";
+            /** Skip */
+            skip?: number[];
+            /**
+             * Confirm Warnings
+             * @default false
+             */
+            confirm_warnings: boolean;
+        };
+        /** ImportTableOut */
+        ImportTableOut: {
+            /** Columns */
+            columns: string[];
+            /** Rows */
+            rows: string[][];
+            /** Suggested Mapping */
+            suggested_mapping: {
+                [key: string]: string | null;
+            };
         };
         /** LoginIn */
         LoginIn: {
@@ -761,6 +1984,64 @@ export interface components {
             /** Memberships */
             memberships: components["schemas"]["MembershipIn"][];
         };
+        /** MoveIn */
+        MoveIn: {
+            /** Result Ids */
+            result_ids: string[];
+            /**
+             * Target Athlete Id
+             * Format: uuid
+             */
+            target_athlete_id: string;
+            /** Expected */
+            expected: {
+                [key: string]: string;
+            };
+            /**
+             * Note
+             * @default
+             */
+            note: string;
+        };
+        /** MovePreviewIn */
+        MovePreviewIn: {
+            /** Result Ids */
+            result_ids: string[];
+            /**
+             * Target Athlete Id
+             * Format: uuid
+             */
+            target_athlete_id: string;
+        };
+        /** OptionOut */
+        OptionOut: {
+            /** Code */
+            code: string;
+            /** Value */
+            value: string;
+        };
+        /** OrderWarningOut */
+        OrderWarningOut: {
+            /** Earlier */
+            earlier: string;
+            /**
+             * Earlier Component
+             * @enum {string}
+             */
+            earlier_component: "anthropometry" | "flexibility" | "speed_agility" | "power" | "strength" | "muscular_endurance" | "cardio";
+            /** Later */
+            later: string;
+            /**
+             * Later Component
+             * @enum {string}
+             */
+            later_component: "anthropometry" | "flexibility" | "speed_agility" | "power" | "strength" | "muscular_endurance" | "cardio";
+        };
+        /** OrderWarningsIn */
+        OrderWarningsIn: {
+            /** Tests */
+            tests: string[];
+        };
         /** OverviewOut */
         OverviewOut: {
             /** Clubs Active */
@@ -784,6 +2065,59 @@ export interface components {
             current_password: string;
             /** New Password */
             new_password: string;
+        };
+        /**
+         * PlausibilityWarningOut
+         * @description Olağandışı değer uyarısı (kayıt ENGELLENMEZ). kind: norm (yaş/cinsiyet normunda ≈P1–P99 dışı), world_record
+         *     (fiziksel olarak olası değil), previous (sporcunun önceki ölçümünün ×3'ü üstü / ÷3'ü altı). Metni istemci
+         *     kullanıcının dilinde kurar; `text_tr` eski uygulamanın metnidir.
+         */
+        PlausibilityWarningOut: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "norm" | "world_record" | "previous";
+            /** Test */
+            test: string;
+            /** Variable */
+            variable: string;
+            /** Value */
+            value: number;
+            /** Unit */
+            unit: string;
+            /** Low */
+            low?: number | null;
+            /** High */
+            high?: number | null;
+            /** Norm Age */
+            norm_age?: number | null;
+            /** Sex */
+            sex?: ("female" | "male") | null;
+            /** Birth Quarter */
+            birth_quarter?: number | null;
+            /** Record */
+            record?: number | null;
+            /** Record Holder */
+            record_holder?: string | null;
+            /** Previous */
+            previous?: number | null;
+            /** Previous Date */
+            previous_date?: string | null;
+            /** Direction */
+            direction?: ("above" | "below") | null;
+            /** Text Tr */
+            text_tr: string;
+        };
+        /** RestoreIn */
+        RestoreIn: {
+            /** Result Ids */
+            result_ids: string[];
+            /**
+             * Note
+             * @default
+             */
+            note: string;
         };
         /** ResultOut */
         ResultOut: {
@@ -812,6 +2146,33 @@ export interface components {
             };
             /** Notes */
             notes: string;
+        };
+        /** SessionDetailOut */
+        SessionDetailOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /** Held On */
+            held_on: string | null;
+            /** Location */
+            location: string;
+            /** Administrator */
+            administrator: string;
+            /** Athlete Count */
+            athlete_count: number;
+            /** Result Count */
+            result_count: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Results */
+            results: components["schemas"]["SessionResultOut"][];
         };
         /** SessionOut */
         SessionOut: {
@@ -858,6 +2219,102 @@ export interface components {
             name: string;
             /** Held On */
             held_on: string | null;
+        };
+        /** SessionResultOut */
+        SessionResultOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Athlete Id
+             * Format: uuid
+             */
+            athlete_id: string;
+            /** Test Name */
+            test_name: string;
+            /**
+             * Measured On
+             * Format: date
+             */
+            measured_on: string;
+            /** Age At Test */
+            age_at_test: number | null;
+            /** Notes */
+            notes: string;
+            /** Measures */
+            measures: {
+                [key: string]: unknown;
+            };
+        };
+        /** SessionSummaryOut */
+        SessionSummaryOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /** Held On */
+            held_on: string | null;
+            /** Location */
+            location: string;
+            /** Administrator */
+            administrator: string;
+            /** Athlete Count */
+            athlete_count: number;
+            /** Result Count */
+            result_count: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
+        /** SessionWarningOut */
+        SessionWarningOut: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "norm" | "world_record" | "previous";
+            /** Test */
+            test: string;
+            /** Variable */
+            variable: string;
+            /** Value */
+            value: number;
+            /** Unit */
+            unit: string;
+            /** Low */
+            low?: number | null;
+            /** High */
+            high?: number | null;
+            /** Norm Age */
+            norm_age?: number | null;
+            /** Sex */
+            sex?: ("female" | "male") | null;
+            /** Birth Quarter */
+            birth_quarter?: number | null;
+            /** Record */
+            record?: number | null;
+            /** Record Holder */
+            record_holder?: string | null;
+            /** Previous */
+            previous?: number | null;
+            /** Previous Date */
+            previous_date?: string | null;
+            /** Direction */
+            direction?: ("above" | "below") | null;
+            /** Text Tr */
+            text_tr: string;
+            /**
+             * Athlete Id
+             * Format: uuid
+             */
+            athlete_id: string;
         };
         /** TemporaryPasswordOut */
         TemporaryPasswordOut: {
@@ -1566,6 +3023,41 @@ export interface operations {
             };
         };
     };
+    create_athlete_api_v1_clubs__club_id__athletes_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                club_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AthleteIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AthleteOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_athlete_api_v1_athletes__athlete_id__get: {
         parameters: {
             query?: never;
@@ -1576,6 +3068,41 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AthleteOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_athlete_api_v1_athletes__athlete_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                athlete_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AthleteIn"];
+            };
+        };
         responses: {
             /** @description Successful Response */
             200: {
@@ -1724,6 +3251,983 @@ export interface operations {
                     "application/json": {
                         [key: string]: unknown;
                     };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    athlete_options_api_v1_athlete_options_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AthleteOptionsOut"];
+                };
+            };
+        };
+    };
+    check_athlete_api_v1_clubs__club_id__athletes_check_post: {
+        parameters: {
+            query?: {
+                athlete_id?: string | null;
+            };
+            header?: never;
+            path: {
+                club_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AthleteIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AthleteCheckOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    archive_athlete_api_v1_athletes__athlete_id__archive_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                athlete_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AthleteOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    unarchive_athlete_api_v1_athletes__athlete_id__unarchive_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                athlete_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AthleteOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    search_tests_api_v1_catalog_tests_get: {
+        parameters: {
+            query?: {
+                q?: string;
+                card?: ("max_strength" | "power" | "muscular_endurance" | "speed" | "agility" | "aerobic" | "flexibility" | "balance" | "body_size" | "other") | null;
+                category?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CatalogTestOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    categories_api_v1_catalog_categories_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CatalogCategoryOut"][];
+                };
+            };
+        };
+    };
+    cards_api_v1_catalog_cards_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CatalogCardOut"][];
+                };
+            };
+        };
+    };
+    test_detail_api_v1_catalog_test_get: {
+        parameters: {
+            query: {
+                name: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CatalogDetailOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    test_visual_api_v1_catalog_visual_get: {
+        parameters: {
+            query: {
+                name: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CatalogVisualOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    order_warnings_api_v1_catalog_order_warnings_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OrderWarningsIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderWarningOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    component_order_api_v1_catalog_component_order_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string[];
+                };
+            };
+        };
+    };
+    parse_api_v1_clubs__club_id__athletes_import_parse_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                club_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ImportParseIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportTableOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    preview_api_v1_clubs__club_id__athletes_import_preview_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                club_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ImportRowsIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportPreviewOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    commit_api_v1_clubs__club_id__athletes_import_commit_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                club_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ImportRowsIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportCommitOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_drafts_api_v1_clubs__club_id__session_drafts_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                club_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DraftSummaryOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_draft_api_v1_clubs__club_id__session_drafts_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                club_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DraftCreateIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DraftOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_draft_api_v1_session_drafts__draft_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                draft_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DraftOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_draft_api_v1_session_drafts__draft_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                draft_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DraftUpdateIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DraftOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_draft_api_v1_session_drafts__draft_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                draft_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    check_draft_api_v1_session_drafts__draft_id__check_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                draft_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DraftCheckOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    submit_draft_api_v1_session_drafts__draft_id__submit_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                draft_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DraftSubmitIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DraftSubmitOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_sessions_api_v1_clubs__club_id__sessions_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                club_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SessionSummaryOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_session_api_v1_sessions__session_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SessionDetailOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    club_results_api_v1_clubs__club_id__results_get: {
+        parameters: {
+            query?: {
+                session_id?: string | null;
+                /** @description Yalnız oturumsuz kayıtlar (eski "Oturumsuz kayıtlar") */
+                no_session?: boolean;
+                athlete_id?: string | null;
+                /** @description true: yalnız silinmişler (geri alma için) */
+                deleted?: boolean;
+            };
+            header?: never;
+            path: {
+                club_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CorrectionResultOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    correct_preview_api_v1_results__result_id__correct_preview_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                result_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CorrectPreviewIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CorrectionPreviewOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    correct_api_v1_results__result_id__correct_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                result_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CorrectIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CorrectionDoneOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    move_preview_api_v1_results_move_preview_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MovePreviewIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CorrectionPreviewOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    move_api_v1_results_move_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MoveIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CorrectionDoneOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_api_v1_results_delete_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeleteIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CorrectionDoneOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    restore_api_v1_results_restore_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RestoreIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CorrectionDoneOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    change_log_api_v1_clubs__club_id__change_log_get: {
+        parameters: {
+            query?: {
+                result_id?: string | null;
+                before_id?: number | null;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                club_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChangeLogOut"][];
                 };
             };
             /** @description Validation Error */

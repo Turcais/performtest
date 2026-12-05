@@ -155,6 +155,15 @@ export const normBands = {
   dark: { below: "#E8A83A", within: "#4FB3A9", above: "#7FA7EC" },
 } as const;
 
+/**
+ * Test görselleri (katalog SVG'leri, eski Ölçüt sahneleri): sunucudaki SVG `var(--tg-ad, açık yedek)` kullanır.
+ * Değerler eski uygulamanın paletidir (olcut/tema.py); "ikinci" yalnız İKİNCİ KİŞİ (partner, rakip) içindir.
+ */
+export const testVisual = {
+  light: { murekkep: "#1B2430", ikincil: "#5A6472", yuzey: "#FFFFFF", cizgi: "#DEDBD2", ana: "#1D4E89", ikinci: "#9A5B3F" },
+  dark: { murekkep: "#E4E7EB", ikincil: "#A7B0BC", yuzey: "#1B2129", cizgi: "#353D49", ana: "#5590D6", ikinci: "#D6926F" },
+} as const;
+
 export const typography = {
   fontFamily: {
     sans: '"Inter Variable", "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif',

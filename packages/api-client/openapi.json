@@ -933,6 +933,58 @@
             }
           }
         }
+      },
+      "post": {
+        "tags": [
+          "athletes"
+        ],
+        "summary": "Create Athlete",
+        "description": "Uyarı varsa `confirm_warnings: true` olmadan 409 (eski formdaki \"Değerleri kontrol ettim\").",
+        "operationId": "create_athlete_api_v1_clubs__club_id__athletes_post",
+        "parameters": [
+          {
+            "name": "club_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Club Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AthleteIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AthleteOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/api/v1/athletes/{athlete_id}": {
@@ -954,6 +1006,58 @@
             }
           }
         ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AthleteOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "athletes"
+        ],
+        "summary": "Update Athlete",
+        "description": "Bütün profil alanları birlikte gönderilir (form). Değişen alan adları denetim kaydına (değerler değil).",
+        "operationId": "update_athlete_api_v1_athletes__athlete_id__put",
+        "parameters": [
+          {
+            "name": "athlete_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Athlete Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AthleteIn"
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -1267,6 +1371,1555 @@
           }
         }
       }
+    },
+    "/api/v1/athlete-options": {
+      "get": {
+        "tags": [
+          "athletes"
+        ],
+        "summary": "Athlete Options",
+        "description": "Formdaki seçenekler: kod (çeviri anahtarı) + saklanan değer (motorun okuduğu eski değer).",
+        "operationId": "athlete_options_api_v1_athlete_options_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AthleteOptionsOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/clubs/{club_id}/athletes/check": {
+      "post": {
+        "tags": [
+          "athletes"
+        ],
+        "summary": "Check Athlete",
+        "description": "Kaydetmeden denetler: engelleyen hatalar, onay isteyen uyarılar, aynı adlı sporcular.",
+        "operationId": "check_athlete_api_v1_clubs__club_id__athletes_check_post",
+        "parameters": [
+          {
+            "name": "club_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Club Id"
+            }
+          },
+          {
+            "name": "athlete_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Athlete Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AthleteIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AthleteCheckOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/athletes/{athlete_id}/archive": {
+      "post": {
+        "tags": [
+          "athletes"
+        ],
+        "summary": "Archive Athlete",
+        "description": "Arşivlenen sporcu listelerde ve yeni oturumlarda görünmez; ölçümleri silinmez. Geri alınabilir.",
+        "operationId": "archive_athlete_api_v1_athletes__athlete_id__archive_post",
+        "parameters": [
+          {
+            "name": "athlete_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Athlete Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AthleteOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/athletes/{athlete_id}/unarchive": {
+      "post": {
+        "tags": [
+          "athletes"
+        ],
+        "summary": "Unarchive Athlete",
+        "operationId": "unarchive_athlete_api_v1_athletes__athlete_id__unarchive_post",
+        "parameters": [
+          {
+            "name": "athlete_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Athlete Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AthleteOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/catalog/tests": {
+      "get": {
+        "tags": [
+          "catalog"
+        ],
+        "summary": "Search Tests",
+        "description": "Ad + eş anlamlı etiket araması (Türkçe karakter ve ek duyarsız), eski sıralamayla; nitelik/kategori süzgeci.",
+        "operationId": "search_tests_api_v1_catalog_tests_get",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 100,
+              "default": "",
+              "title": "Q"
+            }
+          },
+          {
+            "name": "card",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "max_strength",
+                    "power",
+                    "muscular_endurance",
+                    "speed",
+                    "agility",
+                    "aerobic",
+                    "flexibility",
+                    "balance",
+                    "body_size",
+                    "other"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Card"
+            }
+          },
+          {
+            "name": "category",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 200
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Category"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 300,
+              "minimum": 1,
+              "default": 300,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CatalogTestOut"
+                  },
+                  "title": "Response Search Tests Api V1 Catalog Tests Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/catalog/categories": {
+      "get": {
+        "tags": [
+          "catalog"
+        ],
+        "summary": "Categories",
+        "operationId": "categories_api_v1_catalog_categories_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/CatalogCategoryOut"
+                  },
+                  "type": "array",
+                  "title": "Response Categories Api V1 Catalog Categories Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/catalog/cards": {
+      "get": {
+        "tags": [
+          "catalog"
+        ],
+        "summary": "Cards",
+        "description": "Niteliğe göre test bul: kartlar ve test sayıları.",
+        "operationId": "cards_api_v1_catalog_cards_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/CatalogCardOut"
+                  },
+                  "type": "array",
+                  "title": "Response Cards Api V1 Catalog Cards Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/catalog/test": {
+      "get": {
+        "tags": [
+          "catalog"
+        ],
+        "summary": "Test Detail",
+        "description": "Protokol, saha adımları, kaynak, değişkenler, batarya künyesi. Takma ad asıl teste çözülür.",
+        "operationId": "test_detail_api_v1_catalog_test_get",
+        "parameters": [
+          {
+            "name": "name",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300,
+              "title": "Name"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CatalogDetailOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/catalog/visual": {
+      "get": {
+        "tags": [
+          "catalog"
+        ],
+        "summary": "Test Visual",
+        "description": "Temizlenmiş SVG: hareketli ve durağan (hareket azaltma tercihi için). Görseli olmayan test: 404.",
+        "operationId": "test_visual_api_v1_catalog_visual_get",
+        "parameters": [
+          {
+            "name": "name",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300,
+              "title": "Name"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CatalogVisualOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/catalog/order-warnings": {
+      "post": {
+        "tags": [
+          "catalog"
+        ],
+        "summary": "Order Warnings",
+        "description": "Test sırası ExRx bileşen sırasını bozuyorsa uyarılar (engellemez). Önerilen sıra: component_order.",
+        "operationId": "order_warnings_api_v1_catalog_order_warnings_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OrderWarningsIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/OrderWarningOut"
+                  },
+                  "type": "array",
+                  "title": "Response Order Warnings Api V1 Catalog Order Warnings Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/catalog/component-order": {
+      "get": {
+        "tags": [
+          "catalog"
+        ],
+        "summary": "Component Order",
+        "operationId": "component_order_api_v1_catalog_component_order_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array",
+                  "title": "Response Component Order Api V1 Catalog Component Order Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/clubs/{club_id}/athletes/import/parse": {
+      "post": {
+        "tags": [
+          "athlete-import"
+        ],
+        "summary": "Parse",
+        "operationId": "parse_api_v1_clubs__club_id__athletes_import_parse_post",
+        "parameters": [
+          {
+            "name": "club_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Club Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ImportParseIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportTableOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/clubs/{club_id}/athletes/import/preview": {
+      "post": {
+        "tags": [
+          "athlete-import"
+        ],
+        "summary": "Preview",
+        "operationId": "preview_api_v1_clubs__club_id__athletes_import_preview_post",
+        "parameters": [
+          {
+            "name": "club_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Club Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ImportRowsIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportPreviewOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/clubs/{club_id}/athletes/import/commit": {
+      "post": {
+        "tags": [
+          "athlete-import"
+        ],
+        "summary": "Commit",
+        "operationId": "commit_api_v1_clubs__club_id__athletes_import_commit_post",
+        "parameters": [
+          {
+            "name": "club_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Club Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ImportRowsIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportCommitOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/clubs/{club_id}/session-drafts": {
+      "get": {
+        "tags": [
+          "sessions"
+        ],
+        "summary": "List Drafts",
+        "description": "Açık (gönderilmemiş) taslaklar, en son yazılan önce — \"Yarım kalan oturum\".",
+        "operationId": "list_drafts_api_v1_clubs__club_id__session_drafts_get",
+        "parameters": [
+          {
+            "name": "club_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Club Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/DraftSummaryOut"
+                  },
+                  "title": "Response List Drafts Api V1 Clubs  Club Id  Session Drafts Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "sessions"
+        ],
+        "summary": "Create Draft",
+        "description": "`client_id` aynıysa yeni taslak açılmaz, var olan döner (200): çevrimdışı oluşturulan taslak iki kez oluşmaz.",
+        "operationId": "create_draft_api_v1_clubs__club_id__session_drafts_post",
+        "parameters": [
+          {
+            "name": "club_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Club Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DraftCreateIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DraftOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/session-drafts/{draft_id}": {
+      "get": {
+        "tags": [
+          "sessions"
+        ],
+        "summary": "Get Draft",
+        "operationId": "get_draft_api_v1_session_drafts__draft_id__get",
+        "parameters": [
+          {
+            "name": "draft_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Draft Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DraftOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "sessions"
+        ],
+        "summary": "Update Draft",
+        "description": "Bütün taslak gönderilir (ölçüm sırasında her değerde). Denetim kaydına yazılmaz (çok sık; değer içerir).",
+        "operationId": "update_draft_api_v1_session_drafts__draft_id__put",
+        "parameters": [
+          {
+            "name": "draft_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Draft Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DraftUpdateIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DraftOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "sessions"
+        ],
+        "summary": "Delete Draft",
+        "description": "Yalnız açık taslak silinir (eski \"Taslağı sil\"); gönderilmiş taslak oturumun izidir, kalır.",
+        "operationId": "delete_draft_api_v1_session_drafts__draft_id__delete",
+        "parameters": [
+          {
+            "name": "draft_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Draft Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/session-drafts/{draft_id}/check": {
+      "post": {
+        "tags": [
+          "sessions"
+        ],
+        "summary": "Check Draft",
+        "description": "Gönderim öncesi özet: yazmaz. Olağandışı değerler kaydı engellemez; hatalı hücreler engeller.",
+        "operationId": "check_draft_api_v1_session_drafts__draft_id__check_post",
+        "parameters": [
+          {
+            "name": "draft_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Draft Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DraftCheckOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/session-drafts/{draft_id}/submit": {
+      "post": {
+        "tags": [
+          "sessions"
+        ],
+        "summary": "Submit Draft",
+        "operationId": "submit_draft_api_v1_session_drafts__draft_id__submit_post",
+        "parameters": [
+          {
+            "name": "draft_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Draft Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DraftSubmitIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DraftSubmitOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/clubs/{club_id}/sessions": {
+      "get": {
+        "tags": [
+          "sessions"
+        ],
+        "summary": "List Sessions",
+        "description": "Kulübün oturumları, en yeni önce (eski oturum süzgecindeki sıra). Sayılar silinmemiş kayıtlardan.",
+        "operationId": "list_sessions_api_v1_clubs__club_id__sessions_get",
+        "parameters": [
+          {
+            "name": "club_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Club Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SessionSummaryOut"
+                  },
+                  "title": "Response List Sessions Api V1 Clubs  Club Id  Sessions Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/sessions/{session_id}": {
+      "get": {
+        "tags": [
+          "sessions"
+        ],
+        "summary": "Get Session",
+        "operationId": "get_session_api_v1_sessions__session_id__get",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Session Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionDetailOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/clubs/{club_id}/results": {
+      "get": {
+        "tags": [
+          "corrections"
+        ],
+        "summary": "Club Results",
+        "operationId": "club_results_api_v1_clubs__club_id__results_get",
+        "parameters": [
+          {
+            "name": "club_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Club Id"
+            }
+          },
+          {
+            "name": "session_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Session Id"
+            }
+          },
+          {
+            "name": "no_session",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Yalnız oturumsuz kayıtlar (eski \"Oturumsuz kayıtlar\")",
+              "default": false,
+              "title": "No Session"
+            },
+            "description": "Yalnız oturumsuz kayıtlar (eski \"Oturumsuz kayıtlar\")"
+          },
+          {
+            "name": "athlete_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Athlete Id"
+            }
+          },
+          {
+            "name": "deleted",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "true: yalnız silinmişler (geri alma için)",
+              "default": false,
+              "title": "Deleted"
+            },
+            "description": "true: yalnız silinmişler (geri alma için)"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CorrectionResultOut"
+                  },
+                  "title": "Response Club Results Api V1 Clubs  Club Id  Results Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/results/{result_id}/correct/preview": {
+      "post": {
+        "tags": [
+          "corrections"
+        ],
+        "summary": "Correct Preview",
+        "operationId": "correct_preview_api_v1_results__result_id__correct_preview_post",
+        "parameters": [
+          {
+            "name": "result_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Result Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CorrectPreviewIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CorrectionPreviewOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/results/{result_id}/correct": {
+      "post": {
+        "tags": [
+          "corrections"
+        ],
+        "summary": "Correct",
+        "operationId": "correct_api_v1_results__result_id__correct_post",
+        "parameters": [
+          {
+            "name": "result_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Result Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CorrectIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CorrectionDoneOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/results/move/preview": {
+      "post": {
+        "tags": [
+          "corrections"
+        ],
+        "summary": "Move Preview",
+        "operationId": "move_preview_api_v1_results_move_preview_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MovePreviewIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/CorrectionPreviewOut"
+                  },
+                  "type": "array",
+                  "title": "Response Move Preview Api V1 Results Move Preview Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/results/move": {
+      "post": {
+        "tags": [
+          "corrections"
+        ],
+        "summary": "Move",
+        "operationId": "move_api_v1_results_move_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MoveIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CorrectionDoneOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/results/delete": {
+      "post": {
+        "tags": [
+          "corrections"
+        ],
+        "summary": "Delete",
+        "description": "Kapsam istemcide seçilir (tek kayıt · sporcunun oturumdaki kayıtları · bütün oturum); kalıcı silme yok.",
+        "operationId": "delete_api_v1_results_delete_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeleteIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CorrectionDoneOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/results/restore": {
+      "post": {
+        "tags": [
+          "corrections"
+        ],
+        "summary": "Restore",
+        "description": "Silinmemiş kayıt sessizce atlanır (eski `kayit_geri_al`).",
+        "operationId": "restore_api_v1_results_restore_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RestoreIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CorrectionDoneOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/clubs/{club_id}/change-log": {
+      "get": {
+        "tags": [
+          "corrections"
+        ],
+        "summary": "Change Log",
+        "description": "En yeni önce; `before_id` ile sayfalanır.",
+        "operationId": "change_log_api_v1_clubs__club_id__change_log_get",
+        "parameters": [
+          {
+            "name": "club_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Club Id"
+            }
+          },
+          {
+            "name": "result_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Result Id"
+            }
+          },
+          {
+            "name": "before_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Before Id"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 500,
+              "minimum": 1,
+              "default": 100,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ChangeLogOut"
+                  },
+                  "title": "Response Change Log Api V1 Clubs  Club Id  Change Log Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -1351,6 +3004,177 @@
         ],
         "title": "AdminUserOut"
       },
+      "AthleteCheckOut": {
+        "properties": {
+          "errors": {
+            "items": {
+              "$ref": "#/components/schemas/FieldProblemOut"
+            },
+            "type": "array",
+            "title": "Errors"
+          },
+          "warnings": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Warnings"
+          },
+          "duplicates": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "title": "Duplicates"
+          },
+          "first_name": {
+            "type": "string",
+            "title": "First Name"
+          },
+          "last_name": {
+            "type": "string",
+            "title": "Last Name"
+          },
+          "age": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Age"
+          }
+        },
+        "type": "object",
+        "required": [
+          "errors",
+          "warnings",
+          "duplicates",
+          "first_name",
+          "last_name",
+          "age"
+        ],
+        "title": "AthleteCheckOut"
+      },
+      "AthleteIn": {
+        "properties": {
+          "first_name": {
+            "type": "string",
+            "maxLength": 100,
+            "title": "First Name",
+            "default": ""
+          },
+          "last_name": {
+            "type": "string",
+            "maxLength": 100,
+            "title": "Last Name",
+            "default": ""
+          },
+          "sex": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "female",
+                  "male"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sex"
+          },
+          "birth_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Birth Date"
+          },
+          "age": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 150.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Age"
+          },
+          "sport": {
+            "type": "string",
+            "maxLength": 120,
+            "title": "Sport",
+            "default": ""
+          },
+          "level": {
+            "type": "string",
+            "maxLength": 120,
+            "title": "Level",
+            "default": ""
+          },
+          "height_cm": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 400.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Height Cm"
+          },
+          "weight_kg": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 400.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Weight Kg"
+          },
+          "group_name": {
+            "type": "string",
+            "maxLength": 120,
+            "title": "Group Name",
+            "default": ""
+          },
+          "weekly_training": {
+            "type": "string",
+            "maxLength": 120,
+            "title": "Weekly Training",
+            "default": "Bilinmiyor"
+          },
+          "confirm_warnings": {
+            "type": "boolean",
+            "title": "Confirm Warnings",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "AthleteIn",
+        "description": "Eksik/geçersiz alanlar 422 `athletes.invalid` ile alan alan döner (biçim denetimi `check`'te, tek yerde)."
+      },
       "AthleteListOut": {
         "properties": {
           "items": {
@@ -1371,6 +3195,38 @@
           "total"
         ],
         "title": "AthleteListOut"
+      },
+      "AthleteOptionsOut": {
+        "properties": {
+          "sports": {
+            "items": {
+              "$ref": "#/components/schemas/OptionOut"
+            },
+            "type": "array",
+            "title": "Sports"
+          },
+          "levels": {
+            "items": {
+              "$ref": "#/components/schemas/OptionOut"
+            },
+            "type": "array",
+            "title": "Levels"
+          },
+          "training": {
+            "items": {
+              "$ref": "#/components/schemas/OptionOut"
+            },
+            "type": "array",
+            "title": "Training"
+          }
+        },
+        "type": "object",
+        "required": [
+          "sports",
+          "levels",
+          "training"
+        ],
+        "title": "AthleteOptionsOut"
       },
       "AthleteOut": {
         "properties": {
@@ -1457,6 +3313,22 @@
             ],
             "title": "Weight Kg"
           },
+          "weekly_training": {
+            "type": "string",
+            "title": "Weekly Training"
+          },
+          "training_info_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Training Info Date"
+          },
           "archived_at": {
             "anyOf": [
               {
@@ -1484,6 +3356,8 @@
           "group_name",
           "height_cm",
           "weight_kg",
+          "weekly_training",
+          "training_info_date",
           "archived_at"
         ],
         "title": "AthleteOut"
@@ -1608,6 +3482,575 @@
           "next_before_id"
         ],
         "title": "AuditPageOut"
+      },
+      "CatalogCardOut": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "max_strength",
+              "power",
+              "muscular_endurance",
+              "speed",
+              "agility",
+              "aerobic",
+              "flexibility",
+              "balance",
+              "body_size",
+              "other"
+            ],
+            "title": "Code"
+          },
+          "count": {
+            "type": "integer",
+            "title": "Count"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "count"
+        ],
+        "title": "CatalogCardOut"
+      },
+      "CatalogCategoryOut": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "count": {
+            "type": "integer",
+            "title": "Count"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "count"
+        ],
+        "title": "CatalogCategoryOut"
+      },
+      "CatalogDetailOut": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "category": {
+            "type": "string",
+            "title": "Category"
+          },
+          "battery": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Battery"
+          },
+          "branch": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Branch"
+          },
+          "quality": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quality"
+          },
+          "card": {
+            "type": "string",
+            "enum": [
+              "max_strength",
+              "power",
+              "muscular_endurance",
+              "speed",
+              "agility",
+              "aerobic",
+              "flexibility",
+              "balance",
+              "body_size",
+              "other"
+            ],
+            "title": "Card"
+          },
+          "component": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "anthropometry",
+                  "flexibility",
+                  "speed_agility",
+                  "power",
+                  "strength",
+                  "muscular_endurance",
+                  "cardio"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Component"
+          },
+          "variables": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Variables"
+          },
+          "norm": {
+            "type": "string",
+            "enum": [
+              "norm",
+              "sample",
+              "none"
+            ],
+            "title": "Norm"
+          },
+          "has_visual": {
+            "type": "boolean",
+            "title": "Has Visual"
+          },
+          "age_range": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "integer"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Age Range"
+          },
+          "bulk_entry": {
+            "type": "boolean",
+            "title": "Bulk Entry"
+          },
+          "protocol": {
+            "type": "string",
+            "title": "Protocol"
+          },
+          "steps": {
+            "type": "string",
+            "title": "Steps"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source"
+          },
+          "battery_info": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Battery Info"
+          },
+          "visual_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Visual Note"
+          },
+          "no_visual_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "No Visual Reason"
+          },
+          "shelves": {
+            "items": {
+              "$ref": "#/components/schemas/CatalogShelfOut"
+            },
+            "type": "array",
+            "title": "Shelves"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "category",
+          "battery",
+          "branch",
+          "quality",
+          "card",
+          "component",
+          "variables",
+          "norm",
+          "has_visual",
+          "age_range",
+          "bulk_entry",
+          "protocol",
+          "steps",
+          "source",
+          "battery_info",
+          "visual_note",
+          "no_visual_reason",
+          "shelves"
+        ],
+        "title": "CatalogDetailOut"
+      },
+      "CatalogShelfOut": {
+        "properties": {
+          "category": {
+            "type": "string",
+            "title": "Category"
+          },
+          "battery": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Battery"
+          },
+          "branch": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Branch"
+          }
+        },
+        "type": "object",
+        "required": [
+          "category",
+          "battery",
+          "branch"
+        ],
+        "title": "CatalogShelfOut"
+      },
+      "CatalogTestOut": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "category": {
+            "type": "string",
+            "title": "Category"
+          },
+          "battery": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Battery"
+          },
+          "branch": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Branch"
+          },
+          "quality": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quality"
+          },
+          "card": {
+            "type": "string",
+            "enum": [
+              "max_strength",
+              "power",
+              "muscular_endurance",
+              "speed",
+              "agility",
+              "aerobic",
+              "flexibility",
+              "balance",
+              "body_size",
+              "other"
+            ],
+            "title": "Card"
+          },
+          "component": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "anthropometry",
+                  "flexibility",
+                  "speed_agility",
+                  "power",
+                  "strength",
+                  "muscular_endurance",
+                  "cardio"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Component"
+          },
+          "variables": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Variables"
+          },
+          "norm": {
+            "type": "string",
+            "enum": [
+              "norm",
+              "sample",
+              "none"
+            ],
+            "title": "Norm"
+          },
+          "has_visual": {
+            "type": "boolean",
+            "title": "Has Visual"
+          },
+          "age_range": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "integer"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Age Range"
+          },
+          "bulk_entry": {
+            "type": "boolean",
+            "title": "Bulk Entry"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "category",
+          "battery",
+          "branch",
+          "quality",
+          "card",
+          "component",
+          "variables",
+          "norm",
+          "has_visual",
+          "age_range",
+          "bulk_entry"
+        ],
+        "title": "CatalogTestOut"
+      },
+      "CatalogVisualOut": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "animated": {
+            "type": "string",
+            "title": "Animated"
+          },
+          "static": {
+            "type": "string",
+            "title": "Static"
+          },
+          "note": {
+            "type": "string",
+            "title": "Note"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "animated",
+          "static",
+          "note"
+        ],
+        "title": "CatalogVisualOut"
+      },
+      "ChangeLogOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "occurred_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Occurred At"
+          },
+          "actor_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Actor Name"
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "correct",
+              "move",
+              "delete",
+              "restore",
+              "import"
+            ],
+            "title": "Action"
+          },
+          "result_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Result Id"
+          },
+          "athlete_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Athlete Id"
+          },
+          "athlete_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Athlete Name"
+          },
+          "test_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Test Name"
+          },
+          "field": {
+            "type": "string",
+            "title": "Field"
+          },
+          "old_value": {
+            "title": "Old Value"
+          },
+          "new_value": {
+            "title": "New Value"
+          },
+          "note": {
+            "type": "string",
+            "title": "Note"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "occurred_at",
+          "actor_name",
+          "action",
+          "result_id",
+          "athlete_id",
+          "field",
+          "old_value",
+          "new_value",
+          "note"
+        ],
+        "title": "ChangeLogOut"
+      },
+      "ChangeOut": {
+        "properties": {
+          "field": {
+            "type": "string",
+            "title": "Field"
+          },
+          "old": {
+            "title": "Old"
+          },
+          "new": {
+            "title": "New"
+          }
+        },
+        "type": "object",
+        "required": [
+          "field",
+          "old",
+          "new"
+        ],
+        "title": "ChangeOut",
+        "description": "field: değişken adı, \"Test Yaşı\", \"Sporcu\" ({id, name}) ya da \"Silindi\" (zaman)."
       },
       "ClubCreateIn": {
         "properties": {
@@ -1808,6 +4251,216 @@
         "type": "object",
         "title": "ClubUpdateIn"
       },
+      "CorrectIn": {
+        "properties": {
+          "variable": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Variable"
+          },
+          "value": {
+            "type": "string",
+            "maxLength": 40,
+            "title": "Value"
+          },
+          "expected_updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Expected Updated At"
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 500,
+            "title": "Note",
+            "default": ""
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "variable",
+          "value",
+          "expected_updated_at"
+        ],
+        "title": "CorrectIn",
+        "description": "`expected_updated_at`: önizlemedeki kaydın `updated_at`'i; kayıt o arada değiştiyse 409 (eski \"dosya değişmiş\")."
+      },
+      "CorrectPreviewIn": {
+        "properties": {
+          "variable": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Variable"
+          },
+          "value": {
+            "type": "string",
+            "maxLength": 40,
+            "title": "Value"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "variable",
+          "value"
+        ],
+        "title": "CorrectPreviewIn"
+      },
+      "CorrectionDoneOut": {
+        "properties": {
+          "results": {
+            "type": "integer",
+            "title": "Results"
+          },
+          "changes": {
+            "type": "integer",
+            "title": "Changes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "results",
+          "changes"
+        ],
+        "title": "CorrectionDoneOut"
+      },
+      "CorrectionPreviewOut": {
+        "properties": {
+          "result_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Result Id"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          },
+          "changes": {
+            "items": {
+              "$ref": "#/components/schemas/ChangeOut"
+            },
+            "type": "array",
+            "title": "Changes"
+          },
+          "warnings": {
+            "items": {
+              "$ref": "#/components/schemas/PlausibilityWarningOut"
+            },
+            "type": "array",
+            "title": "Warnings"
+          }
+        },
+        "type": "object",
+        "required": [
+          "result_id",
+          "updated_at",
+          "changes",
+          "warnings"
+        ],
+        "title": "CorrectionPreviewOut"
+      },
+      "CorrectionResultOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "athlete_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Athlete Id"
+          },
+          "athlete_name": {
+            "type": "string",
+            "title": "Athlete Name"
+          },
+          "session_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Session Id"
+          },
+          "test_name": {
+            "type": "string",
+            "title": "Test Name"
+          },
+          "measured_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Measured On"
+          },
+          "age_at_test": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Age At Test"
+          },
+          "notes": {
+            "type": "string",
+            "title": "Notes"
+          },
+          "measures": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Measures"
+          },
+          "entered_variables": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Entered Variables"
+          },
+          "deleted_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Deleted At"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "athlete_id",
+          "athlete_name",
+          "session_id",
+          "test_name",
+          "measured_on",
+          "age_at_test",
+          "notes",
+          "measures",
+          "entered_variables",
+          "deleted_at",
+          "updated_at"
+        ],
+        "title": "CorrectionResultOut"
+      },
       "DashboardOut": {
         "properties": {
           "user": {
@@ -1838,6 +4491,571 @@
           "recent_activity"
         ],
         "title": "DashboardOut"
+      },
+      "DeleteIn": {
+        "properties": {
+          "result_ids": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "maxItems": 2000,
+            "minItems": 1,
+            "title": "Result Ids"
+          },
+          "expected": {
+            "additionalProperties": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "propertyNames": {
+              "format": "uuid"
+            },
+            "type": "object",
+            "title": "Expected"
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 500,
+            "title": "Note",
+            "default": ""
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "result_ids",
+          "expected"
+        ],
+        "title": "DeleteIn"
+      },
+      "DerivedNoteOut": {
+        "properties": {
+          "athlete_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Athlete Id"
+          },
+          "test": {
+            "type": "string",
+            "title": "Test"
+          },
+          "text_tr": {
+            "type": "string",
+            "title": "Text Tr"
+          }
+        },
+        "type": "object",
+        "required": [
+          "athlete_id",
+          "test",
+          "text_tr"
+        ],
+        "title": "DerivedNoteOut"
+      },
+      "DraftCheckOut": {
+        "properties": {
+          "records": {
+            "type": "integer",
+            "title": "Records"
+          },
+          "athletes": {
+            "type": "integer",
+            "title": "Athletes"
+          },
+          "session_name": {
+            "type": "string",
+            "title": "Session Name"
+          },
+          "held_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Held On"
+          },
+          "warnings": {
+            "items": {
+              "$ref": "#/components/schemas/SessionWarningOut"
+            },
+            "type": "array",
+            "title": "Warnings"
+          },
+          "derived_notes": {
+            "items": {
+              "$ref": "#/components/schemas/DerivedNoteOut"
+            },
+            "type": "array",
+            "title": "Derived Notes"
+          },
+          "problems": {
+            "items": {
+              "$ref": "#/components/schemas/DraftProblemOut"
+            },
+            "type": "array",
+            "title": "Problems"
+          }
+        },
+        "type": "object",
+        "required": [
+          "records",
+          "athletes",
+          "session_name",
+          "held_on",
+          "warnings",
+          "derived_notes",
+          "problems"
+        ],
+        "title": "DraftCheckOut",
+        "description": "Gönderim öncesi denetim (yazmaz): kaç kayıt oluşacak, olağandışı değerler, hatalı hücreler."
+      },
+      "DraftCreateIn": {
+        "properties": {
+          "client_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Client Id"
+          },
+          "payload": {
+            "$ref": "#/components/schemas/DraftPayload"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "DraftCreateIn"
+      },
+      "DraftInfo": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 200,
+            "title": "Name",
+            "default": ""
+          },
+          "held_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Held On"
+          },
+          "location": {
+            "type": "string",
+            "maxLength": 200,
+            "title": "Location",
+            "default": ""
+          },
+          "administrator": {
+            "type": "string",
+            "maxLength": 200,
+            "title": "Administrator",
+            "default": ""
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "DraftInfo",
+        "description": "Oturum bilgisi (eski Adım 3). Tarih boşsa gönderim günü; ad boşsa \"OT-yyyymmdd-ssddss\"."
+      },
+      "DraftNote": {
+        "properties": {
+          "tags": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "tired",
+                "suspected_injury",
+                "slippery_surface",
+                "repeated"
+              ]
+            },
+            "type": "array",
+            "maxItems": 4,
+            "title": "Tags"
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 500,
+            "title": "Text",
+            "default": ""
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "DraftNote"
+      },
+      "DraftOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "club_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Club Id"
+          },
+          "client_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Client Id"
+          },
+          "version": {
+            "type": "integer",
+            "title": "Version"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "open",
+              "submitted"
+            ],
+            "title": "Status"
+          },
+          "payload": {
+            "$ref": "#/components/schemas/DraftPayload"
+          },
+          "submitted_session_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Submitted Session Id"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "club_id",
+          "client_id",
+          "version",
+          "status",
+          "payload",
+          "submitted_session_id",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "DraftOut"
+      },
+      "DraftPayload": {
+        "properties": {
+          "tests": {
+            "items": {
+              "type": "string",
+              "maxLength": 300
+            },
+            "type": "array",
+            "maxItems": 40,
+            "title": "Tests"
+          },
+          "athletes": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "maxItems": 300,
+            "title": "Athletes"
+          },
+          "info": {
+            "$ref": "#/components/schemas/DraftInfo"
+          },
+          "values": {
+            "additionalProperties": {
+              "additionalProperties": {
+                "additionalProperties": {
+                  "type": "string",
+                  "maxLength": 40
+                },
+                "type": "object"
+              },
+              "type": "object"
+            },
+            "propertyNames": {
+              "format": "uuid"
+            },
+            "type": "object",
+            "title": "Values"
+          },
+          "notes": {
+            "additionalProperties": {
+              "additionalProperties": {
+                "$ref": "#/components/schemas/DraftNote"
+              },
+              "type": "object"
+            },
+            "propertyNames": {
+              "format": "uuid"
+            },
+            "type": "object",
+            "title": "Notes"
+          },
+          "state": {
+            "additionalProperties": {
+              "additionalProperties": {
+                "type": "string",
+                "enum": [
+                  "done",
+                  "absent"
+                ]
+              },
+              "type": "object"
+            },
+            "propertyNames": {
+              "format": "uuid"
+            },
+            "type": "object",
+            "title": "State"
+          },
+          "position": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DraftPosition"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "DraftPayload",
+        "description": "Taslağın içeriği (eski `oturum_taslagi.json`): testler ve sporcular SIRALIDIR (Sıradaki kipinin kuyruğu\ntest × sporcu bu sırayla). values: {sporcu: {test: {değişken: girilen metin}}} — sayı virgül ya da noktalı\n(\"4,52\"); denetim gönderimde. state: done (ölçüldü) / absent (gelmedi)."
+      },
+      "DraftPosition": {
+        "properties": {
+          "test": {
+            "type": "string",
+            "maxLength": 300,
+            "title": "Test"
+          },
+          "athlete_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Athlete Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "test",
+          "athlete_id"
+        ],
+        "title": "DraftPosition"
+      },
+      "DraftProblemOut": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "athlete_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Athlete Id"
+          },
+          "test": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Test"
+          },
+          "variable": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Variable"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code"
+        ],
+        "title": "DraftProblemOut",
+        "description": "Taslaktaki hatalı hücre/anahtar. code: unknown_test, not_bulk_entry, unknown_athlete, unknown_variable,\nduplicate, not_a_number, not_in_draft."
+      },
+      "DraftSubmitIn": {
+        "properties": {
+          "version": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Version"
+          },
+          "confirm_warnings": {
+            "type": "boolean",
+            "title": "Confirm Warnings",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "version"
+        ],
+        "title": "DraftSubmitIn"
+      },
+      "DraftSubmitOut": {
+        "properties": {
+          "session_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Session Id"
+          },
+          "session_name": {
+            "type": "string",
+            "title": "Session Name"
+          },
+          "records": {
+            "type": "integer",
+            "title": "Records"
+          },
+          "athletes": {
+            "type": "integer",
+            "title": "Athletes"
+          },
+          "already_submitted": {
+            "type": "boolean",
+            "title": "Already Submitted",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "session_id",
+          "session_name",
+          "records",
+          "athletes"
+        ],
+        "title": "DraftSubmitOut"
+      },
+      "DraftSummaryOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "held_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Held On"
+          },
+          "tests": {
+            "type": "integer",
+            "title": "Tests"
+          },
+          "athletes": {
+            "type": "integer",
+            "title": "Athletes"
+          },
+          "values": {
+            "type": "integer",
+            "title": "Values"
+          },
+          "version": {
+            "type": "integer",
+            "title": "Version"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "held_on",
+          "tests",
+          "athletes",
+          "values",
+          "version",
+          "updated_at"
+        ],
+        "title": "DraftSummaryOut"
+      },
+      "DraftUpdateIn": {
+        "properties": {
+          "version": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Version"
+          },
+          "payload": {
+            "$ref": "#/components/schemas/DraftPayload"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "version",
+          "payload"
+        ],
+        "title": "DraftUpdateIn"
       },
       "EvaluateIn": {
         "properties": {
@@ -1910,7 +5128,7 @@
           },
           "warnings": {
             "items": {
-              "type": "string"
+              "$ref": "#/components/schemas/PlausibilityWarningOut"
             },
             "type": "array",
             "title": "Warnings"
@@ -1925,6 +5143,35 @@
         ],
         "title": "EvaluateOut"
       },
+      "FieldProblemOut": {
+        "properties": {
+          "field": {
+            "type": "string",
+            "title": "Field"
+          },
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "limit": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Limit"
+          }
+        },
+        "type": "object",
+        "required": [
+          "field",
+          "code"
+        ],
+        "title": "FieldProblemOut"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -1937,6 +5184,346 @@
         },
         "type": "object",
         "title": "HTTPValidationError"
+      },
+      "ImportCommitOut": {
+        "properties": {
+          "created": {
+            "type": "integer",
+            "title": "Created"
+          }
+        },
+        "type": "object",
+        "required": [
+          "created"
+        ],
+        "title": "ImportCommitOut"
+      },
+      "ImportParseIn": {
+        "properties": {
+          "filename": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Filename"
+          },
+          "content_base64": {
+            "type": "string",
+            "maxLength": 2900000,
+            "minLength": 4,
+            "title": "Content Base64"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "filename",
+          "content_base64"
+        ],
+        "title": "ImportParseIn"
+      },
+      "ImportPreviewOut": {
+        "properties": {
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/ImportRowOut"
+            },
+            "type": "array",
+            "title": "Rows"
+          },
+          "ok": {
+            "type": "integer",
+            "title": "Ok"
+          },
+          "with_warnings": {
+            "type": "integer",
+            "title": "With Warnings"
+          },
+          "with_errors": {
+            "type": "integer",
+            "title": "With Errors"
+          },
+          "skipped": {
+            "type": "integer",
+            "title": "Skipped"
+          }
+        },
+        "type": "object",
+        "required": [
+          "rows",
+          "ok",
+          "with_warnings",
+          "with_errors",
+          "skipped"
+        ],
+        "title": "ImportPreviewOut"
+      },
+      "ImportRowOut": {
+        "properties": {
+          "index": {
+            "type": "integer",
+            "title": "Index"
+          },
+          "first_name": {
+            "type": "string",
+            "title": "First Name"
+          },
+          "last_name": {
+            "type": "string",
+            "title": "Last Name"
+          },
+          "sex": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sex"
+          },
+          "birth_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Birth Date"
+          },
+          "age": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Age"
+          },
+          "height_cm": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Height Cm"
+          },
+          "weight_kg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Weight Kg"
+          },
+          "sport": {
+            "type": "string",
+            "title": "Sport"
+          },
+          "level": {
+            "type": "string",
+            "title": "Level"
+          },
+          "group_name": {
+            "type": "string",
+            "title": "Group Name"
+          },
+          "weekly_training": {
+            "type": "string",
+            "title": "Weekly Training"
+          },
+          "errors": {
+            "items": {
+              "$ref": "#/components/schemas/FieldProblemOut"
+            },
+            "type": "array",
+            "title": "Errors"
+          },
+          "warnings": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Warnings"
+          },
+          "duplicate_existing": {
+            "type": "boolean",
+            "title": "Duplicate Existing"
+          },
+          "duplicate_in_file": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Duplicate In File"
+          }
+        },
+        "type": "object",
+        "required": [
+          "index",
+          "first_name",
+          "last_name",
+          "sex",
+          "birth_date",
+          "age",
+          "height_cm",
+          "weight_kg",
+          "sport",
+          "level",
+          "group_name",
+          "weekly_training",
+          "errors",
+          "warnings",
+          "duplicate_existing",
+          "duplicate_in_file"
+        ],
+        "title": "ImportRowOut"
+      },
+      "ImportRowsIn": {
+        "properties": {
+          "columns": {
+            "items": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "type": "array",
+            "maxItems": 60,
+            "minItems": 1,
+            "title": "Columns"
+          },
+          "rows": {
+            "items": {
+              "items": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "type": "array"
+            },
+            "type": "array",
+            "maxItems": 2000,
+            "minItems": 1,
+            "title": "Rows"
+          },
+          "mapping": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 200
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "propertyNames": {
+              "enum": [
+                "full_name",
+                "first_name",
+                "last_name",
+                "sex",
+                "birth_date",
+                "age",
+                "height_cm",
+                "weight_kg",
+                "sport",
+                "level",
+                "group_name",
+                "weekly_training"
+              ]
+            },
+            "type": "object",
+            "title": "Mapping"
+          },
+          "date_order": {
+            "type": "string",
+            "enum": [
+              "dmy",
+              "mdy"
+            ],
+            "title": "Date Order",
+            "default": "dmy"
+          },
+          "skip": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "maxItems": 2000,
+            "title": "Skip"
+          },
+          "confirm_warnings": {
+            "type": "boolean",
+            "title": "Confirm Warnings",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "columns",
+          "rows",
+          "mapping"
+        ],
+        "title": "ImportRowsIn"
+      },
+      "ImportTableOut": {
+        "properties": {
+          "columns": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Columns"
+          },
+          "rows": {
+            "items": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "type": "array",
+            "title": "Rows"
+          },
+          "suggested_mapping": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "type": "object",
+            "title": "Suggested Mapping"
+          }
+        },
+        "type": "object",
+        "required": [
+          "columns",
+          "rows",
+          "suggested_mapping"
+        ],
+        "title": "ImportTableOut"
       },
       "LoginIn": {
         "properties": {
@@ -2159,6 +5746,160 @@
         ],
         "title": "MembershipsReplaceIn"
       },
+      "MoveIn": {
+        "properties": {
+          "result_ids": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "maxItems": 500,
+            "minItems": 1,
+            "title": "Result Ids"
+          },
+          "target_athlete_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Target Athlete Id"
+          },
+          "expected": {
+            "additionalProperties": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "propertyNames": {
+              "format": "uuid"
+            },
+            "type": "object",
+            "title": "Expected"
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 500,
+            "title": "Note",
+            "default": ""
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "result_ids",
+          "target_athlete_id",
+          "expected"
+        ],
+        "title": "MoveIn"
+      },
+      "MovePreviewIn": {
+        "properties": {
+          "result_ids": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "maxItems": 500,
+            "minItems": 1,
+            "title": "Result Ids"
+          },
+          "target_athlete_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Target Athlete Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "result_ids",
+          "target_athlete_id"
+        ],
+        "title": "MovePreviewIn"
+      },
+      "OptionOut": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "value": {
+            "type": "string",
+            "title": "Value"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "value"
+        ],
+        "title": "OptionOut"
+      },
+      "OrderWarningOut": {
+        "properties": {
+          "earlier": {
+            "type": "string",
+            "title": "Earlier"
+          },
+          "earlier_component": {
+            "type": "string",
+            "enum": [
+              "anthropometry",
+              "flexibility",
+              "speed_agility",
+              "power",
+              "strength",
+              "muscular_endurance",
+              "cardio"
+            ],
+            "title": "Earlier Component"
+          },
+          "later": {
+            "type": "string",
+            "title": "Later"
+          },
+          "later_component": {
+            "type": "string",
+            "enum": [
+              "anthropometry",
+              "flexibility",
+              "speed_agility",
+              "power",
+              "strength",
+              "muscular_endurance",
+              "cardio"
+            ],
+            "title": "Later Component"
+          }
+        },
+        "type": "object",
+        "required": [
+          "earlier",
+          "earlier_component",
+          "later",
+          "later_component"
+        ],
+        "title": "OrderWarningOut"
+      },
+      "OrderWarningsIn": {
+        "properties": {
+          "tests": {
+            "items": {
+              "type": "string",
+              "maxLength": 300,
+              "minLength": 1
+            },
+            "type": "array",
+            "maxItems": 60,
+            "title": "Tests"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "tests"
+        ],
+        "title": "OrderWarningsIn"
+      },
       "OverviewOut": {
         "properties": {
           "clubs_active": {
@@ -2224,6 +5965,194 @@
           "new_password"
         ],
         "title": "PasswordChangeIn"
+      },
+      "PlausibilityWarningOut": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "norm",
+              "world_record",
+              "previous"
+            ],
+            "title": "Kind"
+          },
+          "test": {
+            "type": "string",
+            "title": "Test"
+          },
+          "variable": {
+            "type": "string",
+            "title": "Variable"
+          },
+          "value": {
+            "type": "number",
+            "title": "Value"
+          },
+          "unit": {
+            "type": "string",
+            "title": "Unit"
+          },
+          "low": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Low"
+          },
+          "high": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "High"
+          },
+          "norm_age": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Norm Age"
+          },
+          "sex": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "female",
+                  "male"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sex"
+          },
+          "birth_quarter": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Birth Quarter"
+          },
+          "record": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Record"
+          },
+          "record_holder": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Record Holder"
+          },
+          "previous": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Previous"
+          },
+          "previous_date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Previous Date"
+          },
+          "direction": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "above",
+                  "below"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Direction"
+          },
+          "text_tr": {
+            "type": "string",
+            "title": "Text Tr"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "test",
+          "variable",
+          "value",
+          "unit",
+          "text_tr"
+        ],
+        "title": "PlausibilityWarningOut",
+        "description": "Olağandışı değer uyarısı (kayıt ENGELLENMEZ). kind: norm (yaş/cinsiyet normunda ≈P1–P99 dışı), world_record\n(fiziksel olarak olası değil), previous (sporcunun önceki ölçümünün ×3'ü üstü / ÷3'ü altı). Metni istemci\nkullanıcının dilinde kurar; `text_tr` eski uygulamanın metnidir."
+      },
+      "RestoreIn": {
+        "properties": {
+          "result_ids": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "maxItems": 2000,
+            "minItems": 1,
+            "title": "Result Ids"
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 500,
+            "title": "Note",
+            "default": ""
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "result_ids"
+        ],
+        "title": "RestoreIn"
       },
       "ResultOut": {
         "properties": {
@@ -2293,6 +6222,72 @@
           "notes"
         ],
         "title": "ResultOut"
+      },
+      "SessionDetailOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "held_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Held On"
+          },
+          "location": {
+            "type": "string",
+            "title": "Location"
+          },
+          "administrator": {
+            "type": "string",
+            "title": "Administrator"
+          },
+          "athlete_count": {
+            "type": "integer",
+            "title": "Athlete Count"
+          },
+          "result_count": {
+            "type": "integer",
+            "title": "Result Count"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "results": {
+            "items": {
+              "$ref": "#/components/schemas/SessionResultOut"
+            },
+            "type": "array",
+            "title": "Results"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "held_on",
+          "location",
+          "administrator",
+          "athlete_count",
+          "result_count",
+          "created_at",
+          "results"
+        ],
+        "title": "SessionDetailOut"
       },
       "SessionOut": {
         "properties": {
@@ -2384,6 +6379,285 @@
           "held_on"
         ],
         "title": "SessionRefOut"
+      },
+      "SessionResultOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "athlete_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Athlete Id"
+          },
+          "test_name": {
+            "type": "string",
+            "title": "Test Name"
+          },
+          "measured_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Measured On"
+          },
+          "age_at_test": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Age At Test"
+          },
+          "notes": {
+            "type": "string",
+            "title": "Notes"
+          },
+          "measures": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Measures"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "athlete_id",
+          "test_name",
+          "measured_on",
+          "age_at_test",
+          "notes",
+          "measures"
+        ],
+        "title": "SessionResultOut"
+      },
+      "SessionSummaryOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "held_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Held On"
+          },
+          "location": {
+            "type": "string",
+            "title": "Location"
+          },
+          "administrator": {
+            "type": "string",
+            "title": "Administrator"
+          },
+          "athlete_count": {
+            "type": "integer",
+            "title": "Athlete Count"
+          },
+          "result_count": {
+            "type": "integer",
+            "title": "Result Count"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "held_on",
+          "location",
+          "administrator",
+          "athlete_count",
+          "result_count",
+          "created_at"
+        ],
+        "title": "SessionSummaryOut"
+      },
+      "SessionWarningOut": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "norm",
+              "world_record",
+              "previous"
+            ],
+            "title": "Kind"
+          },
+          "test": {
+            "type": "string",
+            "title": "Test"
+          },
+          "variable": {
+            "type": "string",
+            "title": "Variable"
+          },
+          "value": {
+            "type": "number",
+            "title": "Value"
+          },
+          "unit": {
+            "type": "string",
+            "title": "Unit"
+          },
+          "low": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Low"
+          },
+          "high": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "High"
+          },
+          "norm_age": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Norm Age"
+          },
+          "sex": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "female",
+                  "male"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sex"
+          },
+          "birth_quarter": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Birth Quarter"
+          },
+          "record": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Record"
+          },
+          "record_holder": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Record Holder"
+          },
+          "previous": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Previous"
+          },
+          "previous_date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Previous Date"
+          },
+          "direction": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "above",
+                  "below"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Direction"
+          },
+          "text_tr": {
+            "type": "string",
+            "title": "Text Tr"
+          },
+          "athlete_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Athlete Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "test",
+          "variable",
+          "value",
+          "unit",
+          "text_tr",
+          "athlete_id"
+        ],
+        "title": "SessionWarningOut"
       },
       "TemporaryPasswordOut": {
         "properties": {

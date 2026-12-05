@@ -211,6 +211,8 @@ def test_stale_token_permissions_and_listing(world):
     assert {(e["action"], e["field"]) for e in log} == {("correct", "Süre (sn)"), ("correct", "Test Yaşı"),
                                                         ("import", "")}
     assert all(e["actor_name"] for e in log if e["action"] == "correct")
+    # Eski kayıttaki Sporcu ve Test sütunları: düzeltilen kaydın sporcusu ve testi adıyla gelir.
+    assert all(e["athlete_name"] and e["test_name"] for e in log if e["action"] == "correct")
     # Silinen kayıt düzeltilemez; önce geri alınır.
     tok = _token(coach, club, rows[3])
     assert coach.post("/api/v1/results/delete", json={"result_ids": [str(rows[3])], "expected": {str(rows[3]): tok}}

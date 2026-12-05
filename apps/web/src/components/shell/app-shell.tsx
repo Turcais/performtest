@@ -6,6 +6,7 @@ import { Menu, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
+import { ClubProvider, ClubSwitcher } from "./club-context";
 import { LocaleSwitcher } from "./locale-switcher";
 import { Logo } from "./logo";
 import { SessionProvider } from "./session-context";
@@ -19,6 +20,7 @@ export function AppShell({ user, theme, children }: { user: Me; theme: Theme; ch
 
   return (
     <SessionProvider user={user}>
+      <ClubProvider>
       <a
         href="#main"
         className="sr-only z-[100] rounded-md bg-primary px-4 py-3 text-on-primary focus:not-sr-only focus:fixed focus:start-4 focus:top-4"
@@ -52,6 +54,7 @@ export function AppShell({ user, theme, children }: { user: Me; theme: Theme; ch
             </Button>
             <span className="lg:hidden"><Logo compact /></span>
             <div className="flex-1" />
+            <ClubSwitcher />
             <LocaleSwitcher persist />
             <ThemeToggle initial={theme} />
             <div className="mx-1 hidden h-6 w-px bg-border sm:block" aria-hidden="true" />
@@ -62,6 +65,7 @@ export function AppShell({ user, theme, children }: { user: Me; theme: Theme; ch
           </main>
         </div>
       </div>
+      </ClubProvider>
     </SessionProvider>
   );
 }

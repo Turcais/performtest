@@ -30,6 +30,45 @@ export type AuditPage = S["AuditPageOut"];
 export type Overview = S["OverviewOut"];
 export type Dashboard = S["DashboardOut"];
 export type ClubRole = Membership["role"];
+
+// Faz 1–2: sporcu, katalog, saha modu oturumu, kayıt düzelt
+export type Athlete = S["AthleteOut"];
+export type AthleteList = S["AthleteListOut"];
+export type AthleteInput = S["AthleteIn"];
+export type AthleteCheck = S["AthleteCheckOut"];
+export type AthleteOptions = S["AthleteOptionsOut"];
+export type FieldProblem = S["FieldProblemOut"];
+export type AthleteResult = S["ResultOut"];
+export type EvaluateInput = S["EvaluateIn"];
+export type Evaluation = S["EvaluateOut"];
+export type PlausibilityWarning = S["PlausibilityWarningOut"];
+export type ImportTable = S["ImportTableOut"];
+export type ImportRowsInput = S["ImportRowsIn"];
+export type ImportField = ImportRowsInput["mapping"] extends Record<infer K, unknown> ? K : string;
+export type ImportPreview = S["ImportPreviewOut"];
+export type ImportRow = S["ImportRowOut"];
+export type ImportCommit = S["ImportCommitOut"];
+export type CatalogTest = S["CatalogTestOut"];
+export type CatalogDetail = S["CatalogDetailOut"];
+export type CatalogCategory = S["CatalogCategoryOut"];
+export type CatalogCard = S["CatalogCardOut"];
+export type CatalogVisual = S["CatalogVisualOut"];
+export type OrderWarning = S["OrderWarningOut"];
+export type DraftPayload = S["DraftPayload"];
+export type Draft = S["DraftOut"];
+export type DraftSummary = S["DraftSummaryOut"];
+export type DraftCheck = S["DraftCheckOut"];
+export type DraftProblem = S["DraftProblemOut"];
+export type DraftSubmitResult = S["DraftSubmitOut"];
+export type NoteTag = NonNullable<S["DraftNote"]["tags"]>[number];
+export type SessionWarning = S["SessionWarningOut"];
+export type SessionSummary = S["SessionSummaryOut"];
+export type SessionDetail = S["SessionDetailOut"];
+export type CorrectionResult = S["CorrectionResultOut"];
+export type CorrectionPreview = S["CorrectionPreviewOut"];
+export type CorrectionDone = S["CorrectionDoneOut"];
+export type ChangeLogEntry = S["ChangeLogOut"];
+export type CatalogCardCode = NonNullable<CatalogTest["card"]>;
 export type Locale = Me["preferred_locale"];
 
 export type FieldError = { field: string; type: string };
@@ -160,6 +199,66 @@ export function createApiClient(opts: ClientOptions) {
       updateClub: (id: string, body: ClubUpdateInput) => request<Club>("PATCH", `/api/v1/admin/clubs/${enc(id)}`, { body }),
       audit: (query: { action?: string; outcome?: string; actor?: string; before_id?: number; limit?: number } = {}) =>
         request<AuditPage>("GET", "/api/v1/admin/audit", { query }),
+    },
+    athletes: {
+      list: (clubId: string, query: { q?: string; include_archived?: boolean; limit?: number; offset?: number } = {}) =>
+        request<AthleteList>("GET", `/api/v1/clubs/${enc(clubId)}/athletes`, { query }),
+      get: (id: string) => request<Athlete>("GET", `/api/v1/athletes/${enc(id)}`),
+      options: () => request<AthleteOptions>("GET", "/api/v1/athlete-options"),
+      check: (clubId: string, body: AthleteInput, athleteId?: string) =>
+        request<AthleteCheck>("POST", `/api/v1/clubs/${enc(clubId)}/athletes/check`, { body, query: { athlete_id: athleteId } }),
+      create: (clubId: string, body: AthleteInput) => request<Athlete>("POST", `/api/v1/clubs/${enc(clubId)}/athletes`, { body }),
+      update: (id: string, body: AthleteInput) => request<Athlete>("PUT", `/api/v1/athletes/${enc(id)}`, { body }),
+      archive: (id: string) => request<Athlete>("POST", `/api/v1/athletes/${enc(id)}/archive`),
+      unarchive: (id: string) => request<Athlete>("POST", `/api/v1/athletes/${enc(id)}/unarchive`),
+      results: (id: string, test_name?: string) =>
+        request<AthleteResult[]>("GET", `/api/v1/athletes/${enc(id)}/results`, { query: { test_name } }),
+      evaluate: (id: string, body: EvaluateInput) => request<Evaluation>("POST", `/api/v1/athletes/${enc(id)}/evaluate`, { body }),
+      importParse: (clubId: string, filename: string, content_base64: string) =>
+        request<ImportTable>("POST", `/api/v1/clubs/${enc(clubId)}/athletes/import/parse`, { body: { filename, content_base64 } }),
+      importPreview: (clubId: string, body: ImportRowsInput) =>
+        request<ImportPreview>("POST", `/api/v1/clubs/${enc(clubId)}/athletes/import/preview`, { body }),
+      importCommit: (clubId: string, body: ImportRowsInput) =>
+        request<ImportCommit>("POST", `/api/v1/clubs/${enc(clubId)}/athletes/import/commit`, { body }),
+    },
+    catalog: {
+      tests: (query: { q?: string; card?: CatalogCardCode; category?: string; limit?: number } = {}) =>
+        request<CatalogTest[]>("GET", "/api/v1/catalog/tests", { query }),
+      categories: () => request<CatalogCategory[]>("GET", "/api/v1/catalog/categories"),
+      cards: () => request<CatalogCard[]>("GET", "/api/v1/catalog/cards"),
+      test: (name: string) => request<CatalogDetail>("GET", "/api/v1/catalog/test", { query: { name } }),
+      visual: (name: string) => request<CatalogVisual>("GET", "/api/v1/catalog/visual", { query: { name } }),
+      orderWarnings: (tests: string[]) => request<OrderWarning[]>("POST", "/api/v1/catalog/order-warnings", { body: { tests } }),
+    },
+    sessions: {
+      drafts: (clubId: string) => request<DraftSummary[]>("GET", `/api/v1/clubs/${enc(clubId)}/session-drafts`),
+      createDraft: (clubId: string, payload: DraftPayload, client_id?: string) =>
+        request<Draft>("POST", `/api/v1/clubs/${enc(clubId)}/session-drafts`, { body: { payload, client_id } }),
+      draft: (id: string) => request<Draft>("GET", `/api/v1/session-drafts/${enc(id)}`),
+      saveDraft: (id: string, version: number, payload: DraftPayload) =>
+        request<Draft>("PUT", `/api/v1/session-drafts/${enc(id)}`, { body: { version, payload } }),
+      deleteDraft: (id: string) => request<void>("DELETE", `/api/v1/session-drafts/${enc(id)}`),
+      check: (id: string) => request<DraftCheck>("POST", `/api/v1/session-drafts/${enc(id)}/check`),
+      submit: (id: string, version: number, confirm_warnings: boolean) =>
+        request<DraftSubmitResult>("POST", `/api/v1/session-drafts/${enc(id)}/submit`, { body: { version, confirm_warnings } }),
+      list: (clubId: string) => request<SessionSummary[]>("GET", `/api/v1/clubs/${enc(clubId)}/sessions`),
+      get: (id: string) => request<SessionDetail>("GET", `/api/v1/sessions/${enc(id)}`),
+    },
+    corrections: {
+      results: (clubId: string, query: { session_id?: string; no_session?: boolean; athlete_id?: string; deleted?: boolean } = {}) =>
+        request<CorrectionResult[]>("GET", `/api/v1/clubs/${enc(clubId)}/results`, { query }),
+      correctPreview: (resultId: string, variable: string, value: string) =>
+        request<CorrectionPreview>("POST", `/api/v1/results/${enc(resultId)}/correct/preview`, { body: { variable, value } }),
+      correct: (resultId: string, body: S["CorrectIn"]) =>
+        request<CorrectionDone>("POST", `/api/v1/results/${enc(resultId)}/correct`, { body }),
+      movePreview: (result_ids: string[], target_athlete_id: string) =>
+        request<CorrectionPreview[]>("POST", "/api/v1/results/move/preview", { body: { result_ids, target_athlete_id } }),
+      move: (body: S["MoveIn"]) => request<CorrectionDone>("POST", "/api/v1/results/move", { body }),
+      remove: (body: S["DeleteIn"]) => request<CorrectionDone>("POST", "/api/v1/results/delete", { body }),
+      restore: (result_ids: string[], note = "") =>
+        request<CorrectionDone>("POST", "/api/v1/results/restore", { body: { result_ids, note } }),
+      changeLog: (clubId: string, query: { result_id?: string; before_id?: number; limit?: number } = {}) =>
+        request<ChangeLogEntry[]>("GET", `/api/v1/clubs/${enc(clubId)}/change-log`, { query }),
     },
   };
 }

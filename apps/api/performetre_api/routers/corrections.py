@@ -232,7 +232,11 @@ def change_log(club_id: uuid.UUID, request: Request, principal: CurrentPrincipal
                limit: int = Query(100, ge=1, le=500)) -> list[ChangeLogOut]:
     """En yeni önce; `before_id` ile sayfalanır."""
     _require_club_staff(request, principal, db, club_id)
-    stmt = (select(ChangeLogEntry, User.full_name).outerjoin(User, User.id == ChangeLogEntry.actor_user_id)
+    # Eski değişiklik kaydındaki Sporcu ve Test sütunları: kayıt anındaki değil, bugünkü sporcu adı ve test adı.
+    stmt = (select(ChangeLogEntry, User.full_name, Athlete.first_name, Athlete.last_name, TestResult.test_name)
+            .outerjoin(User, User.id == ChangeLogEntry.actor_user_id)
+            .outerjoin(Athlete, Athlete.id == ChangeLogEntry.athlete_id)
+            .outerjoin(TestResult, TestResult.id == ChangeLogEntry.result_id)
             .where(ChangeLogEntry.club_id == club_id))
     if result_id is not None:
         stmt = stmt.where(ChangeLogEntry.result_id == result_id)
@@ -240,5 +244,7 @@ def change_log(club_id: uuid.UUID, request: Request, principal: CurrentPrincipal
         stmt = stmt.where(ChangeLogEntry.id < before_id)
     rows = db.execute(stmt.order_by(ChangeLogEntry.id.desc()).limit(limit)).all()
     return [ChangeLogOut(id=e.id, occurred_at=e.occurred_at, actor_name=name, action=e.action, result_id=e.result_id,
-                         athlete_id=e.athlete_id, field=e.field, old_value=e.old_value, new_value=e.new_value,
-                         note=e.note) for e, name in rows]
+                         athlete_id=e.athlete_id,
+                         athlete_name=f"{first} {last}".strip() if first is not None else None,
+                         test_name=test, field=e.field, old_value=e.old_value, new_value=e.new_value,
+                         note=e.note) for e, name, first, last, test in rows]

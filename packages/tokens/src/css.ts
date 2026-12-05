@@ -1,4 +1,4 @@
-import { chart, colors, motion, normBands, radius, shadow, typography, type SemanticColors } from "./index.ts";
+import { chart, colors, motion, normBands, radius, shadow, testVisual, typography, type SemanticColors } from "./index.ts";
 
 const kebab = (s: string) => s.replace(/[A-Z]/g, (m) => `-${m.toLowerCase()}`);
 
@@ -9,6 +9,7 @@ function themeBlock(mode: "light" | "dark"): string {
   chart[mode].forEach((v, i) => lines.push(`  --pf-chart-${i + 1}: ${v};`));
   for (const [k, v] of Object.entries(normBands[mode])) lines.push(`  --pf-norm-${k}: ${v};`);
   for (const [k, v] of Object.entries(shadow[mode])) lines.push(`  --pf-shadow-${k}: ${v};`);
+  for (const [k, v] of Object.entries(testVisual[mode])) lines.push(`  --tg-${k}: ${v};`);
   lines.push(`  color-scheme: ${mode};`);
   return lines.join("\n");
 }

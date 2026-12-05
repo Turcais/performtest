@@ -129,11 +129,18 @@ Her faz: ayrı commit(ler), testler yeşil, bilimsel regresyon (`araclar/reg.py`
 - Doğrulama: API 113 test; uçtan uca yerel deneme (boş veritabanı → rol betiği → göç → içe aktarma → API sağlık ve motor; sahip rolle üretim açılışı reddedildi). Docker imajı yine derlenmedi (daemon yok).
 - Faz 3'e not: veli profil görünümü motoru sistem bağlamında çalıştırıp çıktıyı süzerek gelecek (`/profile` şimdilik yalnız personel); motor çıktısındaki Türkçe anahtar/mesajlar için çeviri sözleşmesi gerekecek.
 
-### Faz 2 — Çekirdek iş akışları
-- Sporcu yönetimi (liste, filtre, profil, toplu Excel içe aktarma sihirbazı: sütun eşleme → önizleme → doğrulama → aktarım).
-- **Saha modu** Test Oturumu: Testler → Sporcular → Oturum → Değerler; "Sıradaki" kipi, büyük dokunma hedefleri, kronometre, otomatik taslak (sunucu + çevrimdışı yedek), aykırı değerde uyarı (engel değil), ölçüm sırasında karşılaştırma yok.
-- Test kataloğu: arama, nitelik süzgeci, görsel sahneler (SVG güvenli biçimde, temizlenerek), protokol.
-- Kayıt düzelt: değer düzelt, sporcuya taşı, sil/geri al, değişiklik kaydı.
+### Faz 2 — Çekirdek iş akışları ✅
+- **Sporcu yönetimi** (`/athletes`): liste (arama, arşivdekiler, sayfalama), profil + ham ölçümler, ekle/düzenle (doğum tarihi girilince yaş kilitlenir; alan hataları ve uyarılar — yaş/doğum uyuşmazlığı, boy = kilo, olağandışı boy/kilo, aynı ad — onayla kaydedilir), arşivle. Branş/düzey/antrenman seçenekleri kodla gelir, 7 dilde gösterilir; saklanan değer eski Türkçe metindir (motor onunla çalışır). Sporcu silme yok (KVKK kararıyla birlikte Faz 4).
+- **Toplu içe aktarma sihirbazı** (`/athletes/import`): dosya (xlsx/CSV, ≤ 2 MB, ≤ 2000 satır, ≤ 60 sütun; sunucuda saklanmaz) → sütun eşleştirme (önerili; tek sütun "Ad soyad" ya da ayrı; tarih sırası gg.aa / aa/gg) → önizleme (hatalı satırlar otomatik atlanır, satır satır seçim, uyarılı satırlar onayla) → aktarım. Aktarım değişiklik kaydına `import` olarak yazılır.
+- **Saha modu** (`/sessions`, `/sessions/draft/{id}`): eski Test Oturumu'nun dört adımı (Testler → Sporcular → Oturum bilgisi → Değerler). Test sırası oklarla; ExRx bileşen sırası uyarısı. "Sıradaki" kipi (telefonda varsayılan; test bazlı sıra, büyük alanlar, seçenekli değişkenlerde düğmeler, otomatik türetilen değerler, kronometre → değere aktar, not çipleri, Atla = gelmedi, Geri al) ve "Tablo" kipi (bilgisayarda varsayılan). Olağandışı değer **engellemez**: "Düzelt / Evet, kaydet". Ölçüm sırasında karşılaştırma yok.
+- **Taslak**: her değişiklik önce bu cihaza (localStorage; ad yok, yalnız kimlik + değer), ~0,7 sn sonra sunucuya sürümle yazılır. Ağ yoksa "Çevrimdışı — bu cihazda saklanıyor", bağlantı dönünce kendiliğinden gönderilir. Aynı taslak iki cihazda değişirse 409 → kullanıcı hangisinin kalacağını seçer (sessiz üzerine yazma yok). Açılışta bu cihazda gönderilmemiş değişiklik varsa sorulur. "Denetle ve kaydet": özet + düzeltilmesi gereken hücreler (kaydı engeller) + olağandışı değerler (engellemez) + türetme notları → oturum oluşur.
+- **Test kataloğu** (`/catalog`, `/catalog/test?name=`): arama, kategori, nitelik çipleri, norm rozetleri; protokol (güvenli biçimlendirici, HTML yok), uygulama adımları, kaynak, batarya künyesi, kaydedilen değişkenler; hareketli/durağan SVG (sunucuda temizlenir; "hareketi azalt" tercihinde ve durdurulunca durağan). Katalog içeriği (test adları, protokoller, kaynaklar) bilimsel kaynak dilinde (Türkçe) kalır.
+- **Kayıt düzelt** (`/corrections`): oturum (ya da oturumsuz kayıtlar) → sporcu → kayıt; değer düzelt (yalnız girilen değişken; türetilenler motorla yeniden), başka sporcuya taşı (test yaşı ve kiloya bağlı değerler yeniden), sil / geri al (tek kayıt, sporcunun kayıtları, bütün oturum). Her işlem önizle → onayla; eşzamanlı değişiklikte `corrections.stale`. Değişiklik kaydı: zaman, işlem, sporcu + test, alan, eski → yeni, yapan, açıklama.
+- Erişim: bu ekranlar antrenör, kulüp yöneticisi ve sistem yöneticisi içindir; veli menüde görmez (API zaten 403/404). Çalışma alanı seçici (üst çubuk) kulüp değiştirir; seçim bu cihazda hatırlanır.
+- Çeviriler: yeni 460 anahtar (55 sporcu seçeneği dahil) 7 dilde; Rusça ve Arapça bütün çoğul kategorileriyle.
+- Uçtan uca deneme (Playwright, yerel PostgreSQL + API + `next start`): sporcu ekleme, içe aktarma, telefonda saha modu (iki test × 6 sporcu, bir gelmedi, olağandışı uyarı), çevrimdışı → çevrimiçi, iki sekmede çakışma, kaydetme, kayıt düzelt (düzelt/sil/geri al/değişiklik kaydı), katalog, Arapça ve Rusça, veli/kulüp yöneticisi/sistem yöneticisi. Bu denemede bulunup düzeltilenler: telefonda ızgara kartları sayfayı yatayda taşırıyordu; telefonda sporcu listesi giriş alanını ekranın altına itiyordu (artık açılır "Ölçüm sırası"); uyarıdaki norm aralığı 4 ondalıkla yazılıyordu (eski `_sayi_kisa` gibi 1 ondalık); "son kaydedilme" göreli zamanı `now` olmadan hesaplanıyordu; alt çubuk yan menüyü örtüyordu; içe aktarma önizlemesinde hatalı satır sayısı 0 görünüyordu, tarih ham ISO idi; değişiklik kaydında sporcu/test yoktu (API'ye `athlete_name`, `test_name` eklendi) ve silme zamanı ham yazılıyordu; "eski → yeni" oku Arapçada ters gösteriyordu.
+- Doğrulama: API 149 test, tokens 48, i18n 8, `tsc` + `next build` temiz. Eski `olcut/` bu fazda değişmedi.
+- Faz 2'ye alınmayıp sonraya kalanlar: taslakta çalışma (tez deseni: grup + ön/ara/son) — Faz 3 ile; ilgi anketi formu — Faz 3 (branş raporu); sporcu silme / KVKK — Faz 4; SWFT özel ekranı (toplu girişte yok, eskisi gibi) — Faz 3.
 
 ### Faz 3 — Analiz ve raporlar
 - Sonuçlar: dört kart (gelişim, yaşıt konumu, güçlü yönler, branş), ayrıntılı analiz sekmeleri.
@@ -173,8 +180,8 @@ Her faz: ayrı commit(ler), testler yeşil, bilimsel regresyon (`araclar/reg.py`
 |---|---|---|
 | `uygulama.py`, Streamlit sayfaları (`olcut/sayfalar`, `olcut/bilesenler.py`) | Referans; çalışmaya devam eder | Faz 3 sonunda (eşdeğerlik denetimi) |
 | `olcut/` çekirdek, `veri/` | **Korunur** — yeni API'nin bilimsel motoru | — |
-| `api/` (Flask) | Güvensiz; yeni sistemde kullanılmaz | Faz 2 sonunda |
-| `frontend/` (Next.js 14) | Yerini `apps/web` alır | Faz 2 sonunda |
+| `api/` (Flask) | Güvensiz; yeni sistemde kullanılmaz | Faz 2 tamam; kaldırma, eski yayının durumu netleşince (kullanıcı kararı) |
+| `frontend/` (Next.js 14) | Yerini `apps/web` aldı | Faz 2 tamam; `api/` ile birlikte |
 | `mobile/` iskelet | Yerini `apps/mobile` alır | Faz 7 |
 
 > **Not:** Eski Flask API canlıda (Railway/Render) çalışıyorsa K1–K5 bulguları **şu an** istismar edilebilir. Yeni sistem yayına girene kadar eski yayının kapatılması ya da erişimin ağ düzeyinde kısıtlanması önerilir.

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { colors, a11y, typography } from "./index.ts";
+import { colors, a11y, testVisual, typography } from "./index.ts";
 import { contrastRatio } from "./contrast.ts";
 import { renderCss } from "./css.ts";
 
@@ -24,6 +24,13 @@ for (const mode of ["light", "dark"] as const) {
       assert.ok(r >= a11y.minContrast, `${r.toFixed(2)} < ${a11y.minContrast}`);
     });
   }
+}
+
+for (const mode of ["light", "dark"] as const) {
+  test(`${mode}: test görseli çizgisi ve etiketi yüzeyde ≥ ${a11y.minContrast}`, () => {
+    const v = testVisual[mode];
+    for (const fg of [v.murekkep, v.ikincil, v.ana]) assert.ok(contrastRatio(fg, v.yuzey) >= a11y.minContrast, fg);
+  });
 }
 
 test("en küçük yazı boyutu 14 px", () => {
