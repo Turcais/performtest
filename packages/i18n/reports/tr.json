@@ -1,0 +1,194 @@
+{
+  "brand": {
+    "name": "Performetre",
+    "tagline": "Performans ölçme ve değerlendirme platformu"
+  },
+  "list": {
+    "separator": ", "
+  },
+  "parent": {
+    "docTitle": "Veli raporu — {name}",
+    "title": "{name} — Branş Keşif Raporu",
+    "fallbackName": "{adult, select, true {Sporcu} other {Çocuğunuz}}",
+    "measured": "Ölçümler: {from} – {to}",
+    "noMeasurements": "Henüz fiziksel ölçüm yok",
+    "surveyDate": "İlgi anketi: {date}",
+    "surveyMissing": "İlgi anketi henüz doldurulmadı",
+    "surveyMissingSentence": "İlgi anketi henüz doldurulmadı.",
+    "reportDate": "Rapor tarihi: {date}",
+    "intro": "{adult, select, true {Bu sayfa iki şeyi ayrı ayrı gösterir: sporcunun hangi etkinlikleri sevdiğini ve fiziksel özelliklerinin hangi spor gruplarına benzediğini. İkisi tek bir puanda birleştirilmez. Bu bir karar değil, konuşmayı başlatacak bir bilgidir.} other {Bu sayfa iki şeyi ayrı ayrı gösterir: çocuğunuzun hangi etkinlikleri sevdiğini ve fiziksel özelliklerinin hangi spor gruplarındaki çocuklara benzediğini. İkisi tek bir puanda birleştirilmez. Bu bir karar değil, konuşmayı başlatacak bir bilgidir.}}",
+    "windowsTitle": "İki pencere",
+    "likesTitle": "Sevdiği etkinlikler",
+    "examples": "ör. {list}",
+    "noPreference": "Ankette belirgin bir tercih çıkmadı.",
+    "physicalTitle": "Fiziksel özellikleri bu gruplara yakın",
+    "physicalIndistinct": "Fiziksel özellikleri spor grupları arasında belirgin bir fark göstermiyor. Bu yüzden burada grup adı yazılmadı.",
+    "noOrder": "Sıra yoktur; {three, select, true {üç grup} other {bu gruplar}} arasında bir öncelik yoktur.",
+    "reasonAge": "Bu karşılaştırma yalnızca {min}-{max} yaş çocuklar için yapılabiliyor.",
+    "reasonNoAge": "Profilde yaş bilgisi olmadığı için karşılaştırma yapılamadı.",
+    "reasonTooFew": "Karşılaştırma için en az {min} ölçüm gerekiyor; şu an {count} ölçüm var.",
+    "overlap": "<b>Hem seviyor hem fiziksel özellikleri yakın:</b> {groups}. Bu, en güçlü işarettir; bu gruplardaki sporları denemek iyi bir başlangıç olabilir.",
+    "indistinctLikes": "{adult, select, true {Sporcu {groups} grubundaki etkinlikleri seviyor. Fiziksel özellikleri belirli bir spor grubunu öne çıkarmıyor; bu durumda sevdiği sporu denemesi iyi bir başlangıçtır.} other {Çocuğunuz {groups} grubundaki etkinlikleri seviyor. Fiziksel özellikleri belirli bir spor grubunu öne çıkarmıyor; bu durumda sevdiği sporu denemesi iyi bir başlangıçtır.}}",
+    "indistinct": "Fiziksel özellikleri belirli bir spor grubunu öne çıkarmıyor. Birkaç farklı sporu denemek, hangisini sevdiğini görmenin en iyi yoludur.",
+    "onlyInterest": "{adult, select, true {Sporcu <b>{groups}</b> grubundaki etkinlikleri seviyor; fiziksel özellikleri ise daha çok başka gruplara benziyor. Sevdiği sporu yapması önemlidir: sevilen spor daha uzun süre sürdürülür. Fiziksel özellikler antrenmanla değişir.} other {Çocuğunuz <b>{groups}</b> grubundaki etkinlikleri seviyor; fiziksel özellikleri ise daha çok başka gruplara benziyor. Sevdiği sporu yapması önemlidir: sevilen spor daha uzun süre sürdürülür. Fiziksel özellikler antrenmanla değişir.}}",
+    "onlyPhysical": "{adult, select, true {Fiziksel özellikleri <b>{groups}</b> grubuna da benziyor, ama ankette bu grubu sevdiğini belirtmedi. Bu yalnızca bilgidir; sporcuyu istemediği bir spora yönlendirmek için bir gerekçe değildir.} other {Fiziksel özellikleri <b>{groups}</b> grubuna da benziyor, ama ankette bu grubu sevdiğini belirtmedi. Bu yalnızca bilgidir; çocuğunuzu istemediği bir spora yönlendirmek için bir gerekçe değildir.}}",
+    "noInterestPhysical": "Ankette belirgin bir ilgi çıkmadı. Fiziksel olarak benzediği gruplardaki sporları birkaç kez denemek, neyi sevdiğini görmek için iyi bir yoldur.",
+    "unknownGroups": "Henüz bilmediği ya da yeterince yanıtlamadığı gruplar: {groups}. Bu sporları denemek ilgisini öğrenmenin en iyi yoludur.",
+    "resultsTitle": "Test sonuçları",
+    "noResults": "Henüz bu dört başlığa giren bir test sonucu yok.",
+    "resultsIntro": "{adult, select, true {Her sonuç, aynı yaş ve cinsiyetteki sporcular için yayımlanmış değerlerle karşılaştırıldı. Koyu bant sporcuların çoğunun bulunduğu aralığı, nokta {name} için ölçülen sonucu gösterir.} other {Her sonuç, aynı yaş ve cinsiyetteki çocuklar için yayımlanmış değerlerle karşılaştırıldı. Koyu bant çocukların çoğunun bulunduğu aralığı, nokta {name} için ölçülen sonucu gösterir.}}",
+    "groupNoTest": "Bu başlıkta henüz test yapılmadı.",
+    "groupOneTest": "Bu başlıkta yalnızca bir test yapıldı; tek test, bu başlık hakkında genel bir şey söylemek için yeterli değildir.",
+    "groupCount": "Bu başlıkta {count} test yapıldı: {parts}.",
+    "groupPart": "{count} testte {place}",
+    "place": {
+      "icinde": "aralığın içinde",
+      "ustunde": "aralığın biraz üstünde",
+      "altinda": "aralığın biraz altında",
+      "ustunde_belirgin": "aralığın belirgin şekilde üstünde",
+      "altinda_belirgin": "aralığın belirgin şekilde altında",
+      "ustunde_cok": "aralığın çok üstünde",
+      "altinda_cok": "aralığın çok altında"
+    },
+    "placeSentence": {
+      "icinde": "{name} bu aralığın içinde.",
+      "altinda": "{name} bu aralığın biraz altında.",
+      "ustunde": "{name} bu aralığın biraz üstünde.",
+      "altinda_belirgin": "{name} bu aralığın belirgin şekilde altında.",
+      "ustunde_belirgin": "{name} bu aralığın belirgin şekilde üstünde.",
+      "altinda_cok": "{name} bu aralığın çok altında.",
+      "ustunde_cok": "{name} bu aralığın çok üstünde."
+    },
+    "lastMeasured": "Son ölçüm, {date}",
+    "rangeSentence": "Bu yaştaki {who, select, boy {erkek çocukların} girl {kız çocukların} man {erkek sporcuların} woman {kadın sporcuların} adult {sporcuların} other {çocukların}} çoğu {approx, select, true {yaklaşık } other {}}{low}–{high} {unit} arasında.",
+    "hintTime": "Bu testte süre kısaldıkça sonuç iyileşir.",
+    "hintLower": "Bu testte daha düşük değer daha iyidir.",
+    "checkValueTitle": "Değer doğru mu?",
+    "checkValue": "Bu sonuç aralıktan çok uzak; ölçüm ya da kayıt hatası olabilir. Değeri antrenörle birlikte kontrol edin.",
+    "outsideNote": "Aralığın dışında olmak bir sorun anlamına gelmez.",
+    "stripLabel": "Aralık şeridi: {low}–{high} {unit}",
+    "approxNote": "“Yaklaşık” yazan aralıklar, kaynak tablodaki en yakın değerlerden hesaplanmıştır; tabloda bu aralık doğrudan verilmemiştir.",
+    "enduranceNote": "Dayanıklılık (uzun süreli koşu) testleri bu raporun dört başlığına girmez; sonuçları antrenör raporundadır.",
+    "suffix": {
+      "bestTrial": "en iyi deneme",
+      "rightHand": "sağ el",
+      "leftHand": "sol el",
+      "rightLeg": "sağ bacak",
+      "leftLeg": "sol bacak"
+    },
+    "devTitle": "Kendi gelişimi",
+    "devIntro": "{adult, select, true {Her test, sporcunun kendi önceki ölçümleriyle karşılaştırıldı.} other {Her test, çocuğunuzun kendi önceki ölçümleriyle karşılaştırıldı.}}",
+    "colDate": "Tarih",
+    "colResult": "Sonuç",
+    "colTest": "Test",
+    "colLastMeasured": "Son ölçüm",
+    "directionLabel": "yön",
+    "chartLabel": "{test} gelişim grafiği",
+    "firstMeasuredTitle": "İlk ölçümü yapılan testler",
+    "compositeTitle": "Birden çok bileşeni olan testler",
+    "compositeNote": "Ayrıntılı bileşenler antrenör raporundadır.",
+    "compositeNordic": "Nordic Hamstring: sağ/sol bacak kuvveti ve denge",
+    "compositeList": "{test}: {items} ve {last}",
+    "compositeCount": "{test}: {count} bileşenli ölçüm",
+    "progress": {
+      "first": "İlk ölçüm.",
+      "days": "{count} günde",
+      "months": "{count} ayda",
+      "years": "{count} yılda",
+      "same": "{period, select, none {Değişmedi} other {{period} değişmedi}}: {value}.",
+      "changed": "{period, select, none {} other {{period} }}{range} değişti.",
+      "moved": "{period, select, none {} other {{period} }}{amount} {direction, select, improved {ilerledi} shorter {kısaldı} decreased {azaldı} other {arttı}}{suffixed, select, true {: {range}} other { ({range})}}."
+    },
+    "peersTitle": "Yaşıtlarına göre nerede?",
+    "peersBasis": "{adult, select, true {Bu değer aynı yaş bandı ve cinsiyetteki n={n} sporcunun ölçümleriyle karşılaştırılmıştır; gelişim hızı bireyler arasında farklıdır, tek ölçüm sporcu yeteneğini belirlemez.} other {Bu değer aynı yaş bandı ve cinsiyetteki n={n} çocuğun ölçümleriyle karşılaştırılmıştır; gelişim hızı bireyler arasında farklıdır, tek ölçüm sporcu yeteneğini belirlemez.}}",
+    "readingTitle": "Bu bilgiyi okurken",
+    "notEliminating": "{adult, select, true {<b>Fiziksel karşılaştırma eleyici değildir.</b> Sporcunun fiziksel özelliklerinin bir gruba benzememesi, o sporu yapamayacağı ya da o sporda başarılı olamayacağı anlamına gelmez. Fiziksel özellikler antrenmanla değişir; spor grupları da fiziksel olarak birbirine çok yakındır.} other {<b>Fiziksel karşılaştırma eleyici değildir.</b> Çocuğunuzun fiziksel özelliklerinin bir gruba benzememesi, o sporu yapamayacağı ya da o sporda başarılı olamayacağı anlamına gelmez. Bu yaşta fiziksel özellikler antrenmanla ve büyümeyle hızla değişir; spor grupları da fiziksel olarak birbirine çok yakındır.}}",
+    "trustHigh": "{adult, select, true {Sporcu haftada 5 saat ve üzeri antrenman yapıyor. Araştırmada bu düzeyde antrenman yapan çocuklarda fiziksel özellikler spor gruplarını daha iyi ayırt etti.} other {Çocuğunuz haftada 5 saat ve üzeri antrenman yapıyor. Araştırmada bu düzeyde antrenman yapan çocuklarda fiziksel özellikler spor gruplarını daha iyi ayırt etti.}}",
+    "trustUnknown": "Haftalık antrenman süresi kayıtlı olmadığı için fiziksel karşılaştırmanın ne kadar güvenilir olduğu söylenemez. Araştırmada bu karşılaştırma yalnızca haftada 5 saat ve üzeri antrenman yapan çocuklarda güvenilir çıktı.",
+    "trustLow": "Haftada 5 saatten az antrenman yapan çocuklarda fiziksel özellikler spor gruplarını birbirinden pek ayırmıyor. Bu yüzden fiziksel karşılaştırmayı yalnızca fikir verici olarak okuyun.",
+    "surveyNotValidated": "{adult, select, true {<b>İlgi anketi henüz doğrulanmamıştır.</b> Anket bu uygulama için hazırlanmıştır; bilimsel geçerlik ve güvenirlik çalışması henüz yapılmamıştır. Sonuçlar bir değerlendirme değil, sporcuyla konuşmak için bir başlangıç noktasıdır.} other {<b>İlgi anketi henüz doğrulanmamıştır.</b> Anket bu uygulama için hazırlanmıştır; bilimsel geçerlik ve güvenirlik çalışması henüz yapılmamıştır. Sonuçlar bir değerlendirme değil, çocuğunuzla konuşmak için bir başlangıç noktasıdır.}}",
+    "tryMany": "{adult, select, true {Birden fazla sporu denemek önerilir. Hangi sporda devam edeceğine karar verirken sporcunun isteği en önemli bilgidir.} other {Bu yaşta birden fazla sporu denemek önerilir. Hangi sporda devam edeceğine karar verirken çocuğunuzun isteği en önemli bilgidir.}}",
+    "opstoel": "Fiziksel karşılaştırma, Belçika'da 9-11 yaşında 620 çocukla yapılan bir araştırmadaki altı spor grubuna göre yapılmıştır (Opstoel ve ark., 2015).",
+    "closing": "{adult, select, true {Bu sonuçlar, ölçümün yapıldığı günü gösterir; sporcunun gelişimi devam ediyor ve sonuçlar zamanla değişebilir. Hiçbir sonuç, sporcunun herhangi bir sporu yapmasına engel değildir. Sporcunun ilgi duyduğu sporu yapması her durumda desteklenmelidir.} other {Bu sonuçlar, ölçümün yapıldığı günü gösterir; çocuğunuzun gelişimi devam ediyor ve sonuçlar zamanla değişebilir. Hiçbir sonuç, çocuğunuzun herhangi bir sporu yapmasına engel değildir. Çocuğunuzun ilgi duyduğu sporu yapması her durumda desteklenmelidir.}}"
+  },
+  "sections": {
+    "speed": "Hız ve çabukluk",
+    "strength": "Kuvvet",
+    "flexibility": "Esneklik",
+    "coordination": "Koordinasyon ve denge"
+  },
+  "tests": {
+    "shuttle10x5": "10×5 m mekik koşusu",
+    "shuttle4x10": "4×10 m mekik koşusu",
+    "sprint20": "20 m sürat koşusu",
+    "agility5105": "Çeviklik koşusu (5-10-5)",
+    "plateTapping": "El hızı (disklere dokunma)",
+    "handgrip": "El kavrama kuvveti",
+    "standingJump": "Durarak uzun atlama",
+    "verticalJump": "Dikey sıçrama",
+    "medBallThrow": "Geriye sağlık topu atma",
+    "sitUp30": "Mekik (30 saniye)",
+    "curlUp": "Kademeli mekik",
+    "pushUp": "Şınav",
+    "bentArmHang": "Bükülü kolla asılı durma",
+    "sitAndReach": "Otur-uzan",
+    "backSaver": "Tek bacak otur-uzan",
+    "reach": "Uzan-eriş",
+    "flamingo": "Tek ayak üstünde denge",
+    "balanceBackwards": "Denge tahtasında geriye yürüme",
+    "jumpingSideways": "Yana çift ayak sıçrama",
+    "movingSideways": "Yana platform değiştirme",
+    "wallThrowCatch": "Topu duvara atıp yakalama"
+  },
+  "sportGroups": {
+    "ball": {
+      "name": "Top sporları",
+      "examples": "basketbol, korfbol, futbol, voleybol"
+    },
+    "dance": {
+      "name": "Dans",
+      "examples": "bale, halk dansı, caz dansı, modern dans"
+    },
+    "gymnastics": {
+      "name": "Jimnastik",
+      "examples": "akrobasi, akro jimnastik, artistik jimnastik"
+    },
+    "martial": {
+      "name": "Dövüş sporları",
+      "examples": "judo, karate, tekvando"
+    },
+    "racket": {
+      "name": "Raket sporları",
+      "examples": "badminton, tenis"
+    },
+    "swimming": {
+      "name": "Yüzme",
+      "examples": "yüzme, su topu"
+    }
+  },
+  "interest": {
+    "veryHigh": "çok seviyor",
+    "high": "seviyor",
+    "undecided": "kararsız",
+    "low": "pek sevmiyor",
+    "unknown": "bilinmiyor"
+  },
+  "units": {
+    "cm": "cm",
+    "m": "m",
+    "sn": "sn",
+    "dk": "dk",
+    "kg": "kg",
+    "tekrar": "tekrar",
+    "tur": "tur",
+    "düşme": "düşme",
+    "adım": "adım",
+    "sıçrama": "sıçrama",
+    "puan": "puan",
+    "yakalama": "yakalama",
+    "atış": "atış",
+    "adet": "adet",
+    "m/sn": "m/sn",
+    "km/sa": "km/sa"
+  }
+}

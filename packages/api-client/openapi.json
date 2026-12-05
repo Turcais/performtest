@@ -2920,6 +2920,176 @@
           }
         }
       }
+    },
+    "/api/v1/athletes/{athlete_id}/reports/parent": {
+      "get": {
+        "tags": [
+          "reports"
+        ],
+        "summary": "Parent Report",
+        "operationId": "parent_report_api_v1_athletes__athlete_id__reports_parent_get",
+        "parameters": [
+          {
+            "name": "athlete_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Athlete Id"
+            }
+          },
+          {
+            "name": "lang",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "tr",
+                    "en",
+                    "de",
+                    "fr",
+                    "es",
+                    "ru",
+                    "ar"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Rapor dili; verilmezse Accept-Language, sonra tr",
+              "title": "Lang"
+            },
+            "description": "Rapor dili; verilmezse Accept-Language, sonra tr"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/athletes/{athlete_id}/reports/coach": {
+      "get": {
+        "tags": [
+          "reports"
+        ],
+        "summary": "Coach Report",
+        "description": "Antrenör raporu: teknik (Z, persentil, radar, güven); şimdilik Türkçe (eski fonksiyon aynen).",
+        "operationId": "coach_report_api_v1_athletes__athlete_id__reports_coach_get",
+        "parameters": [
+          {
+            "name": "athlete_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Athlete Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/clubs/{club_id}/reports/club": {
+      "get": {
+        "tags": [
+          "reports"
+        ],
+        "summary": "Club Report",
+        "description": "Kulüp raporu: sayım ve dağılım; sporcu adı yalnız istenirse ekte (değer ve sıra yok). Türkçe.",
+        "operationId": "club_report_api_v1_clubs__club_id__reports_club_get",
+        "parameters": [
+          {
+            "name": "club_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Club Id"
+            }
+          },
+          {
+            "name": "roster",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Sporcu listesini ek olarak ekle (ad, yaş, cinsiyet, oturumlar)",
+              "default": false,
+              "title": "Roster"
+            },
+            "description": "Sporcu listesini ek olarak ekle (ad, yaş, cinsiyet, oturumlar)"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {

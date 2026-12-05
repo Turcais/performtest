@@ -6,7 +6,8 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PIP_NO_CACHE_DIR=1 \
     PIP_DISABLE_PIP_VERSION_CHECK=1 \
-    PERFORMETRE_ENGINE_ROOT=/app/engine
+    PERFORMETRE_ENGINE_ROOT=/app/engine \
+    PERFORMETRE_MESSAGES_ROOT=/app/messages/reports
 
 WORKDIR /app
 
@@ -17,6 +18,8 @@ RUN pip install --no-deps -r requirements.lock.txt
 # Bilimsel motor (Ölçüt çekirdeği): değiştirilmeden, salt okunur.
 COPY olcut /app/engine/olcut
 COPY veri /app/engine/veri
+# Rapor metinleri (7 dil): web metinleriyle aynı pakette, aynı testle denetlenir.
+COPY packages/i18n/reports /app/messages/reports
 
 COPY apps/api/pyproject.toml apps/api/alembic.ini ./
 COPY apps/api/migrations ./migrations

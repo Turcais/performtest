@@ -9,8 +9,11 @@ import { defaultLocale, locales, negotiateLocale } from "./index.ts";
 
 type Tree = { [k: string]: string | Tree };
 
-function load(locale: string): Tree {
-  return JSON.parse(readFileSync(new URL(`../messages/${locale}.json`, import.meta.url), "utf8"));
+/** messages/: web arayüzü; reports/: sunucuda üretilen raporlar (API okur, web paketine girmez). */
+const TREES = ["messages", "reports"] as const;
+
+function load(locale: string, tree: (typeof TREES)[number] = "messages"): Tree {
+  return JSON.parse(readFileSync(new URL(`../${tree}/${locale}.json`, import.meta.url), "utf8"));
 }
 
 function flatten(tree: Tree, prefix = ""): Map<string, string> {
@@ -66,28 +69,29 @@ function pluralSelectors(msg: string): string[][] {
 /** Dilbilgisi sayıya göre değişen dillerde bütün CLDR kategorileri yazılmalı; `other` her dilde zorunlu. */
 const STRICT_PLURAL_LOCALES = new Set(["ru", "ar"]);
 
-const source = flatten(load(defaultLocale));
-
-for (const locale of locales) {
-  test(`${locale}: anahtarlar ve yer tutucular kaynakla aynı`, () => {
-    const target = flatten(load(locale));
-    const missing = [...source.keys()].filter((k) => !target.has(k));
-    const extra = [...target.keys()].filter((k) => !source.has(k));
-    assert.deepEqual(missing, [], `eksik anahtar: ${missing.join(", ")}`);
-    assert.deepEqual(extra, [], `fazla anahtar: ${extra.join(", ")}`);
-    for (const [k, v] of source) {
-      const t = target.get(k)!;
-      assert.ok(t.trim().length > 0, `${k} boş`);
-      assert.deepEqual(placeholders(t), placeholders(v), `${k} yer tutucuları farklı`);
-      const required = STRICT_PLURAL_LOCALES.has(locale)
-        ? new Intl.PluralRules(locale).resolvedOptions().pluralCategories
-        : ["other"];
-      for (const selectors of pluralSelectors(t)) {
-        const missingCats = required.filter((c) => !selectors.includes(c));
-        assert.deepEqual(missingCats, [], `${k}: eksik çoğul kategorisi ${missingCats.join(", ")}`);
+for (const tree of TREES) {
+  const source = flatten(load(defaultLocale, tree));
+  for (const locale of locales) {
+    test(`${tree}/${locale}: anahtarlar ve yer tutucular kaynakla aynı`, () => {
+      const target = flatten(load(locale, tree));
+      const missing = [...source.keys()].filter((k) => !target.has(k));
+      const extra = [...target.keys()].filter((k) => !source.has(k));
+      assert.deepEqual(missing, [], `eksik anahtar: ${missing.join(", ")}`);
+      assert.deepEqual(extra, [], `fazla anahtar: ${extra.join(", ")}`);
+      for (const [k, v] of source) {
+        const t = target.get(k)!;
+        assert.ok(t.trim().length > 0, `${k} boş`);
+        assert.deepEqual(placeholders(t), placeholders(v), `${k} yer tutucuları farklı`);
+        const required = STRICT_PLURAL_LOCALES.has(locale)
+          ? new Intl.PluralRules(locale).resolvedOptions().pluralCategories
+          : ["other"];
+        for (const selectors of pluralSelectors(t)) {
+          const missingCats = required.filter((c) => !selectors.includes(c));
+          assert.deepEqual(missingCats, [], `${k}: eksik çoğul kategorisi ${missingCats.join(", ")}`);
+        }
       }
-    }
-  });
+    });
+  }
 }
 
 test("Accept-Language eşleştirme", () => {

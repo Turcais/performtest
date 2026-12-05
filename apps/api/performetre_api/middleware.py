@@ -53,7 +53,8 @@ class RequestContextMiddleware(BaseHTTPMiddleware):
         h["Permissions-Policy"] = "camera=(), microphone=(), geolocation=(), payment=()"
         h["Cross-Origin-Opener-Policy"] = "same-origin"
         h["Cross-Origin-Resource-Policy"] = "same-origin"
-        if not request.url.path.startswith(("/api/docs", "/api/redoc")):
+        if not request.url.path.startswith(("/api/docs", "/api/redoc")) and "Content-Security-Policy" not in h:
+            # Uç kendi (yine default-src 'none' tabanlı) politikasını verdiyse o kalır: ör. raporun satır içi stili.
             h["Content-Security-Policy"] = _API_CSP
         if request.url.path.startswith("/api/"):
             # Kişisel veri içeren yanıtlar ara belleklerde kalmasın.

@@ -1,0 +1,194 @@
+{
+  "brand": {
+    "name": "Performetre",
+    "tagline": "Plattform für Leistungsmessung und -bewertung"
+  },
+  "list": {
+    "separator": ", "
+  },
+  "parent": {
+    "docTitle": "Elternbericht — {name}",
+    "title": "{name} — Sportarten-Entdeckungsbericht",
+    "fallbackName": "{adult, select, true {Die Athletin/der Athlet} other {Ihr Kind}}",
+    "measured": "Messungen: {from} – {to}",
+    "noMeasurements": "Noch keine körperlichen Messungen",
+    "surveyDate": "Interessenfragebogen: {date}",
+    "surveyMissing": "Interessenfragebogen noch nicht ausgefüllt",
+    "surveyMissingSentence": "Der Interessenfragebogen wurde noch nicht ausgefüllt.",
+    "reportDate": "Berichtsdatum: {date}",
+    "intro": "{adult, select, true {Diese Seite zeigt zwei Dinge getrennt: welche Aktivitäten die Athletin/der Athlet mag und welchen Sportgruppen die körperlichen Merkmale ähneln. Beides wird nicht zu einer einzigen Punktzahl verrechnet. Dies ist keine Entscheidung, sondern eine Information, die ein Gespräch anstoßen soll.} other {Diese Seite zeigt zwei Dinge getrennt: welche Aktivitäten Ihr Kind mag und welchen Kindern aus welchen Sportgruppen seine körperlichen Merkmale ähneln. Beides wird nicht zu einer einzigen Punktzahl verrechnet. Dies ist keine Entscheidung, sondern eine Information, die ein Gespräch anstoßen soll.}}",
+    "windowsTitle": "Zwei Fenster",
+    "likesTitle": "Aktivitäten, die gemocht werden",
+    "examples": "z. B. {list}",
+    "noPreference": "Aus dem Fragebogen ergab sich keine deutliche Vorliebe.",
+    "physicalTitle": "Körperliche Merkmale nahe diesen Gruppen",
+    "physicalIndistinct": "Die körperlichen Merkmale zeigen keinen deutlichen Unterschied zwischen den Sportgruppen. Deshalb wird hier kein Gruppenname genannt.",
+    "noOrder": "Es gibt keine Reihenfolge; zwischen {three, select, true {den drei Gruppen} other {diesen Gruppen}} gibt es keinen Vorrang.",
+    "reasonAge": "Dieser Vergleich ist nur für Kinder von {min}–{max} Jahren möglich.",
+    "reasonNoAge": "Der Vergleich war nicht möglich, weil im Profil kein Alter angegeben ist.",
+    "reasonTooFew": "Für den Vergleich sind mindestens {min} Messungen nötig; derzeit {count, plural, one {liegt # Messung} other {liegen # Messungen}} vor.",
+    "overlap": "<b>Wird gemocht und ist körperlich nah:</b> {groups}. Das ist das stärkste Zeichen; Sportarten aus diesen Gruppen auszuprobieren, kann ein guter Anfang sein.",
+    "indistinctLikes": "{adult, select, true {Die Athletin/der Athlet mag Aktivitäten der Gruppe {groups}. Die körperlichen Merkmale heben keine bestimmte Sportgruppe hervor; in diesem Fall ist es ein guter Anfang, die gemochte Sportart auszuprobieren.} other {Ihr Kind mag Aktivitäten der Gruppe {groups}. Die körperlichen Merkmale heben keine bestimmte Sportgruppe hervor; in diesem Fall ist es ein guter Anfang, die gemochte Sportart auszuprobieren.}}",
+    "indistinct": "Die körperlichen Merkmale heben keine bestimmte Sportgruppe hervor. Mehrere verschiedene Sportarten auszuprobieren ist der beste Weg, um herauszufinden, welche gemocht wird.",
+    "onlyInterest": "{adult, select, true {Die Athletin/der Athlet mag Aktivitäten der Gruppe <b>{groups}</b>; die körperlichen Merkmale ähneln dagegen eher anderen Gruppen. Die gemochte Sportart zu betreiben ist wichtig: Ein Sport, der Freude macht, wird länger beibehalten. Körperliche Merkmale verändern sich durch Training.} other {Ihr Kind mag Aktivitäten der Gruppe <b>{groups}</b>; seine körperlichen Merkmale ähneln dagegen eher anderen Gruppen. Die gemochte Sportart zu betreiben ist wichtig: Ein Sport, der Freude macht, wird länger beibehalten. Körperliche Merkmale verändern sich durch Training.}}",
+    "onlyPhysical": "{adult, select, true {Die körperlichen Merkmale ähneln auch der Gruppe <b>{groups}</b>, im Fragebogen wurde diese Gruppe aber nicht als beliebt angegeben. Das ist nur eine Information; sie ist kein Grund, die Athletin/den Athleten zu einem ungewollten Sport zu lenken.} other {Die körperlichen Merkmale ähneln auch der Gruppe <b>{groups}</b>, im Fragebogen wurde diese Gruppe aber nicht als beliebt angegeben. Das ist nur eine Information; sie ist kein Grund, Ihr Kind zu einem ungewollten Sport zu lenken.}}",
+    "noInterestPhysical": "Aus dem Fragebogen ergab sich kein deutliches Interesse. Die Sportarten der Gruppen, denen die körperlichen Merkmale ähneln, einige Male auszuprobieren, ist ein guter Weg herauszufinden, was Freude macht.",
+    "unknownGroups": "Noch unbekannte oder nicht ausreichend beantwortete Gruppen: {groups}. Diese Sportarten auszuprobieren ist der beste Weg, das Interesse kennenzulernen.",
+    "resultsTitle": "Testergebnisse",
+    "noResults": "Noch kein Testergebnis unter diesen vier Überschriften.",
+    "resultsIntro": "{adult, select, true {Jedes Ergebnis wurde mit veröffentlichten Werten für Sportlerinnen und Sportler gleichen Alters und Geschlechts verglichen. Das dunkle Band zeigt den Bereich, in dem die meisten liegen; der Punkt zeigt das für {name} gemessene Ergebnis.} other {Jedes Ergebnis wurde mit veröffentlichten Werten für Kinder gleichen Alters und Geschlechts verglichen. Das dunkle Band zeigt den Bereich, in dem die meisten Kinder liegen; der Punkt zeigt das für {name} gemessene Ergebnis.}}",
+    "groupNoTest": "Unter dieser Überschrift wurde noch kein Test durchgeführt.",
+    "groupOneTest": "Unter dieser Überschrift wurde nur ein Test durchgeführt; ein einzelner Test reicht nicht aus, um etwas Allgemeines über diesen Bereich zu sagen.",
+    "groupCount": "Unter dieser Überschrift {count, plural, one {wurde # Test} other {wurden # Tests}} durchgeführt: {parts}.",
+    "groupPart": "{count, plural, one {# Test} other {# Tests}} {place}",
+    "place": {
+      "icinde": "innerhalb des Bereichs",
+      "ustunde": "etwas über dem Bereich",
+      "altinda": "etwas unter dem Bereich",
+      "ustunde_belirgin": "deutlich über dem Bereich",
+      "altinda_belirgin": "deutlich unter dem Bereich",
+      "ustunde_cok": "weit über dem Bereich",
+      "altinda_cok": "weit unter dem Bereich"
+    },
+    "placeSentence": {
+      "icinde": "{name} liegt innerhalb dieses Bereichs.",
+      "altinda": "{name} liegt etwas unter diesem Bereich.",
+      "ustunde": "{name} liegt etwas über diesem Bereich.",
+      "altinda_belirgin": "{name} liegt deutlich unter diesem Bereich.",
+      "ustunde_belirgin": "{name} liegt deutlich über diesem Bereich.",
+      "altinda_cok": "{name} liegt weit unter diesem Bereich.",
+      "ustunde_cok": "{name} liegt weit über diesem Bereich."
+    },
+    "lastMeasured": "Zuletzt gemessen: {date}",
+    "rangeSentence": "Die meisten {who, select, boy {Jungen} girl {Mädchen} man {Sportler} woman {Sportlerinnen} adult {Sportlerinnen und Sportler} other {Kinder}} in diesem Alter liegen zwischen {approx, select, true {etwa } other {}}{low} und {high} {unit}.",
+    "hintTime": "In diesem Test ist eine kürzere Zeit ein besseres Ergebnis.",
+    "hintLower": "In diesem Test ist ein niedrigerer Wert besser.",
+    "checkValueTitle": "Stimmt der Wert?",
+    "checkValue": "Dieses Ergebnis liegt sehr weit vom Bereich entfernt; es kann ein Mess- oder Eingabefehler sein. Prüfen Sie den Wert gemeinsam mit dem Trainer.",
+    "outsideNote": "Außerhalb des Bereichs zu liegen bedeutet kein Problem.",
+    "stripLabel": "Bereichsstreifen: {low}–{high} {unit}",
+    "approxNote": "Mit „etwa“ gekennzeichnete Bereiche wurden aus den nächstliegenden Werten der Quelltabelle berechnet; die Tabelle gibt diesen Bereich nicht direkt an.",
+    "enduranceNote": "Ausdauertests (langes Laufen) gehören nicht zu den vier Überschriften dieses Berichts; ihre Ergebnisse stehen im Trainerbericht.",
+    "suffix": {
+      "bestTrial": "bester Versuch",
+      "rightHand": "rechte Hand",
+      "leftHand": "linke Hand",
+      "rightLeg": "rechtes Bein",
+      "leftLeg": "linkes Bein"
+    },
+    "devTitle": "Eigene Entwicklung",
+    "devIntro": "{adult, select, true {Jeder Test wurde mit den eigenen früheren Messungen der Athletin/des Athleten verglichen.} other {Jeder Test wurde mit den eigenen früheren Messungen Ihres Kindes verglichen.}}",
+    "colDate": "Datum",
+    "colResult": "Ergebnis",
+    "colTest": "Test",
+    "colLastMeasured": "Zuletzt gemessen",
+    "directionLabel": "Richtung",
+    "chartLabel": "Entwicklungsdiagramm {test}",
+    "firstMeasuredTitle": "Zum ersten Mal gemessene Tests",
+    "compositeTitle": "Tests mit mehreren Bestandteilen",
+    "compositeNote": "Die einzelnen Bestandteile stehen im Trainerbericht.",
+    "compositeNordic": "Nordic Hamstring: Kraft und Gleichgewicht rechtes/linkes Bein",
+    "compositeList": "{test}: {items} und {last}",
+    "compositeCount": "{test}: Messung mit {count, plural, one {# Bestandteil} other {# Bestandteilen}}",
+    "progress": {
+      "first": "Erste Messung.",
+      "days": "in {count, plural, one {# Tag} other {# Tagen}}",
+      "months": "in {count, plural, one {# Monat} other {# Monaten}}",
+      "years": "in {count, plural, one {# Jahr} other {# Jahren}}",
+      "same": "{period, select, none {Unverändert} other {Unverändert {period}}}: {value}.",
+      "changed": "{period, select, none {Verändert} other {Verändert {period}}}: {range}.",
+      "moved": "{direction, select, improved {Verbessert um} shorter {Kürzer um} decreased {Gesunken um} other {Gestiegen um}} {amount}{period, select, none {} other { {period}}}{suffixed, select, true {: {range}} other { ({range})}}."
+    },
+    "peersTitle": "Wo steht man im Vergleich zu Gleichaltrigen?",
+    "peersBasis": "{adult, select, true {Dieser Wert wurde mit den Messungen von n={n} Sportlerinnen und Sportlern derselben Altersgruppe und desselben Geschlechts verglichen; das Entwicklungstempo ist individuell verschieden, eine einzelne Messung bestimmt kein sportliches Talent.} other {Dieser Wert wurde mit den Messungen von n={n} Kindern derselben Altersgruppe und desselben Geschlechts verglichen; das Entwicklungstempo ist individuell verschieden, eine einzelne Messung bestimmt kein sportliches Talent.}}",
+    "readingTitle": "Beim Lesen dieser Informationen",
+    "notEliminating": "{adult, select, true {<b>Der körperliche Vergleich schließt nichts aus.</b> Wenn die körperlichen Merkmale der Athletin/des Athleten keiner Gruppe ähneln, heißt das nicht, dass diese Sportart nicht ausgeübt oder darin kein Erfolg erzielt werden kann. Körperliche Merkmale verändern sich durch Training; auch die Sportgruppen liegen körperlich sehr nah beieinander.} other {<b>Der körperliche Vergleich schließt nichts aus.</b> Wenn die körperlichen Merkmale Ihres Kindes keiner Gruppe ähneln, heißt das nicht, dass es diese Sportart nicht ausüben oder darin nicht erfolgreich sein kann. In diesem Alter verändern sich körperliche Merkmale durch Training und Wachstum schnell; auch die Sportgruppen liegen körperlich sehr nah beieinander.}}",
+    "trustHigh": "{adult, select, true {Die Athletin/der Athlet trainiert 5 Stunden oder mehr pro Woche. In der Studie unterschieden die körperlichen Merkmale bei Kindern mit so viel Training die Sportgruppen besser.} other {Ihr Kind trainiert 5 Stunden oder mehr pro Woche. In der Studie unterschieden die körperlichen Merkmale bei Kindern mit so viel Training die Sportgruppen besser.}}",
+    "trustUnknown": "Da die wöchentliche Trainingszeit nicht erfasst ist, lässt sich nicht sagen, wie verlässlich der körperliche Vergleich ist. In der Studie war dieser Vergleich nur bei Kindern mit 5 oder mehr Trainingsstunden pro Woche verlässlich.",
+    "trustLow": "Bei Kindern, die weniger als 5 Stunden pro Woche trainieren, unterscheiden die körperlichen Merkmale die Sportgruppen kaum. Lesen Sie den körperlichen Vergleich deshalb nur als Anregung.",
+    "surveyNotValidated": "{adult, select, true {<b>Der Interessenfragebogen ist noch nicht validiert.</b> Er wurde für diese Anwendung erstellt; eine wissenschaftliche Validitäts- und Reliabilitätsstudie liegt noch nicht vor. Die Ergebnisse sind keine Bewertung, sondern ein Ausgangspunkt für ein Gespräch mit der Athletin/dem Athleten.} other {<b>Der Interessenfragebogen ist noch nicht validiert.</b> Er wurde für diese Anwendung erstellt; eine wissenschaftliche Validitäts- und Reliabilitätsstudie liegt noch nicht vor. Die Ergebnisse sind keine Bewertung, sondern ein Ausgangspunkt für ein Gespräch mit Ihrem Kind.}}",
+    "tryMany": "{adult, select, true {Es wird empfohlen, mehr als eine Sportart auszuprobieren. Bei der Entscheidung, welche Sportart weitergeführt wird, ist der eigene Wunsch der Athletin/des Athleten die wichtigste Information.} other {In diesem Alter wird empfohlen, mehr als eine Sportart auszuprobieren. Bei der Entscheidung, welche Sportart weitergeführt wird, ist der Wunsch Ihres Kindes die wichtigste Information.}}",
+    "opstoel": "Der körperliche Vergleich beruht auf den sechs Sportgruppen einer in Belgien mit 620 Kindern im Alter von 9–11 Jahren durchgeführten Studie (Opstoel et al., 2015).",
+    "closing": "{adult, select, true {Diese Ergebnisse zeigen den Tag der Messung; die Entwicklung geht weiter und die Ergebnisse können sich mit der Zeit ändern. Kein Ergebnis hindert die Athletin/den Athleten daran, irgendeinen Sport zu betreiben. Den Sport auszuüben, für den Interesse besteht, sollte in jedem Fall unterstützt werden.} other {Diese Ergebnisse zeigen den Tag der Messung; die Entwicklung Ihres Kindes geht weiter und die Ergebnisse können sich mit der Zeit ändern. Kein Ergebnis hindert Ihr Kind daran, irgendeinen Sport zu betreiben. Dass Ihr Kind den Sport ausübt, für den es sich interessiert, sollte in jedem Fall unterstützt werden.}}"
+  },
+  "sections": {
+    "speed": "Schnelligkeit und Gewandtheit",
+    "strength": "Kraft",
+    "flexibility": "Beweglichkeit",
+    "coordination": "Koordination und Gleichgewicht"
+  },
+  "tests": {
+    "shuttle10x5": "10×5-m-Pendellauf",
+    "shuttle4x10": "4×10-m-Pendellauf",
+    "sprint20": "20-m-Sprint",
+    "agility5105": "Gewandtheitslauf (5-10-5)",
+    "plateTapping": "Handgeschwindigkeit (Plate Tapping)",
+    "handgrip": "Handgriffkraft",
+    "standingJump": "Standweitsprung",
+    "verticalJump": "Vertikalsprung",
+    "medBallThrow": "Medizinballwurf rückwärts",
+    "sitUp30": "Sit-ups (30 Sekunden)",
+    "curlUp": "Curl-ups",
+    "pushUp": "Liegestütze",
+    "bentArmHang": "Beugehang",
+    "sitAndReach": "Sitz- und Reichtest",
+    "backSaver": "Einbeiniger Sitz- und Reichtest",
+    "reach": "Reichtest",
+    "flamingo": "Einbeinstand",
+    "balanceBackwards": "Balancieren rückwärts",
+    "jumpingSideways": "Seitliches Hin- und Herspringen",
+    "movingSideways": "Seitliches Umsetzen",
+    "wallThrowCatch": "Ball an die Wand werfen und fangen"
+  },
+  "sportGroups": {
+    "ball": {
+      "name": "Ballsportarten",
+      "examples": "Basketball, Korfball, Fußball, Volleyball"
+    },
+    "dance": {
+      "name": "Tanz",
+      "examples": "Ballett, Volkstanz, Jazztanz, moderner Tanz"
+    },
+    "gymnastics": {
+      "name": "Turnen",
+      "examples": "Akrobatik, Sportakrobatik, Gerätturnen"
+    },
+    "martial": {
+      "name": "Kampfsport",
+      "examples": "Judo, Karate, Taekwondo"
+    },
+    "racket": {
+      "name": "Rückschlagsportarten",
+      "examples": "Badminton, Tennis"
+    },
+    "swimming": {
+      "name": "Schwimmen",
+      "examples": "Schwimmen, Wasserball"
+    }
+  },
+  "interest": {
+    "veryHigh": "mag es sehr",
+    "high": "mag es",
+    "undecided": "unentschieden",
+    "low": "mag es eher nicht",
+    "unknown": "unbekannt"
+  },
+  "units": {
+    "cm": "cm",
+    "m": "m",
+    "sn": "s",
+    "dk": "min",
+    "kg": "kg",
+    "tekrar": "Wdh.",
+    "tur": "Runden",
+    "düşme": "Stürze",
+    "adım": "Schritte",
+    "sıçrama": "Sprünge",
+    "puan": "Punkte",
+    "yakalama": "Fänge",
+    "atış": "Würfe",
+    "adet": "Stk.",
+    "m/sn": "m/s",
+    "km/sa": "km/h"
+  }
+}

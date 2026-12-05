@@ -8,5 +8,6 @@
 !apps/api/docker-entrypoint.sh
 !olcut
 !veri
+!packages/i18n/reports
 **/__pycache__
 **/*.pyc
