@@ -866,3 +866,169 @@ class ResultsOverviewOut(BaseModel):
     strengths: list[StrengthOut]
     branch: BranchOut
     analysis: AnalysisOut
+
+
+# ── Karşılaştırma (Faz 3) ──────────────────────────────────────────────────
+
+IdList = Annotated[list[uuid.UUID], Field(max_length=2000)]
+Direction = Literal["lower_better", "higher_better"]
+Sex = Literal["female", "male"]
+
+
+class CompareAthletesSelectionIn(StrictModel):
+    group_a: IdList = []
+    group_b: IdList = []
+    session_ids: Annotated[list[uuid.UUID], Field(max_length=200)] = []
+
+
+class CompareAthletesIn(CompareAthletesSelectionIn):
+    test: str = Field(min_length=1, max_length=200)
+    variable: str = Field(min_length=1, max_length=200)
+    z: bool = False
+
+
+class CompareSessionsSelectionIn(StrictModel):
+    before: Annotated[list[uuid.UUID], Field(min_length=1, max_length=200)]
+    after: Annotated[list[uuid.UUID], Field(min_length=1, max_length=200)]
+
+
+class CompareSessionsIn(CompareSessionsSelectionIn):
+    test: str = Field(min_length=1, max_length=200)
+    variable: str = Field(min_length=1, max_length=200)
+    stats: bool = False  # yalnız dışa aktarmada: istatistik sayfası/sütunları
+
+
+class CompareClubsIn(StrictModel):
+    test: str = Field(min_length=1, max_length=200)
+    variable: str = Field(min_length=1, max_length=200)
+    z: bool = False
+
+
+class CompareVariableOut(BaseModel):
+    name: str
+    unit: str
+    normed: bool
+
+
+class CompareTestOut(BaseModel):
+    test: str
+    variables: list[CompareVariableOut]
+
+
+class CompareAthletesOptionsOut(BaseModel):
+    tests: list[CompareTestOut]
+    mixed: bool
+    both_groups: list[uuid.UUID]
+
+
+class CompareSessionsOptionsOut(BaseModel):
+    tests: list[CompareTestOut]
+
+
+class GroupSummaryOut(BaseModel):
+    n: int
+    mean: float | None
+    min: float | None
+    max: float | None
+    p25: float | None
+    p75: float | None
+
+
+class CompareAthleteRowOut(BaseModel):
+    group: Literal["A", "B"]
+    athlete_id: uuid.UUID
+    name: str
+    age: float | None
+    sex: Sex | None
+    measured_on: date | None
+    value: float | None
+    z: float | None
+
+
+class CompareAthletesOut(BaseModel):
+    """Genel: sporcu başına son ölçüm. `ranked` false ise (11 yaş altı ya da yön tanımsız) satırlar ada göre dizilidir."""
+    test: str
+    variable: str
+    unit: str
+    direction: Direction | None
+    mixed: bool
+    young: bool
+    z_shown: bool
+    ranked: bool
+    unmeasured: list[uuid.UUID]
+    rows: list[CompareAthleteRowOut]
+    summary: dict[Literal["A", "B"], GroupSummaryOut]
+    percentile_min_n: int
+
+
+class CompareSessionRowOut(BaseModel):
+    athlete_id: uuid.UUID
+    name: str
+    age: float | None
+    before: float | None
+    after: float | None
+    diff: float | None
+    verdict: Literal["better", "worse", "same", "increased", "decreased"]
+
+
+class WilcoxonOut(BaseModel):
+    """Wilcoxon işaretli sıra testi; n = sıfırdan farklı fark sayısı. n < min_n ise yalnız tanımlayıcı."""
+    n: int
+    insufficient: bool
+    min_n: int
+    method: Literal["exact", "normal"] | None
+    w: float | None
+    w_plus: float | None
+    w_minus: float | None
+    p: float | None
+    r: float | None
+    effect: Literal["negligible", "small", "medium", "large"] | None
+
+
+class CompareSessionsOut(BaseModel):
+    test: str
+    variable: str
+    unit: str
+    direction: Direction | None
+    young: bool
+    rows: list[CompareSessionRowOut]
+    n: int
+    mean_diff: float | None
+    stats: WilcoxonOut
+
+
+class ClubLabelOut(BaseModel):
+    """Seçili kulüp adıyla (`own`), ötekiler yalnız sıra numarasıyla ("Kulüp 1, 2…"); başka kulübün adı dönmez."""
+    own: bool
+    index: int | None
+    name: str | None
+
+
+class CompareClubsOptionsOut(BaseModel):
+    status: Literal["ok", "no_consent", "too_few_clubs", "no_common_test"]
+    consenting: int
+    participants: list[ClubLabelOut]
+    tests: list[CompareTestOut]
+    min_n: int
+
+
+class CompareClubRowOut(BaseModel):
+    age_band: str
+    sex: Sex
+    club: ClubLabelOut
+    n: int
+    mean_age: float | None
+    mean: float | None
+    mean_z: float | None
+    p25: float | None
+    p75: float | None
+    insufficient: bool
+
+
+class CompareClubsOut(BaseModel):
+    test: str
+    variable: str
+    unit: str
+    z_shown: bool
+    min_n: int
+    rows: list[CompareClubRowOut]

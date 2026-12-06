@@ -191,5 +191,67 @@
     "adet": "قطعة",
     "m/sn": "م/ث",
     "km/sa": "كم/س"
+  },
+  "comparison": {
+    "columns": {
+      "athlete": "الرياضي",
+      "group": "المجموعة",
+      "age": "العمر",
+      "sex": "الجنس",
+      "test": "الاختبار",
+      "variable": "المتغير",
+      "unit": "الوحدة",
+      "measuredOn": "تاريخ القياس",
+      "session": "الجلسة",
+      "value": "القيمة",
+      "z": "Z",
+      "n": "n",
+      "mean": "المتوسط",
+      "min": "الحد الأدنى",
+      "max": "الحد الأقصى",
+      "p25": "P25",
+      "p75": "P75",
+      "beforeSession": "جلسة القبل",
+      "afterSession": "جلسة البعد",
+      "before": "قبل",
+      "after": "بعد",
+      "diff": "الفرق",
+      "direction": "الاتجاه",
+      "method": "الطريقة",
+      "w": "W",
+      "p": "p",
+      "effectR": "حجم الأثر r",
+      "effect": "الأثر",
+      "note": "ملاحظة",
+      "pWilcoxon": "p (ويلكوكسون)"
+    },
+    "sheets": {
+      "results": "النتائج",
+      "groups": "ملخص المجموعات",
+      "stats": "الإحصاء"
+    },
+    "verdict": {
+      "better": "أفضل",
+      "worse": "أسوأ",
+      "same": "بلا تغيير",
+      "increased": "ارتفع",
+      "decreased": "انخفض"
+    },
+    "sex": {
+      "female": "أنثى",
+      "male": "ذكر"
+    },
+    "effect": {
+      "negligible": "مهمل",
+      "small": "صغير",
+      "medium": "متوسط",
+      "large": "كبير"
+    },
+    "method": {
+      "exact": "دقيق",
+      "normal": "تقريب طبيعي"
+    },
+    "wilcoxon": "اختبار ويلكوكسون للرتب ذات الإشارة",
+    "insufficient": "الرياضيون الذين تغيّرت قيمهم {k} < {min}: وصفي فقط؛ لم يُجرَ الاختبار"
   }
 }

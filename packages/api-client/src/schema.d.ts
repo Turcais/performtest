@@ -1054,6 +1054,157 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/clubs/{club_id}/comparison/athletes/options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Athletes Options
+         * @description Seçilen sporcuların HEPSİNİN yaptığı testler (oturum süzgeciyle), değişkenleri; karışık yaş/cinsiyet.
+         */
+        post: operations["athletes_options_api_v1_clubs__club_id__comparison_athletes_options_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/clubs/{club_id}/comparison/athletes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Compare Athletes
+         * @description Genel: sporcu başına (seçilen oturumlarda) son ölçüm, grup özeti; 11 yaş altında sıralama yok.
+         */
+        post: operations["compare_athletes_api_v1_clubs__club_id__comparison_athletes_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/clubs/{club_id}/comparison/athletes/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Export Athletes */
+        post: operations["export_athletes_api_v1_clubs__club_id__comparison_athletes_export_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/clubs/{club_id}/comparison/sessions/options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Sessions Options
+         * @description İki tarafta da ölçülen testler ve değişkenleri.
+         */
+        post: operations["sessions_options_api_v1_clubs__club_id__comparison_sessions_options_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/clubs/{club_id}/comparison/sessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Compare Sessions
+         * @description Aynı sporcu için Önce / Sonra / Fark; Wilcoxon işaretli sıra testi yalnız değişen sporcu ≥ 6.
+         */
+        post: operations["compare_sessions_api_v1_clubs__club_id__comparison_sessions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/clubs/{club_id}/comparison/sessions/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Export Sessions */
+        post: operations["export_sessions_api_v1_clubs__club_id__comparison_sessions_export_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/clubs/{club_id}/comparison/clubs/options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Clubs Options */
+        get: operations["clubs_options_api_v1_clubs__club_id__comparison_clubs_options_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/clubs/{club_id}/comparison/clubs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Compare Clubs
+         * @description Yaş bandı × cinsiyet hücresinde n ve (n ≥ 10) ortalama; sıra bant → cinsiyet → kulüp (başarıya göre değil).
+         */
+        post: operations["compare_clubs_api_v1_clubs__club_id__comparison_clubs_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1492,6 +1643,18 @@ export interface components {
              */
             comparison_consent: boolean;
         };
+        /**
+         * ClubLabelOut
+         * @description Seçili kulüp adıyla (`own`), ötekiler yalnız sıra numarasıyla ("Kulüp 1, 2…"); başka kulübün adı dönmez.
+         */
+        ClubLabelOut: {
+            /** Own */
+            own: boolean;
+            /** Index */
+            index: number | null;
+            /** Name */
+            name: string | null;
+        };
         /** ClubOut */
         ClubOut: {
             /**
@@ -1546,6 +1709,272 @@ export interface components {
             comparison_consent?: boolean | null;
             /** Archived */
             archived?: boolean | null;
+        };
+        /** CompareAthleteRowOut */
+        CompareAthleteRowOut: {
+            /**
+             * Group
+             * @enum {string}
+             */
+            group: "A" | "B";
+            /**
+             * Athlete Id
+             * Format: uuid
+             */
+            athlete_id: string;
+            /** Name */
+            name: string;
+            /** Age */
+            age: number | null;
+            /** Sex */
+            sex: ("female" | "male") | null;
+            /** Measured On */
+            measured_on: string | null;
+            /** Value */
+            value: number | null;
+            /** Z */
+            z: number | null;
+        };
+        /** CompareAthletesIn */
+        CompareAthletesIn: {
+            /**
+             * Group A
+             * @default []
+             */
+            group_a: string[];
+            /**
+             * Group B
+             * @default []
+             */
+            group_b: string[];
+            /**
+             * Session Ids
+             * @default []
+             */
+            session_ids: string[];
+            /** Test */
+            test: string;
+            /** Variable */
+            variable: string;
+            /**
+             * Z
+             * @default false
+             */
+            z: boolean;
+        };
+        /** CompareAthletesOptionsOut */
+        CompareAthletesOptionsOut: {
+            /** Tests */
+            tests: components["schemas"]["CompareTestOut"][];
+            /** Mixed */
+            mixed: boolean;
+            /** Both Groups */
+            both_groups: string[];
+        };
+        /**
+         * CompareAthletesOut
+         * @description Genel: sporcu başına son ölçüm. `ranked` false ise (11 yaş altı ya da yön tanımsız) satırlar ada göre dizilidir.
+         */
+        CompareAthletesOut: {
+            /** Test */
+            test: string;
+            /** Variable */
+            variable: string;
+            /** Unit */
+            unit: string;
+            /** Direction */
+            direction: ("lower_better" | "higher_better") | null;
+            /** Mixed */
+            mixed: boolean;
+            /** Young */
+            young: boolean;
+            /** Z Shown */
+            z_shown: boolean;
+            /** Ranked */
+            ranked: boolean;
+            /** Unmeasured */
+            unmeasured: string[];
+            /** Rows */
+            rows: components["schemas"]["CompareAthleteRowOut"][];
+            /** Summary */
+            summary: {
+                [key: string]: components["schemas"]["GroupSummaryOut"];
+            };
+            /** Percentile Min N */
+            percentile_min_n: number;
+        };
+        /** CompareAthletesSelectionIn */
+        CompareAthletesSelectionIn: {
+            /**
+             * Group A
+             * @default []
+             */
+            group_a: string[];
+            /**
+             * Group B
+             * @default []
+             */
+            group_b: string[];
+            /**
+             * Session Ids
+             * @default []
+             */
+            session_ids: string[];
+        };
+        /** CompareClubRowOut */
+        CompareClubRowOut: {
+            /** Age Band */
+            age_band: string;
+            /**
+             * Sex
+             * @enum {string}
+             */
+            sex: "female" | "male";
+            club: components["schemas"]["ClubLabelOut"];
+            /** N */
+            n: number;
+            /** Mean Age */
+            mean_age: number | null;
+            /** Mean */
+            mean: number | null;
+            /** Mean Z */
+            mean_z: number | null;
+            /** P25 */
+            p25: number | null;
+            /** P75 */
+            p75: number | null;
+            /** Insufficient */
+            insufficient: boolean;
+        };
+        /** CompareClubsIn */
+        CompareClubsIn: {
+            /** Test */
+            test: string;
+            /** Variable */
+            variable: string;
+            /**
+             * Z
+             * @default false
+             */
+            z: boolean;
+        };
+        /** CompareClubsOptionsOut */
+        CompareClubsOptionsOut: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ok" | "no_consent" | "too_few_clubs" | "no_common_test";
+            /** Consenting */
+            consenting: number;
+            /** Participants */
+            participants: components["schemas"]["ClubLabelOut"][];
+            /** Tests */
+            tests: components["schemas"]["CompareTestOut"][];
+            /** Min N */
+            min_n: number;
+        };
+        /** CompareClubsOut */
+        CompareClubsOut: {
+            /** Test */
+            test: string;
+            /** Variable */
+            variable: string;
+            /** Unit */
+            unit: string;
+            /** Z Shown */
+            z_shown: boolean;
+            /** Min N */
+            min_n: number;
+            /** Rows */
+            rows: components["schemas"]["CompareClubRowOut"][];
+        };
+        /** CompareSessionRowOut */
+        CompareSessionRowOut: {
+            /**
+             * Athlete Id
+             * Format: uuid
+             */
+            athlete_id: string;
+            /** Name */
+            name: string;
+            /** Age */
+            age: number | null;
+            /** Before */
+            before: number | null;
+            /** After */
+            after: number | null;
+            /** Diff */
+            diff: number | null;
+            /**
+             * Verdict
+             * @enum {string}
+             */
+            verdict: "better" | "worse" | "same" | "increased" | "decreased";
+        };
+        /** CompareSessionsIn */
+        CompareSessionsIn: {
+            /** Before */
+            before: string[];
+            /** After */
+            after: string[];
+            /** Test */
+            test: string;
+            /** Variable */
+            variable: string;
+            /**
+             * Stats
+             * @default false
+             */
+            stats: boolean;
+        };
+        /** CompareSessionsOptionsOut */
+        CompareSessionsOptionsOut: {
+            /** Tests */
+            tests: components["schemas"]["CompareTestOut"][];
+        };
+        /** CompareSessionsOut */
+        CompareSessionsOut: {
+            /** Test */
+            test: string;
+            /** Variable */
+            variable: string;
+            /** Unit */
+            unit: string;
+            /** Direction */
+            direction: ("lower_better" | "higher_better") | null;
+            /** Young */
+            young: boolean;
+            /** Rows */
+            rows: components["schemas"]["CompareSessionRowOut"][];
+            /** N */
+            n: number;
+            /** Mean Diff */
+            mean_diff: number | null;
+            stats: components["schemas"]["WilcoxonOut"];
+        };
+        /** CompareSessionsSelectionIn */
+        CompareSessionsSelectionIn: {
+            /** Before */
+            before: string[];
+            /** After */
+            after: string[];
+        };
+        /** CompareTestOut */
+        CompareTestOut: {
+            /** Test */
+            test: string;
+            /** Variables */
+            variables: components["schemas"]["CompareVariableOut"][];
+        };
+        /** CompareVariableOut */
+        CompareVariableOut: {
+            /** Name */
+            name: string;
+            /** Unit */
+            unit: string;
+            /** Normed */
+            normed: boolean;
         };
         /** CompositeOut */
         CompositeOut: {
@@ -1947,6 +2376,21 @@ export interface components {
             group: "ball" | "dance" | "gymnastics" | "martial" | "racket" | "swimming";
             /** Distance */
             distance: number;
+        };
+        /** GroupSummaryOut */
+        GroupSummaryOut: {
+            /** N */
+            n: number;
+            /** Mean */
+            mean: number | null;
+            /** Min */
+            min: number | null;
+            /** Max */
+            max: number | null;
+            /** P25 */
+            p25: number | null;
+            /** P75 */
+            p75: number | null;
         };
         /** HTTPValidationError */
         HTTPValidationError: {
@@ -2695,6 +3139,32 @@ export interface components {
             input?: unknown;
             /** Context */
             ctx?: Record<string, never>;
+        };
+        /**
+         * WilcoxonOut
+         * @description Wilcoxon işaretli sıra testi; n = sıfırdan farklı fark sayısı. n < min_n ise yalnız tanımlayıcı.
+         */
+        WilcoxonOut: {
+            /** N */
+            n: number;
+            /** Insufficient */
+            insufficient: boolean;
+            /** Min N */
+            min_n: number;
+            /** Method */
+            method: ("exact" | "normal") | null;
+            /** W */
+            w: number | null;
+            /** W Plus */
+            w_plus: number | null;
+            /** W Minus */
+            w_minus: number | null;
+            /** P */
+            p: number | null;
+            /** R */
+            r: number | null;
+            /** Effect */
+            effect: ("negligible" | "small" | "medium" | "large") | null;
         };
     };
     responses: never;
@@ -4683,6 +5153,292 @@ export interface operations {
                 };
                 content: {
                     "text/html": string;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    athletes_options_api_v1_clubs__club_id__comparison_athletes_options_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                club_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CompareAthletesSelectionIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompareAthletesOptionsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    compare_athletes_api_v1_clubs__club_id__comparison_athletes_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                club_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CompareAthletesIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompareAthletesOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    export_athletes_api_v1_clubs__club_id__comparison_athletes_export_post: {
+        parameters: {
+            query?: {
+                format?: "xlsx" | "csv";
+                lang?: ("tr" | "en" | "de" | "fr" | "es" | "ru" | "ar") | null;
+            };
+            header?: {
+                "accept-language"?: string | null;
+            };
+            path: {
+                club_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CompareAthletesIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    sessions_options_api_v1_clubs__club_id__comparison_sessions_options_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                club_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CompareSessionsSelectionIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompareSessionsOptionsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    compare_sessions_api_v1_clubs__club_id__comparison_sessions_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                club_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CompareSessionsIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompareSessionsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    export_sessions_api_v1_clubs__club_id__comparison_sessions_export_post: {
+        parameters: {
+            query?: {
+                format?: "xlsx" | "csv";
+                lang?: ("tr" | "en" | "de" | "fr" | "es" | "ru" | "ar") | null;
+            };
+            header?: {
+                "accept-language"?: string | null;
+            };
+            path: {
+                club_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CompareSessionsIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    clubs_options_api_v1_clubs__club_id__comparison_clubs_options_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                club_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompareClubsOptionsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    compare_clubs_api_v1_clubs__club_id__comparison_clubs_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                club_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CompareClubsIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompareClubsOut"];
                 };
             };
             /** @description Validation Error */

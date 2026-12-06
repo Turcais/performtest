@@ -58,7 +58,8 @@
     "audit": "Denetim kaydı",
     "settings": "Hesap ayarları",
     "primary": "Ana gezinme",
-    "corrections": "Kayıt düzelt"
+    "corrections": "Kayıt düzelt",
+    "comparison": "Karşılaştırma"
   },
   "roles": {
     "superadmin": "Sistem yöneticisi",
@@ -328,7 +329,16 @@
     "corrections_same_athlete": "Kayıt zaten bu sporcuda.",
     "corrections_athlete_not_found": "Hedef sporcu bulunamadı.",
     "corrections_mixed_clubs": "Seçili kayıtlar farklı kulüplerde.",
-    "common_payload_too_large": "Gönderilen veri çok büyük."
+    "common_payload_too_large": "Gönderilen veri çok büyük.",
+    "comparison_unknown_athlete": "Seçilen sporculardan biri bu kulüpte yok.",
+    "comparison_unknown_session": "Seçilen oturumlardan biri bu kulüpte yok.",
+    "comparison_test_not_available": "Bu test seçilenler için kullanılamıyor; seçimi yenileyin.",
+    "comparison_variable_not_available": "Bu değişkende sayısal değer yok.",
+    "comparison_group_a_required": "Grup A'dan en az bir sporcu seçin.",
+    "comparison_same_session": "Önce ve Sonra farklı oturumlar olmalı.",
+    "comparison_no_consent": "Bu kulüp kulüpler arası karşılaştırmaya onay vermemiş.",
+    "comparison_too_few_clubs": "Kulüpler arası karşılaştırma için en az iki kulübün onayı gerekli.",
+    "comparison_no_common_test": "Onaylı kulüplerin en az ikisinde ölçülmüş ortak bir test yok."
   },
   "workspace": {
     "label": "Çalışma alanı (kulüp)",
@@ -968,6 +978,141 @@
       "martial": "Dövüş sporları",
       "racket": "Raket sporları",
       "swimming": "Yüzme"
+    }
+  },
+  "comparison": {
+    "title": "Karşılaştırma",
+    "subtitle": "Sporcu grupları, oturumlar ve kulüpler arasında aynı testin değerleri.",
+    "tabs": {
+      "general": "Genel",
+      "sessions": "Oturumlar arası",
+      "clubs": "Kulüpler arası"
+    },
+    "listSeparator": ", ",
+    "compare": "Karşılaştır",
+    "stale": "Seçim değişti; aşağıdaki sonuç eski. Güncellemek için yeniden Karşılaştır'a basın.",
+    "variable": "Değişken",
+    "exportXlsx": "Tabloyu Excel olarak indir",
+    "exportCsv": "CSV olarak indir",
+    "pick": {
+      "search": "Ara",
+      "searchPlaceholder": "Ada göre ara",
+      "selectAll": "Tümünü seç",
+      "selectAllHint": "Görünen (aramaya uyan) satırların hepsini seçer",
+      "clear": "Temizle",
+      "selected": "{count} seçili",
+      "noMatch": "Aramaya uyan yok."
+    },
+    "general": {
+      "groupA": "Sporcu seç — Grup A",
+      "groupB": "Sporcu seç — Grup B",
+      "groupBHint": "Boş bırakılırsa karşılaştırma yalnız A'daki sporcular arasında yapılır.",
+      "inBoth": "Aynı sporcu iki grupta da seçili: {names}. Bu sporcu iki grubun ortalamasına da girer.",
+      "sessions": "Oturum",
+      "allSessions": "Tüm oturumlar",
+      "testLabel": "Test (seçilenlerin ortak testleri)",
+      "noCommonTest": "Seçilen sporcuların hepsinin yaptığı bir test yok.",
+      "z": "Z-skoru da göster (yaşa ve cinsiyete göre norm)",
+      "zHint": "Karışık yaş/cinsiyette ham değer yanında norm tablosuna göre Z. Normu olmayanda —.",
+      "needA": "Grup A'dan en az bir sporcu ve bir test seçin.",
+      "pending": "Önce sporcuları seçip Karşılaştır'a basın.",
+      "mixed": "Yaş ve cinsiyet karışık; ham değerler karşılaştırılıyor.",
+      "mixedZHint": "Z-skoru için yukarıdaki düğmeyi açabilirsiniz.",
+      "young": "11 yaş altı sporcu var: sıralama ve “daha iyi / daha kötü” etiketi gösterilmez; yalnız değerler ve her sporcunun kendi değişimi.",
+      "unmeasured": "Bu test/değişkende ölçümü olmayan: {names}",
+      "empty": "Seçilenlerin bu değişkende ölçümü yok.",
+      "col": {
+        "group": "Grup",
+        "athlete": "Sporcu",
+        "age": "Yaş",
+        "sex": "Cinsiyet",
+        "measuredOn": "Ölçüm tarihi",
+        "value": "Değer",
+        "z": "Z"
+      },
+      "groupLabel": "Grup {group}",
+      "summary": "n = {n} · ortalama {mean} · aralık {min}–{max}",
+      "quartiles": "çeyrekler (P25–P75) {p25}–{p75}",
+      "noMeasurement": "{group}: ölçüm yok.",
+      "noPercentile": "Grupta 20'den az sporcu var: yüzdelik gösterilmez; ortalama ve aralık verilir.",
+      "chartCaption": "Grup harfi her çubuğun yanında yazılıdır; kesikli çizgi A, noktalı çizgi B ortalaması.",
+      "rankedNote": "Sıra testin yönüne göredir (en iyi önce).",
+      "chartLabel": "{test} — {variable}: sporcu değerleri",
+      "meanLine": "Grup {group} ortalaması {mean}"
+    },
+    "sessions": {
+      "sessionSub": "{date} · {count} sporcu",
+      "none": "Kayıtlarda oturum yok; oturumlar arası karşılaştırma için önce bir ölçüm oturumu kaydedin.",
+      "before": "Oturum seç — Önce",
+      "after": "Oturum seç — Sonra",
+      "same": "Aynı oturum iki tarafta da seçili: {names}. Önce ve Sonra farklı oturumlar olmalı.",
+      "testLabel": "Test (iki tarafta da ölçülen)",
+      "stats": "İstatistik göster",
+      "statsHint": "n ≥ {n}: Wilcoxon işaretli sıra testi ve etki büyüklüğü.",
+      "needBoth": "İki tarafta da (farklı) en az bir oturum ve ortak bir test seçin.",
+      "pending": "Önce oturumları seçip Karşılaştır'a basın.",
+      "young": "11 yaş altı sporcu var: sıralama ve “daha iyi / daha kötü” etiketi gösterilmez; yalnız değerler ve her sporcunun kendi değişimi.",
+      "empty": "İki tarafta da bu değişkende ölçümü olan sporcu yok.",
+      "col": {
+        "athlete": "Sporcu",
+        "age": "Yaş",
+        "before": "Önce",
+        "after": "Sonra",
+        "diff": "Fark",
+        "direction": "Yön"
+      },
+      "verdict": {
+        "better": "daha iyi",
+        "worse": "daha kötü",
+        "same": "değişmedi",
+        "increased": "arttı",
+        "decreased": "azaldı"
+      },
+      "chartLabel": "{test} — {variable}: oturumlar arası fark",
+      "chartCaption": "Fark = sonra − önce. Yön sözcükle yazılır (✓ daha iyi, ! daha kötü; 11 yaş altında ve yönü tanımsız ölçüde yalnız ▲ arttı / ▼ azaldı); renk tek başına anlam taşımaz.",
+      "meanDiff": "Ortalama fark {diff} · n = {n} sporcu",
+      "insufficient": "Değişen sporcu {k} < {min}: yalnız tanımlayıcı; istatistik testi yapılmadı (sıfır farklar sayılmaz).",
+      "wilcoxon": "<b>Wilcoxon işaretli sıra testi</b> ({method}): n = {n}, W = {w}, {p} · etki büyüklüğü (eşleştirilmiş sıra-iki serili) r = {r} ({effect})",
+      "method": {
+        "exact": "kesin",
+        "normal": "normal yaklaşım"
+      },
+      "pBelow": "p < {limit}",
+      "pEquals": "p = {p}",
+      "effect": {
+        "negligible": "ihmal edilebilir",
+        "small": "küçük",
+        "medium": "orta",
+        "large": "büyük"
+      },
+      "statsNote": "Sıfır farklar testten çıkarılır. r > 0: sonra değerleri büyük; testin iyi yönü için tablodaki Yön sütununa bakın."
+    },
+    "clubs": {
+      "clubN": "Kulüp {n}",
+      "about": "Yalnız toplu değerler: her kulüpte sporcu başına son ölçüm, yaş bandı × cinsiyet hücresinde sporcu sayısı ve ortalama. {n}'dan az sporcu olan hücrede değer gösterilmez; en küçük ve en büyük değer hiç gösterilmez (tek bir sporcunun değeridir); çeyrekler yalnız 20 ve üstü sporcuda. Satırlar kulübe göre dizilir, başarıya göre sıralanmaz. Sporcu adı yoktur; yalnız kulüp bilgilerinde karşılaştırmaya onay vermiş kulüpler katılır.",
+      "noConsent": "Bu kulüp kulüpler arası karşılaştırmaya onay vermemiş; ötekilerin değerleri de gösterilmez. Onay, kulüp bilgilerinden (sistem yöneticisi) verilir.",
+      "tooFew": "Kulüpler arası karşılaştırma için en az iki kulübün onayı gerekli (şu an {count}). Onay, kulüp bilgilerinden (sistem yöneticisi) verilir.",
+      "participants": "Katılan kulüpler: {list}",
+      "noCommonTest": "Onaylı kulüplerin en az ikisinde ölçülmüş ortak bir test yok.",
+      "testLabel": "Test (en az iki kulüpte ölçülen)",
+      "z": "Z-skoru ile göster",
+      "zHint": "Her sporcunun Z'si değerin ölçüldüğü günkü yaşa ve cinsiyete göre normdan; hücrede Z'lerin ortalaması (en az {n} sporcu).",
+      "pending": "Test ve değişkeni seçip Karşılaştır'a basın.",
+      "empty": "Bu değişkende yaşı ve cinsiyeti bilinen ölçüm yok.",
+      "ageNote": "Bant içinde yaş dağılımı kulüpten kulübe değişir; ham ortalamaları ortalama yaşla birlikte okuyun.",
+      "col": {
+        "band": "Yaş bandı",
+        "sex": "Cinsiyet",
+        "club": "Kulüp",
+        "n": "n",
+        "meanAge": "Ort. yaş",
+        "mean": "Ortalama",
+        "meanZ": "Ort. Z",
+        "p25": "P25",
+        "p75": "P75",
+        "note": "Not"
+      },
+      "insufficient": "yetersiz (n < {n})"
     }
   }
 }

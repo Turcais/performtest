@@ -3,6 +3,7 @@ import {
   Building2,
   FilePen,
   FileText,
+  GitCompareArrows,
   LayoutDashboard,
   Library,
   ScrollText,
@@ -29,6 +30,7 @@ export const workNav: NavItem[] = [
   { href: "/catalog", key: "catalog", icon: Library },
   { href: "/corrections", key: "corrections", icon: FilePen, staff: true },
   { href: "/results", key: "results", icon: BarChart3, staff: true },
+  { href: "/comparison", key: "comparison", icon: GitCompareArrows, staff: true },
   { href: "/reports", key: "reports", icon: FileText, phase: 3 },
 ];
 

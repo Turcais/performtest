@@ -191,5 +191,67 @@
     "adet": "adet",
     "m/sn": "m/sn",
     "km/sa": "km/sa"
+  },
+  "comparison": {
+    "columns": {
+      "athlete": "Sporcu",
+      "group": "Grup",
+      "age": "Yaş",
+      "sex": "Cinsiyet",
+      "test": "Test",
+      "variable": "Değişken",
+      "unit": "Birim",
+      "measuredOn": "Ölçüm tarihi",
+      "session": "Oturum",
+      "value": "Değer",
+      "z": "Z",
+      "n": "n",
+      "mean": "Ortalama",
+      "min": "En küçük",
+      "max": "En büyük",
+      "p25": "P25",
+      "p75": "P75",
+      "beforeSession": "Önce oturum",
+      "afterSession": "Sonra oturum",
+      "before": "Önce",
+      "after": "Sonra",
+      "diff": "Fark",
+      "direction": "Yön",
+      "method": "Yöntem",
+      "w": "W",
+      "p": "p",
+      "effectR": "Etki büyüklüğü r",
+      "effect": "Etki",
+      "note": "Not",
+      "pWilcoxon": "p (Wilcoxon)"
+    },
+    "sheets": {
+      "results": "Sonuçlar",
+      "groups": "Grup özeti",
+      "stats": "İstatistik"
+    },
+    "verdict": {
+      "better": "daha iyi",
+      "worse": "daha kötü",
+      "same": "değişmedi",
+      "increased": "arttı",
+      "decreased": "azaldı"
+    },
+    "sex": {
+      "female": "Kadın",
+      "male": "Erkek"
+    },
+    "effect": {
+      "negligible": "ihmal edilebilir",
+      "small": "küçük",
+      "medium": "orta",
+      "large": "büyük"
+    },
+    "method": {
+      "exact": "kesin",
+      "normal": "normal yaklaşım"
+    },
+    "wilcoxon": "Wilcoxon işaretli sıra",
+    "insufficient": "değişen sporcu {k} < {min}: yalnız tanımlayıcı; test yapılmadı"
   }
 }

@@ -58,7 +58,8 @@
     "audit": "Audit log",
     "settings": "Account settings",
     "primary": "Main navigation",
-    "corrections": "Record corrections"
+    "corrections": "Record corrections",
+    "comparison": "Comparison"
   },
   "roles": {
     "superadmin": "System administrator",
@@ -328,7 +329,16 @@
     "corrections_same_athlete": "The record already belongs to this athlete.",
     "corrections_athlete_not_found": "Target athlete not found.",
     "corrections_mixed_clubs": "The selected records belong to different clubs.",
-    "common_payload_too_large": "The data sent is too large."
+    "common_payload_too_large": "The data sent is too large.",
+    "comparison_unknown_athlete": "One of the selected athletes is not in this club.",
+    "comparison_unknown_session": "One of the selected sessions is not in this club.",
+    "comparison_test_not_available": "This test is not available for the selection; refresh your choice.",
+    "comparison_variable_not_available": "This variable has no numeric values.",
+    "comparison_group_a_required": "Select at least one athlete in Group A.",
+    "comparison_same_session": "Before and After must be different sessions.",
+    "comparison_no_consent": "This club has not consented to cross-club comparison.",
+    "comparison_too_few_clubs": "Cross-club comparison needs consent from at least two clubs.",
+    "comparison_no_common_test": "No test has been measured in at least two consenting clubs."
   },
   "workspace": {
     "label": "Workspace (club)",
@@ -968,6 +978,141 @@
       "martial": "Combat sports",
       "racket": "Racket sports",
       "swimming": "Swimming"
+    }
+  },
+  "comparison": {
+    "title": "Comparison",
+    "subtitle": "Values of the same test across athlete groups, sessions and clubs.",
+    "tabs": {
+      "general": "General",
+      "sessions": "Between sessions",
+      "clubs": "Between clubs"
+    },
+    "listSeparator": ", ",
+    "compare": "Compare",
+    "stale": "The selection has changed; the result below is out of date. Press Compare again to update it.",
+    "variable": "Variable",
+    "exportXlsx": "Download table as Excel",
+    "exportCsv": "Download as CSV",
+    "pick": {
+      "search": "Search",
+      "searchPlaceholder": "Search by name",
+      "selectAll": "Select all",
+      "selectAllHint": "Selects all visible rows (matching the search)",
+      "clear": "Clear",
+      "selected": "{count} selected",
+      "noMatch": "Nothing matches the search."
+    },
+    "general": {
+      "groupA": "Select athletes — Group A",
+      "groupB": "Select athletes — Group B",
+      "groupBHint": "If left empty, the comparison is made only among the athletes in A.",
+      "inBoth": "The same athlete is selected in both groups: {names}. This athlete counts towards both group means.",
+      "sessions": "Session",
+      "allSessions": "All sessions",
+      "testLabel": "Test (common to everyone selected)",
+      "noCommonTest": "There is no test that all selected athletes have done.",
+      "z": "Also show Z-score (norm by age and sex)",
+      "zHint": "With mixed ages/sexes, Z from the norm table next to the raw value. — where there is no norm.",
+      "needA": "Select at least one athlete in Group A and a test.",
+      "pending": "Select athletes first, then press Compare.",
+      "mixed": "Ages and sexes are mixed; raw values are being compared.",
+      "mixedZHint": "You can switch on the Z-score above.",
+      "young": "There are athletes under 11: no ranking and no “better / worse” labels; only the values and each athlete’s own change.",
+      "unmeasured": "No measurement for this test/variable: {names}",
+      "empty": "None of the selected athletes has a measurement for this variable.",
+      "col": {
+        "group": "Group",
+        "athlete": "Athlete",
+        "age": "Age",
+        "sex": "Sex",
+        "measuredOn": "Measured on",
+        "value": "Value",
+        "z": "Z"
+      },
+      "groupLabel": "Group {group}",
+      "summary": "n = {n} · mean {mean} · range {min}–{max}",
+      "quartiles": "quartiles (P25–P75) {p25}–{p75}",
+      "noMeasurement": "{group}: no measurements.",
+      "noPercentile": "A group has fewer than 20 athletes: no percentiles are shown; mean and range are given.",
+      "chartCaption": "The group letter is written next to each bar; dashed line = Group A mean, dotted line = Group B mean.",
+      "rankedNote": "Order follows the test’s direction (best first).",
+      "chartLabel": "{test} — {variable}: athletes’ values",
+      "meanLine": "Group {group} mean {mean}"
+    },
+    "sessions": {
+      "sessionSub": "{date} · {count} athletes",
+      "none": "There are no sessions yet; record a measurement session first to compare sessions.",
+      "before": "Select sessions — Before",
+      "after": "Select sessions — After",
+      "same": "The same session is selected on both sides: {names}. Before and After must be different sessions.",
+      "testLabel": "Test (measured on both sides)",
+      "stats": "Show statistics",
+      "statsHint": "n ≥ {n}: Wilcoxon signed-rank test and effect size.",
+      "needBoth": "Select at least one (different) session on each side and a common test.",
+      "pending": "Select sessions first, then press Compare.",
+      "young": "There are athletes under 11: no ranking and no “better / worse” labels; only the values and each athlete’s own change.",
+      "empty": "No athlete has a measurement for this variable on both sides.",
+      "col": {
+        "athlete": "Athlete",
+        "age": "Age",
+        "before": "Before",
+        "after": "After",
+        "diff": "Difference",
+        "direction": "Direction"
+      },
+      "verdict": {
+        "better": "better",
+        "worse": "worse",
+        "same": "unchanged",
+        "increased": "increased",
+        "decreased": "decreased"
+      },
+      "chartLabel": "{test} — {variable}: difference between sessions",
+      "chartCaption": "Difference = after − before. The direction is written in words (✓ better, ! worse; under 11 and where the direction is undefined only ▲ increased / ▼ decreased); colour alone carries no meaning.",
+      "meanDiff": "Mean difference {diff} · n = {n} athletes",
+      "insufficient": "Athletes who changed {k} < {min}: descriptive only; no statistical test was run (zero differences are not counted).",
+      "wilcoxon": "<b>Wilcoxon signed-rank test</b> ({method}): n = {n}, W = {w}, {p} · effect size (matched-pairs rank-biserial) r = {r} ({effect})",
+      "method": {
+        "exact": "exact",
+        "normal": "normal approximation"
+      },
+      "pBelow": "p < {limit}",
+      "pEquals": "p = {p}",
+      "effect": {
+        "negligible": "negligible",
+        "small": "small",
+        "medium": "medium",
+        "large": "large"
+      },
+      "statsNote": "Zero differences are excluded from the test. r > 0: after values are larger; for the test’s good direction see the Direction column."
+    },
+    "clubs": {
+      "clubN": "Club {n}",
+      "about": "Aggregate values only: the latest measurement per athlete in each club; number of athletes and mean per age band × sex cell. Cells with fewer than {n} athletes show no value; minimum and maximum are never shown (they are a single athlete’s value); quartiles only with 20 or more athletes. Rows are ordered by club, not by performance. No athlete names; only clubs that have consented to comparison take part.",
+      "noConsent": "This club has not consented to cross-club comparison, so other clubs’ values are not shown either. Consent is set in the club details (system administrator).",
+      "tooFew": "Cross-club comparison needs consent from at least two clubs (currently {count}). Consent is set in the club details (system administrator).",
+      "participants": "Participating clubs: {list}",
+      "noCommonTest": "No test has been measured in at least two consenting clubs.",
+      "testLabel": "Test (measured in at least two clubs)",
+      "z": "Show as Z-score",
+      "zHint": "Each athlete’s Z from the norm for their age and sex on the day of measurement; the cell shows the mean Z (at least {n} athletes).",
+      "pending": "Select a test and variable, then press Compare.",
+      "empty": "No measurements with known age and sex for this variable.",
+      "ageNote": "The age distribution within a band differs from club to club; read raw means together with the mean age.",
+      "col": {
+        "band": "Age band",
+        "sex": "Sex",
+        "club": "Club",
+        "n": "n",
+        "meanAge": "Mean age",
+        "mean": "Mean",
+        "meanZ": "Mean Z",
+        "p25": "P25",
+        "p75": "P75",
+        "note": "Note"
+      },
+      "insufficient": "insufficient (n < {n})"
     }
   }
 }

@@ -191,5 +191,67 @@
     "adet": "pcs",
     "m/sn": "m/s",
     "km/sa": "km/h"
+  },
+  "comparison": {
+    "columns": {
+      "athlete": "Athlete",
+      "group": "Group",
+      "age": "Age",
+      "sex": "Sex",
+      "test": "Test",
+      "variable": "Variable",
+      "unit": "Unit",
+      "measuredOn": "Measured on",
+      "session": "Session",
+      "value": "Value",
+      "z": "Z",
+      "n": "n",
+      "mean": "Mean",
+      "min": "Minimum",
+      "max": "Maximum",
+      "p25": "P25",
+      "p75": "P75",
+      "beforeSession": "Before session",
+      "afterSession": "After session",
+      "before": "Before",
+      "after": "After",
+      "diff": "Difference",
+      "direction": "Direction",
+      "method": "Method",
+      "w": "W",
+      "p": "p",
+      "effectR": "Effect size r",
+      "effect": "Effect",
+      "note": "Note",
+      "pWilcoxon": "p (Wilcoxon)"
+    },
+    "sheets": {
+      "results": "Results",
+      "groups": "Group summary",
+      "stats": "Statistics"
+    },
+    "verdict": {
+      "better": "better",
+      "worse": "worse",
+      "same": "unchanged",
+      "increased": "increased",
+      "decreased": "decreased"
+    },
+    "sex": {
+      "female": "Female",
+      "male": "Male"
+    },
+    "effect": {
+      "negligible": "negligible",
+      "small": "small",
+      "medium": "medium",
+      "large": "large"
+    },
+    "method": {
+      "exact": "exact",
+      "normal": "normal approximation"
+    },
+    "wilcoxon": "Wilcoxon signed-rank",
+    "insufficient": "athletes who changed {k} < {min}: descriptive only; no test performed"
   }
 }

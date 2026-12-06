@@ -3201,6 +3201,531 @@
           }
         }
       }
+    },
+    "/api/v1/clubs/{club_id}/comparison/athletes/options": {
+      "post": {
+        "tags": [
+          "comparison"
+        ],
+        "summary": "Athletes Options",
+        "description": "Seçilen sporcuların HEPSİNİN yaptığı testler (oturum süzgeciyle), değişkenleri; karışık yaş/cinsiyet.",
+        "operationId": "athletes_options_api_v1_clubs__club_id__comparison_athletes_options_post",
+        "parameters": [
+          {
+            "name": "club_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Club Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CompareAthletesSelectionIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompareAthletesOptionsOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/clubs/{club_id}/comparison/athletes": {
+      "post": {
+        "tags": [
+          "comparison"
+        ],
+        "summary": "Compare Athletes",
+        "description": "Genel: sporcu başına (seçilen oturumlarda) son ölçüm, grup özeti; 11 yaş altında sıralama yok.",
+        "operationId": "compare_athletes_api_v1_clubs__club_id__comparison_athletes_post",
+        "parameters": [
+          {
+            "name": "club_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Club Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CompareAthletesIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompareAthletesOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/clubs/{club_id}/comparison/athletes/export": {
+      "post": {
+        "tags": [
+          "comparison"
+        ],
+        "summary": "Export Athletes",
+        "operationId": "export_athletes_api_v1_clubs__club_id__comparison_athletes_export_post",
+        "parameters": [
+          {
+            "name": "club_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Club Id"
+            }
+          },
+          {
+            "name": "format",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "xlsx",
+                "csv"
+              ],
+              "type": "string",
+              "default": "xlsx",
+              "title": "Format"
+            }
+          },
+          {
+            "name": "lang",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "tr",
+                    "en",
+                    "de",
+                    "fr",
+                    "es",
+                    "ru",
+                    "ar"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Lang"
+            }
+          },
+          {
+            "name": "accept-language",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Accept-Language"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CompareAthletesIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/clubs/{club_id}/comparison/sessions/options": {
+      "post": {
+        "tags": [
+          "comparison"
+        ],
+        "summary": "Sessions Options",
+        "description": "İki tarafta da ölçülen testler ve değişkenleri.",
+        "operationId": "sessions_options_api_v1_clubs__club_id__comparison_sessions_options_post",
+        "parameters": [
+          {
+            "name": "club_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Club Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CompareSessionsSelectionIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompareSessionsOptionsOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/clubs/{club_id}/comparison/sessions": {
+      "post": {
+        "tags": [
+          "comparison"
+        ],
+        "summary": "Compare Sessions",
+        "description": "Aynı sporcu için Önce / Sonra / Fark; Wilcoxon işaretli sıra testi yalnız değişen sporcu ≥ 6.",
+        "operationId": "compare_sessions_api_v1_clubs__club_id__comparison_sessions_post",
+        "parameters": [
+          {
+            "name": "club_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Club Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CompareSessionsIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompareSessionsOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/clubs/{club_id}/comparison/sessions/export": {
+      "post": {
+        "tags": [
+          "comparison"
+        ],
+        "summary": "Export Sessions",
+        "operationId": "export_sessions_api_v1_clubs__club_id__comparison_sessions_export_post",
+        "parameters": [
+          {
+            "name": "club_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Club Id"
+            }
+          },
+          {
+            "name": "format",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "xlsx",
+                "csv"
+              ],
+              "type": "string",
+              "default": "xlsx",
+              "title": "Format"
+            }
+          },
+          {
+            "name": "lang",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "tr",
+                    "en",
+                    "de",
+                    "fr",
+                    "es",
+                    "ru",
+                    "ar"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Lang"
+            }
+          },
+          {
+            "name": "accept-language",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Accept-Language"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CompareSessionsIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/clubs/{club_id}/comparison/clubs/options": {
+      "get": {
+        "tags": [
+          "comparison"
+        ],
+        "summary": "Clubs Options",
+        "operationId": "clubs_options_api_v1_clubs__club_id__comparison_clubs_options_get",
+        "parameters": [
+          {
+            "name": "club_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Club Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompareClubsOptionsOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/clubs/{club_id}/comparison/clubs": {
+      "post": {
+        "tags": [
+          "comparison"
+        ],
+        "summary": "Compare Clubs",
+        "description": "Yaş bandı × cinsiyet hücresinde n ve (n ≥ 10) ortalama; sıra bant → cinsiyet → kulüp (başarıya göre değil).",
+        "operationId": "compare_clubs_api_v1_clubs__club_id__comparison_clubs_post",
+        "parameters": [
+          {
+            "name": "club_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Club Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CompareClubsIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompareClubsOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -4620,6 +5145,44 @@
         ],
         "title": "ClubCreateIn"
       },
+      "ClubLabelOut": {
+        "properties": {
+          "own": {
+            "type": "boolean",
+            "title": "Own"
+          },
+          "index": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Index"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          }
+        },
+        "type": "object",
+        "required": [
+          "own",
+          "index",
+          "name"
+        ],
+        "title": "ClubLabelOut",
+        "description": "Seçili kulüp adıyla (`own`), ötekiler yalnız sıra numarasıyla (\"Kulüp 1, 2…\"); başka kulübün adı dönmez."
+      },
       "ClubOut": {
         "properties": {
           "id": {
@@ -4772,6 +5335,823 @@
         "additionalProperties": false,
         "type": "object",
         "title": "ClubUpdateIn"
+      },
+      "CompareAthleteRowOut": {
+        "properties": {
+          "group": {
+            "type": "string",
+            "enum": [
+              "A",
+              "B"
+            ],
+            "title": "Group"
+          },
+          "athlete_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Athlete Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "age": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Age"
+          },
+          "sex": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "female",
+                  "male"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sex"
+          },
+          "measured_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Measured On"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          },
+          "z": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Z"
+          }
+        },
+        "type": "object",
+        "required": [
+          "group",
+          "athlete_id",
+          "name",
+          "age",
+          "sex",
+          "measured_on",
+          "value",
+          "z"
+        ],
+        "title": "CompareAthleteRowOut"
+      },
+      "CompareAthletesIn": {
+        "properties": {
+          "group_a": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "maxItems": 2000,
+            "title": "Group A",
+            "default": []
+          },
+          "group_b": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "maxItems": 2000,
+            "title": "Group B",
+            "default": []
+          },
+          "session_ids": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "maxItems": 200,
+            "title": "Session Ids",
+            "default": []
+          },
+          "test": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Test"
+          },
+          "variable": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Variable"
+          },
+          "z": {
+            "type": "boolean",
+            "title": "Z",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "test",
+          "variable"
+        ],
+        "title": "CompareAthletesIn"
+      },
+      "CompareAthletesOptionsOut": {
+        "properties": {
+          "tests": {
+            "items": {
+              "$ref": "#/components/schemas/CompareTestOut"
+            },
+            "type": "array",
+            "title": "Tests"
+          },
+          "mixed": {
+            "type": "boolean",
+            "title": "Mixed"
+          },
+          "both_groups": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "title": "Both Groups"
+          }
+        },
+        "type": "object",
+        "required": [
+          "tests",
+          "mixed",
+          "both_groups"
+        ],
+        "title": "CompareAthletesOptionsOut"
+      },
+      "CompareAthletesOut": {
+        "properties": {
+          "test": {
+            "type": "string",
+            "title": "Test"
+          },
+          "variable": {
+            "type": "string",
+            "title": "Variable"
+          },
+          "unit": {
+            "type": "string",
+            "title": "Unit"
+          },
+          "direction": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "lower_better",
+                  "higher_better"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Direction"
+          },
+          "mixed": {
+            "type": "boolean",
+            "title": "Mixed"
+          },
+          "young": {
+            "type": "boolean",
+            "title": "Young"
+          },
+          "z_shown": {
+            "type": "boolean",
+            "title": "Z Shown"
+          },
+          "ranked": {
+            "type": "boolean",
+            "title": "Ranked"
+          },
+          "unmeasured": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "title": "Unmeasured"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/CompareAthleteRowOut"
+            },
+            "type": "array",
+            "title": "Rows"
+          },
+          "summary": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/GroupSummaryOut"
+            },
+            "propertyNames": {
+              "enum": [
+                "A",
+                "B"
+              ]
+            },
+            "type": "object",
+            "title": "Summary"
+          },
+          "percentile_min_n": {
+            "type": "integer",
+            "title": "Percentile Min N"
+          }
+        },
+        "type": "object",
+        "required": [
+          "test",
+          "variable",
+          "unit",
+          "direction",
+          "mixed",
+          "young",
+          "z_shown",
+          "ranked",
+          "unmeasured",
+          "rows",
+          "summary",
+          "percentile_min_n"
+        ],
+        "title": "CompareAthletesOut",
+        "description": "Genel: sporcu başına son ölçüm. `ranked` false ise (11 yaş altı ya da yön tanımsız) satırlar ada göre dizilidir."
+      },
+      "CompareAthletesSelectionIn": {
+        "properties": {
+          "group_a": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "maxItems": 2000,
+            "title": "Group A",
+            "default": []
+          },
+          "group_b": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "maxItems": 2000,
+            "title": "Group B",
+            "default": []
+          },
+          "session_ids": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "maxItems": 200,
+            "title": "Session Ids",
+            "default": []
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "CompareAthletesSelectionIn"
+      },
+      "CompareClubRowOut": {
+        "properties": {
+          "age_band": {
+            "type": "string",
+            "title": "Age Band"
+          },
+          "sex": {
+            "type": "string",
+            "enum": [
+              "female",
+              "male"
+            ],
+            "title": "Sex"
+          },
+          "club": {
+            "$ref": "#/components/schemas/ClubLabelOut"
+          },
+          "n": {
+            "type": "integer",
+            "title": "N"
+          },
+          "mean_age": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mean Age"
+          },
+          "mean": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mean"
+          },
+          "mean_z": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mean Z"
+          },
+          "p25": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "P25"
+          },
+          "p75": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "P75"
+          },
+          "insufficient": {
+            "type": "boolean",
+            "title": "Insufficient"
+          }
+        },
+        "type": "object",
+        "required": [
+          "age_band",
+          "sex",
+          "club",
+          "n",
+          "mean_age",
+          "mean",
+          "mean_z",
+          "p25",
+          "p75",
+          "insufficient"
+        ],
+        "title": "CompareClubRowOut"
+      },
+      "CompareClubsIn": {
+        "properties": {
+          "test": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Test"
+          },
+          "variable": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Variable"
+          },
+          "z": {
+            "type": "boolean",
+            "title": "Z",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "test",
+          "variable"
+        ],
+        "title": "CompareClubsIn"
+      },
+      "CompareClubsOptionsOut": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "no_consent",
+              "too_few_clubs",
+              "no_common_test"
+            ],
+            "title": "Status"
+          },
+          "consenting": {
+            "type": "integer",
+            "title": "Consenting"
+          },
+          "participants": {
+            "items": {
+              "$ref": "#/components/schemas/ClubLabelOut"
+            },
+            "type": "array",
+            "title": "Participants"
+          },
+          "tests": {
+            "items": {
+              "$ref": "#/components/schemas/CompareTestOut"
+            },
+            "type": "array",
+            "title": "Tests"
+          },
+          "min_n": {
+            "type": "integer",
+            "title": "Min N"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "consenting",
+          "participants",
+          "tests",
+          "min_n"
+        ],
+        "title": "CompareClubsOptionsOut"
+      },
+      "CompareClubsOut": {
+        "properties": {
+          "test": {
+            "type": "string",
+            "title": "Test"
+          },
+          "variable": {
+            "type": "string",
+            "title": "Variable"
+          },
+          "unit": {
+            "type": "string",
+            "title": "Unit"
+          },
+          "z_shown": {
+            "type": "boolean",
+            "title": "Z Shown"
+          },
+          "min_n": {
+            "type": "integer",
+            "title": "Min N"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/CompareClubRowOut"
+            },
+            "type": "array",
+            "title": "Rows"
+          }
+        },
+        "type": "object",
+        "required": [
+          "test",
+          "variable",
+          "unit",
+          "z_shown",
+          "min_n",
+          "rows"
+        ],
+        "title": "CompareClubsOut"
+      },
+      "CompareSessionRowOut": {
+        "properties": {
+          "athlete_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Athlete Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "age": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Age"
+          },
+          "before": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Before"
+          },
+          "after": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "After"
+          },
+          "diff": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Diff"
+          },
+          "verdict": {
+            "type": "string",
+            "enum": [
+              "better",
+              "worse",
+              "same",
+              "increased",
+              "decreased"
+            ],
+            "title": "Verdict"
+          }
+        },
+        "type": "object",
+        "required": [
+          "athlete_id",
+          "name",
+          "age",
+          "before",
+          "after",
+          "diff",
+          "verdict"
+        ],
+        "title": "CompareSessionRowOut"
+      },
+      "CompareSessionsIn": {
+        "properties": {
+          "before": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "maxItems": 200,
+            "minItems": 1,
+            "title": "Before"
+          },
+          "after": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "maxItems": 200,
+            "minItems": 1,
+            "title": "After"
+          },
+          "test": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Test"
+          },
+          "variable": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Variable"
+          },
+          "stats": {
+            "type": "boolean",
+            "title": "Stats",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "before",
+          "after",
+          "test",
+          "variable"
+        ],
+        "title": "CompareSessionsIn"
+      },
+      "CompareSessionsOptionsOut": {
+        "properties": {
+          "tests": {
+            "items": {
+              "$ref": "#/components/schemas/CompareTestOut"
+            },
+            "type": "array",
+            "title": "Tests"
+          }
+        },
+        "type": "object",
+        "required": [
+          "tests"
+        ],
+        "title": "CompareSessionsOptionsOut"
+      },
+      "CompareSessionsOut": {
+        "properties": {
+          "test": {
+            "type": "string",
+            "title": "Test"
+          },
+          "variable": {
+            "type": "string",
+            "title": "Variable"
+          },
+          "unit": {
+            "type": "string",
+            "title": "Unit"
+          },
+          "direction": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "lower_better",
+                  "higher_better"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Direction"
+          },
+          "young": {
+            "type": "boolean",
+            "title": "Young"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/CompareSessionRowOut"
+            },
+            "type": "array",
+            "title": "Rows"
+          },
+          "n": {
+            "type": "integer",
+            "title": "N"
+          },
+          "mean_diff": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mean Diff"
+          },
+          "stats": {
+            "$ref": "#/components/schemas/WilcoxonOut"
+          }
+        },
+        "type": "object",
+        "required": [
+          "test",
+          "variable",
+          "unit",
+          "direction",
+          "young",
+          "rows",
+          "n",
+          "mean_diff",
+          "stats"
+        ],
+        "title": "CompareSessionsOut"
+      },
+      "CompareSessionsSelectionIn": {
+        "properties": {
+          "before": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "maxItems": 200,
+            "minItems": 1,
+            "title": "Before"
+          },
+          "after": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "maxItems": 200,
+            "minItems": 1,
+            "title": "After"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "before",
+          "after"
+        ],
+        "title": "CompareSessionsSelectionIn"
+      },
+      "CompareTestOut": {
+        "properties": {
+          "test": {
+            "type": "string",
+            "title": "Test"
+          },
+          "variables": {
+            "items": {
+              "$ref": "#/components/schemas/CompareVariableOut"
+            },
+            "type": "array",
+            "title": "Variables"
+          }
+        },
+        "type": "object",
+        "required": [
+          "test",
+          "variables"
+        ],
+        "title": "CompareTestOut"
+      },
+      "CompareVariableOut": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "unit": {
+            "type": "string",
+            "title": "Unit"
+          },
+          "normed": {
+            "type": "boolean",
+            "title": "Normed"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "unit",
+          "normed"
+        ],
+        "title": "CompareVariableOut"
       },
       "CompositeOut": {
         "properties": {
@@ -5760,6 +7140,79 @@
           "distance"
         ],
         "title": "GroupDistanceOut"
+      },
+      "GroupSummaryOut": {
+        "properties": {
+          "n": {
+            "type": "integer",
+            "title": "N"
+          },
+          "mean": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mean"
+          },
+          "min": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Min"
+          },
+          "max": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max"
+          },
+          "p25": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "P25"
+          },
+          "p75": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "P75"
+          }
+        },
+        "type": "object",
+        "required": [
+          "n",
+          "mean",
+          "min",
+          "max",
+          "p25",
+          "p75"
+        ],
+        "title": "GroupSummaryOut"
       },
       "HTTPValidationError": {
         "properties": {
@@ -8062,6 +9515,124 @@
           "type"
         ],
         "title": "ValidationError"
+      },
+      "WilcoxonOut": {
+        "properties": {
+          "n": {
+            "type": "integer",
+            "title": "N"
+          },
+          "insufficient": {
+            "type": "boolean",
+            "title": "Insufficient"
+          },
+          "min_n": {
+            "type": "integer",
+            "title": "Min N"
+          },
+          "method": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "exact",
+                  "normal"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Method"
+          },
+          "w": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "W"
+          },
+          "w_plus": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "W Plus"
+          },
+          "w_minus": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "W Minus"
+          },
+          "p": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "P"
+          },
+          "r": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "R"
+          },
+          "effect": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "negligible",
+                  "small",
+                  "medium",
+                  "large"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Effect"
+          }
+        },
+        "type": "object",
+        "required": [
+          "n",
+          "insufficient",
+          "min_n",
+          "method",
+          "w",
+          "w_plus",
+          "w_minus",
+          "p",
+          "r",
+          "effect"
+        ],
+        "title": "WilcoxonOut",
+        "description": "Wilcoxon işaretli sıra testi; n = sıfırdan farklı fark sayısı. n < min_n ise yalnız tanımlayıcı."
       }
     }
   }

@@ -58,7 +58,8 @@
     "audit": "Prüfprotokoll",
     "settings": "Kontoeinstellungen",
     "primary": "Hauptnavigation",
-    "corrections": "Datenkorrektur"
+    "corrections": "Datenkorrektur",
+    "comparison": "Vergleich"
   },
   "roles": {
     "superadmin": "Systemadministrator",
@@ -328,7 +329,16 @@
     "corrections_same_athlete": "Der Eintrag gehört bereits dieser Person.",
     "corrections_athlete_not_found": "Zielperson nicht gefunden.",
     "corrections_mixed_clubs": "Die gewählten Einträge gehören zu verschiedenen Vereinen.",
-    "common_payload_too_large": "Die gesendeten Daten sind zu groß."
+    "common_payload_too_large": "Die gesendeten Daten sind zu groß.",
+    "comparison_unknown_athlete": "Eine der ausgewählten Personen gehört nicht zu diesem Verein.",
+    "comparison_unknown_session": "Eine der ausgewählten Sitzungen gehört nicht zu diesem Verein.",
+    "comparison_test_not_available": "Dieser Test ist für die Auswahl nicht verfügbar; bitte Auswahl aktualisieren.",
+    "comparison_variable_not_available": "Diese Variable hat keine numerischen Werte.",
+    "comparison_group_a_required": "Wählen Sie mindestens eine Person in Gruppe A.",
+    "comparison_same_session": "Vorher und Nachher müssen verschiedene Sitzungen sein.",
+    "comparison_no_consent": "Dieser Verein hat dem vereinsübergreifenden Vergleich nicht zugestimmt.",
+    "comparison_too_few_clubs": "Für den vereinsübergreifenden Vergleich ist die Zustimmung von mindestens zwei Vereinen nötig.",
+    "comparison_no_common_test": "Kein Test wurde in mindestens zwei zustimmenden Vereinen gemessen."
   },
   "workspace": {
     "label": "Arbeitsbereich (Verein)",
@@ -968,6 +978,141 @@
       "martial": "Kampfsport",
       "racket": "Rückschlagsportarten",
       "swimming": "Schwimmen"
+    }
+  },
+  "comparison": {
+    "title": "Vergleich",
+    "subtitle": "Werte desselben Tests zwischen Athletengruppen, Sitzungen und Vereinen.",
+    "tabs": {
+      "general": "Allgemein",
+      "sessions": "Zwischen Sitzungen",
+      "clubs": "Zwischen Vereinen"
+    },
+    "listSeparator": ", ",
+    "compare": "Vergleichen",
+    "stale": "Die Auswahl hat sich geändert; das Ergebnis unten ist veraltet. Zum Aktualisieren erneut auf Vergleichen klicken.",
+    "variable": "Variable",
+    "exportXlsx": "Tabelle als Excel herunterladen",
+    "exportCsv": "Als CSV herunterladen",
+    "pick": {
+      "search": "Suchen",
+      "searchPlaceholder": "Nach Namen suchen",
+      "selectAll": "Alle auswählen",
+      "selectAllHint": "Wählt alle sichtbaren (zur Suche passenden) Zeilen",
+      "clear": "Leeren",
+      "selected": "{count} ausgewählt",
+      "noMatch": "Keine Treffer."
+    },
+    "general": {
+      "groupA": "Athlet/innen wählen — Gruppe A",
+      "groupB": "Athlet/innen wählen — Gruppe B",
+      "groupBHint": "Bleibt das Feld leer, wird nur innerhalb von Gruppe A verglichen.",
+      "inBoth": "Dieselbe Person ist in beiden Gruppen ausgewählt: {names}. Sie geht in beide Gruppenmittelwerte ein.",
+      "sessions": "Sitzung",
+      "allSessions": "Alle Sitzungen",
+      "testLabel": "Test (gemeinsam für alle Ausgewählten)",
+      "noCommonTest": "Es gibt keinen Test, den alle Ausgewählten absolviert haben.",
+      "z": "Auch Z-Wert zeigen (Norm nach Alter und Geschlecht)",
+      "zHint": "Bei gemischtem Alter/Geschlecht Z aus der Normtabelle neben dem Rohwert. — ohne Norm.",
+      "needA": "Wählen Sie mindestens eine Person in Gruppe A und einen Test.",
+      "pending": "Zuerst Athlet/innen wählen, dann auf Vergleichen klicken.",
+      "mixed": "Alter und Geschlecht sind gemischt; es werden Rohwerte verglichen.",
+      "mixedZHint": "Den Z-Wert können Sie oben einschalten.",
+      "young": "Es gibt Kinder unter 11 Jahren: keine Rangfolge und keine Bezeichnung „besser / schlechter“; nur die Werte und die eigene Veränderung jeder Person.",
+      "unmeasured": "Keine Messung für diesen Test / diese Variable: {names}",
+      "empty": "Für diese Variable hat niemand aus der Auswahl eine Messung.",
+      "col": {
+        "group": "Gruppe",
+        "athlete": "Athlet/in",
+        "age": "Alter",
+        "sex": "Geschlecht",
+        "measuredOn": "Gemessen am",
+        "value": "Wert",
+        "z": "Z"
+      },
+      "groupLabel": "Gruppe {group}",
+      "summary": "n = {n} · Mittelwert {mean} · Spanne {min}–{max}",
+      "quartiles": "Quartile (P25–P75) {p25}–{p75}",
+      "noMeasurement": "{group}: keine Messungen.",
+      "noPercentile": "Eine Gruppe hat weniger als 20 Personen: keine Perzentile; Mittelwert und Spanne werden angegeben.",
+      "chartCaption": "Der Gruppenbuchstabe steht neben jedem Balken; gestrichelte Linie = Mittelwert A, gepunktete Linie = Mittelwert B.",
+      "rankedNote": "Die Reihenfolge folgt der Testrichtung (Bestes zuerst).",
+      "chartLabel": "{test} — {variable}: Werte der Athlet/innen",
+      "meanLine": "Mittelwert Gruppe {group} {mean}"
+    },
+    "sessions": {
+      "sessionSub": "{date} · {count} Athlet/innen",
+      "none": "Noch keine Sitzungen; erfassen Sie zuerst eine Messsitzung, um Sitzungen zu vergleichen.",
+      "before": "Sitzungen wählen — Vorher",
+      "after": "Sitzungen wählen — Nachher",
+      "same": "Dieselbe Sitzung ist auf beiden Seiten gewählt: {names}. Vorher und Nachher müssen verschieden sein.",
+      "testLabel": "Test (auf beiden Seiten gemessen)",
+      "stats": "Statistik anzeigen",
+      "statsHint": "n ≥ {n}: Wilcoxon-Vorzeichen-Rang-Test und Effektstärke.",
+      "needBoth": "Wählen Sie auf jeder Seite mindestens eine (verschiedene) Sitzung und einen gemeinsamen Test.",
+      "pending": "Zuerst Sitzungen wählen, dann auf Vergleichen klicken.",
+      "young": "Es gibt Kinder unter 11 Jahren: keine Rangfolge und keine Bezeichnung „besser / schlechter“; nur die Werte und die eigene Veränderung jeder Person.",
+      "empty": "Niemand hat auf beiden Seiten eine Messung für diese Variable.",
+      "col": {
+        "athlete": "Athlet/in",
+        "age": "Alter",
+        "before": "Vorher",
+        "after": "Nachher",
+        "diff": "Differenz",
+        "direction": "Richtung"
+      },
+      "verdict": {
+        "better": "besser",
+        "worse": "schlechter",
+        "same": "unverändert",
+        "increased": "gestiegen",
+        "decreased": "gesunken"
+      },
+      "chartLabel": "{test} — {variable}: Differenz zwischen Sitzungen",
+      "chartCaption": "Differenz = nachher − vorher. Die Richtung steht in Worten (✓ besser, ! schlechter; unter 11 und bei undefinierter Richtung nur ▲ gestiegen / ▼ gesunken); Farbe allein trägt keine Bedeutung.",
+      "meanDiff": "Mittlere Differenz {diff} · n = {n} Athlet/innen",
+      "insufficient": "Veränderte Athlet/innen {k} < {min}: nur deskriptiv; kein statistischer Test (Nulldifferenzen zählen nicht).",
+      "wilcoxon": "<b>Wilcoxon-Vorzeichen-Rang-Test</b> ({method}): n = {n}, W = {w}, {p} · Effektstärke (Rang-biseriale Korrelation für verbundene Stichproben) r = {r} ({effect})",
+      "method": {
+        "exact": "exakt",
+        "normal": "Normalapproximation"
+      },
+      "pBelow": "p < {limit}",
+      "pEquals": "p = {p}",
+      "effect": {
+        "negligible": "vernachlässigbar",
+        "small": "klein",
+        "medium": "mittel",
+        "large": "groß"
+      },
+      "statsNote": "Nulldifferenzen werden aus dem Test entfernt. r > 0: Nachher-Werte sind größer; die günstige Richtung des Tests steht in der Spalte Richtung."
+    },
+    "clubs": {
+      "clubN": "Verein {n}",
+      "about": "Nur zusammengefasste Werte: je Verein die letzte Messung pro Person; Anzahl und Mittelwert je Zelle Altersband × Geschlecht. Zellen mit weniger als {n} Personen zeigen keinen Wert; Minimum und Maximum werden nie gezeigt (sie sind der Wert einer einzelnen Person); Quartile erst ab 20 Personen. Zeilen sind nach Verein geordnet, nicht nach Leistung. Keine Namen; nur Vereine, die dem Vergleich zugestimmt haben, nehmen teil.",
+      "noConsent": "Dieser Verein hat dem vereinsübergreifenden Vergleich nicht zugestimmt; daher werden auch die Werte der anderen nicht gezeigt. Die Zustimmung wird in den Vereinsdaten gesetzt (Systemverwaltung).",
+      "tooFew": "Für den vereinsübergreifenden Vergleich ist die Zustimmung von mindestens zwei Vereinen nötig (derzeit {count}). Die Zustimmung wird in den Vereinsdaten gesetzt (Systemverwaltung).",
+      "participants": "Teilnehmende Vereine: {list}",
+      "noCommonTest": "Kein Test wurde in mindestens zwei zustimmenden Vereinen gemessen.",
+      "testLabel": "Test (in mindestens zwei Vereinen gemessen)",
+      "z": "Als Z-Wert zeigen",
+      "zHint": "Z jeder Person aus der Norm für Alter und Geschlecht am Messtag; die Zelle zeigt den mittleren Z-Wert (mindestens {n} Personen).",
+      "pending": "Test und Variable wählen, dann auf Vergleichen klicken.",
+      "empty": "Keine Messungen mit bekanntem Alter und Geschlecht für diese Variable.",
+      "ageNote": "Die Altersverteilung innerhalb eines Bandes unterscheidet sich zwischen Vereinen; Rohmittelwerte zusammen mit dem mittleren Alter lesen.",
+      "col": {
+        "band": "Altersband",
+        "sex": "Geschlecht",
+        "club": "Verein",
+        "n": "n",
+        "meanAge": "Mittl. Alter",
+        "mean": "Mittelwert",
+        "meanZ": "Mittl. Z",
+        "p25": "P25",
+        "p75": "P75",
+        "note": "Hinweis"
+      },
+      "insufficient": "unzureichend (n < {n})"
     }
   }
 }

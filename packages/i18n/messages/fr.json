@@ -58,7 +58,8 @@
     "audit": "Journal d'audit",
     "settings": "Paramètres du compte",
     "primary": "Navigation principale",
-    "corrections": "Correction des données"
+    "corrections": "Correction des données",
+    "comparison": "Comparaison"
   },
   "roles": {
     "superadmin": "Administrateur système",
@@ -328,7 +329,16 @@
     "corrections_same_athlete": "L'enregistrement appartient déjà à cet athlète.",
     "corrections_athlete_not_found": "Athlète cible introuvable.",
     "corrections_mixed_clubs": "Les enregistrements choisis appartiennent à des clubs différents.",
-    "common_payload_too_large": "Les données envoyées sont trop volumineuses."
+    "common_payload_too_large": "Les données envoyées sont trop volumineuses.",
+    "comparison_unknown_athlete": "L’un des athlètes sélectionnés n’appartient pas à ce club.",
+    "comparison_unknown_session": "L’une des séances sélectionnées n’appartient pas à ce club.",
+    "comparison_test_not_available": "Ce test n’est pas disponible pour cette sélection ; actualisez votre choix.",
+    "comparison_variable_not_available": "Cette variable n’a pas de valeurs numériques.",
+    "comparison_group_a_required": "Sélectionnez au moins un athlète dans le groupe A.",
+    "comparison_same_session": "Avant et Après doivent être des séances différentes.",
+    "comparison_no_consent": "Ce club n’a pas consenti à la comparaison entre clubs.",
+    "comparison_too_few_clubs": "La comparaison entre clubs nécessite le consentement d’au moins deux clubs.",
+    "comparison_no_common_test": "Aucun test n’a été mesuré dans au moins deux clubs consentants."
   },
   "workspace": {
     "label": "Espace de travail (club)",
@@ -968,6 +978,141 @@
       "martial": "Sports de combat",
       "racket": "Sports de raquette",
       "swimming": "Natation"
+    }
+  },
+  "comparison": {
+    "title": "Comparaison",
+    "subtitle": "Valeurs d’un même test entre groupes d’athlètes, séances et clubs.",
+    "tabs": {
+      "general": "Général",
+      "sessions": "Entre séances",
+      "clubs": "Entre clubs"
+    },
+    "listSeparator": ", ",
+    "compare": "Comparer",
+    "stale": "La sélection a changé ; le résultat ci-dessous n’est plus à jour. Cliquez à nouveau sur Comparer pour l’actualiser.",
+    "variable": "Variable",
+    "exportXlsx": "Télécharger le tableau (Excel)",
+    "exportCsv": "Télécharger en CSV",
+    "pick": {
+      "search": "Rechercher",
+      "searchPlaceholder": "Rechercher par nom",
+      "selectAll": "Tout sélectionner",
+      "selectAllHint": "Sélectionne toutes les lignes visibles (correspondant à la recherche)",
+      "clear": "Effacer",
+      "selected": "{count} sélectionné(s)",
+      "noMatch": "Aucun résultat."
+    },
+    "general": {
+      "groupA": "Choisir des athlètes — Groupe A",
+      "groupB": "Choisir des athlètes — Groupe B",
+      "groupBHint": "S’il reste vide, la comparaison se fait uniquement entre les athlètes de A.",
+      "inBoth": "Le même athlète est sélectionné dans les deux groupes : {names}. Il compte dans les deux moyennes.",
+      "sessions": "Séance",
+      "allSessions": "Toutes les séances",
+      "testLabel": "Test (commun à tous les athlètes sélectionnés)",
+      "noCommonTest": "Aucun test n’a été passé par tous les athlètes sélectionnés.",
+      "z": "Afficher aussi le score Z (norme selon l’âge et le sexe)",
+      "zHint": "Âges/sexes mélangés : Z selon la table de normes à côté de la valeur brute. — sans norme.",
+      "needA": "Sélectionnez au moins un athlète dans le groupe A et un test.",
+      "pending": "Choisissez d’abord des athlètes, puis cliquez sur Comparer.",
+      "mixed": "Âges et sexes mélangés ; ce sont les valeurs brutes qui sont comparées.",
+      "mixedZHint": "Vous pouvez activer le score Z ci-dessus.",
+      "young": "Il y a des athlètes de moins de 11 ans : ni classement ni mention « meilleur / moins bon » ; seulement les valeurs et l’évolution propre de chacun.",
+      "unmeasured": "Aucune mesure pour ce test / cette variable : {names}",
+      "empty": "Aucun des athlètes sélectionnés n’a de mesure pour cette variable.",
+      "col": {
+        "group": "Groupe",
+        "athlete": "Athlète",
+        "age": "Âge",
+        "sex": "Sexe",
+        "measuredOn": "Mesuré le",
+        "value": "Valeur",
+        "z": "Z"
+      },
+      "groupLabel": "Groupe {group}",
+      "summary": "n = {n} · moyenne {mean} · étendue {min}–{max}",
+      "quartiles": "quartiles (P25–P75) {p25}–{p75}",
+      "noMeasurement": "{group} : aucune mesure.",
+      "noPercentile": "Un groupe compte moins de 20 athlètes : pas de percentiles ; moyenne et étendue sont indiquées.",
+      "chartCaption": "La lettre du groupe est écrite à côté de chaque barre ; trait tireté = moyenne A, trait pointillé = moyenne B.",
+      "rankedNote": "L’ordre suit le sens du test (le meilleur d’abord).",
+      "chartLabel": "{test} — {variable} : valeurs des athlètes",
+      "meanLine": "Moyenne du groupe {group} {mean}"
+    },
+    "sessions": {
+      "sessionSub": "{date} · {count} athlètes",
+      "none": "Aucune séance pour l’instant ; enregistrez d’abord une séance de mesure pour comparer des séances.",
+      "before": "Choisir des séances — Avant",
+      "after": "Choisir des séances — Après",
+      "same": "La même séance est choisie des deux côtés : {names}. Avant et Après doivent être différentes.",
+      "testLabel": "Test (mesuré des deux côtés)",
+      "stats": "Afficher les statistiques",
+      "statsHint": "n ≥ {n} : test de Wilcoxon des rangs signés et taille d’effet.",
+      "needBoth": "Choisissez au moins une séance (différente) de chaque côté et un test commun.",
+      "pending": "Choisissez d’abord des séances, puis cliquez sur Comparer.",
+      "young": "Il y a des athlètes de moins de 11 ans : ni classement ni mention « meilleur / moins bon » ; seulement les valeurs et l’évolution propre de chacun.",
+      "empty": "Aucun athlète n’a de mesure pour cette variable des deux côtés.",
+      "col": {
+        "athlete": "Athlète",
+        "age": "Âge",
+        "before": "Avant",
+        "after": "Après",
+        "diff": "Différence",
+        "direction": "Sens"
+      },
+      "verdict": {
+        "better": "meilleur",
+        "worse": "moins bon",
+        "same": "inchangé",
+        "increased": "en hausse",
+        "decreased": "en baisse"
+      },
+      "chartLabel": "{test} — {variable} : différence entre séances",
+      "chartCaption": "Différence = après − avant. Le sens est écrit en toutes lettres (✓ meilleur, ! moins bon ; avant 11 ans et quand le sens n’est pas défini, seulement ▲ en hausse / ▼ en baisse) ; la couleur seule ne porte aucun sens.",
+      "meanDiff": "Différence moyenne {diff} · n = {n} athlètes",
+      "insufficient": "Athlètes ayant changé {k} < {min} : descriptif uniquement ; aucun test statistique (les différences nulles ne comptent pas).",
+      "wilcoxon": "<b>Test de Wilcoxon des rangs signés</b> ({method}) : n = {n}, W = {w}, {p} · taille d’effet (corrélation bisériale de rang appariée) r = {r} ({effect})",
+      "method": {
+        "exact": "exacte",
+        "normal": "approximation normale"
+      },
+      "pBelow": "p < {limit}",
+      "pEquals": "p = {p}",
+      "effect": {
+        "negligible": "négligeable",
+        "small": "faible",
+        "medium": "moyen",
+        "large": "fort"
+      },
+      "statsNote": "Les différences nulles sont exclues du test. r > 0 : les valeurs « après » sont plus grandes ; pour le bon sens du test, voir la colonne Sens."
+    },
+    "clubs": {
+      "clubN": "Club {n}",
+      "about": "Valeurs agrégées uniquement : dans chaque club, la dernière mesure par athlète ; effectif et moyenne par cellule tranche d’âge × sexe. Les cellules de moins de {n} athlètes n’affichent pas de valeur ; minimum et maximum ne sont jamais affichés (c’est la valeur d’un seul athlète) ; quartiles seulement à partir de 20 athlètes. Les lignes sont classées par club, pas par performance. Aucun nom ; seuls les clubs ayant consenti à la comparaison participent.",
+      "noConsent": "Ce club n’a pas consenti à la comparaison entre clubs ; les valeurs des autres ne sont donc pas affichées non plus. Le consentement se règle dans les informations du club (administration).",
+      "tooFew": "La comparaison entre clubs nécessite le consentement d’au moins deux clubs (actuellement {count}). Le consentement se règle dans les informations du club (administration).",
+      "participants": "Clubs participants : {list}",
+      "noCommonTest": "Aucun test n’a été mesuré dans au moins deux clubs consentants.",
+      "testLabel": "Test (mesuré dans au moins deux clubs)",
+      "z": "Afficher en score Z",
+      "zHint": "Z de chaque athlète selon la norme de son âge et de son sexe le jour de la mesure ; la cellule montre le Z moyen (au moins {n} athlètes).",
+      "pending": "Choisissez un test et une variable, puis cliquez sur Comparer.",
+      "empty": "Aucune mesure avec âge et sexe connus pour cette variable.",
+      "ageNote": "La répartition des âges dans une tranche varie d’un club à l’autre ; lisez les moyennes brutes avec l’âge moyen.",
+      "col": {
+        "band": "Tranche d’âge",
+        "sex": "Sexe",
+        "club": "Club",
+        "n": "n",
+        "meanAge": "Âge moyen",
+        "mean": "Moyenne",
+        "meanZ": "Z moyen",
+        "p25": "P25",
+        "p75": "P75",
+        "note": "Remarque"
+      },
+      "insufficient": "insuffisant (n < {n})"
     }
   }
 }

@@ -80,6 +80,29 @@ export type SportGroupCode = S["GroupDistanceOut"]["group"];
 export type PositionCode = NonNullable<Peers["position"]>;
 export type Locale = Me["preferred_locale"];
 
+// Faz 3: karşılaştırma
+export type CompareTest = S["CompareTestOut"];
+export type CompareVariable = S["CompareVariableOut"];
+export type CompareAthletesSelection = S["CompareAthletesSelectionIn"];
+export type CompareAthletesInput = S["CompareAthletesIn"];
+export type CompareAthletesOptions = S["CompareAthletesOptionsOut"];
+export type CompareAthletes = S["CompareAthletesOut"];
+export type CompareAthleteRow = S["CompareAthleteRowOut"];
+export type GroupSummary = S["GroupSummaryOut"];
+export type CompareSessionsSelection = S["CompareSessionsSelectionIn"];
+export type CompareSessionsInput = S["CompareSessionsIn"];
+export type CompareSessionsOptions = S["CompareSessionsOptionsOut"];
+export type CompareSessions = S["CompareSessionsOut"];
+export type CompareSessionRow = S["CompareSessionRowOut"];
+export type Wilcoxon = S["WilcoxonOut"];
+export type CompareClubsInput = S["CompareClubsIn"];
+export type CompareClubsOptions = S["CompareClubsOptionsOut"];
+export type CompareClubs = S["CompareClubsOut"];
+export type CompareClubRow = S["CompareClubRowOut"];
+export type ClubLabel = S["ClubLabelOut"];
+export type ExportFormat = "xlsx" | "csv";
+export type DownloadedFile = { blob: Blob; filename: string };
+
 export type FieldError = { field: string; type: string };
 
 /** API hatası: `code` kullanıcıya gösterilecek metnin çeviri anahtarıdır. */
@@ -126,7 +149,7 @@ export function createApiClient(opts: ClientOptions) {
   const doFetch = opts.fetch ?? globalThis.fetch.bind(globalThis);
   const base = opts.baseUrl.replace(/\/$/, "");
 
-  async function request<T>(method: string, path: string, init: { body?: unknown; query?: Query } = {}): Promise<T> {
+  async function send(method: string, path: string, init: { body?: unknown; query?: Query }, accept: string): Promise<Response> {
     let url = `${base}${path}`;
     if (init.query) {
       const qs = new URLSearchParams();
@@ -134,7 +157,7 @@ export function createApiClient(opts: ClientOptions) {
       const s = qs.toString();
       if (s) url += `?${s}`;
     }
-    const headers: Record<string, string> = { Accept: "application/json", ...(await opts.headers?.()) };
+    const headers: Record<string, string> = { Accept: accept, ...(await opts.headers?.()) };
     if (init.body !== undefined) headers["Content-Type"] = "application/json";
     if (opts.auth.kind === "bearer") {
       const token = opts.auth.getToken();
@@ -144,9 +167,8 @@ export function createApiClient(opts: ClientOptions) {
       if (csrf) headers["X-CSRF-Token"] = csrf;
     }
 
-    let res: Response;
     try {
-      res = await doFetch(url, {
+      return await doFetch(url, {
         method,
         headers,
         body: init.body === undefined ? undefined : JSON.stringify(init.body),
@@ -156,7 +178,23 @@ export function createApiClient(opts: ClientOptions) {
     } catch (e) {
       throw new ApiError(0, "common.network", e instanceof Error ? e.message : "Network error");
     }
+  }
 
+  async function fail(res: Response, text: string): Promise<never> {
+    let data: unknown = null;
+    try {
+      data = text ? JSON.parse(text) : null;
+    } catch {
+      data = null;
+    }
+    const err = (data as { error?: { code?: string; message?: string; details?: Record<string, unknown>; request_id?: string } } | null)?.error;
+    // Hatalı e-posta/parola da 401'dir ama oturum düşmesi değildir: onu çağırana bırak.
+    if (res.status === 401 && err?.code !== "auth.invalid_credentials") opts.onUnauthorized?.();
+    throw new ApiError(res.status, err?.code ?? "common.http_error", err?.message ?? res.statusText, err?.details ?? {}, err?.request_id ?? "");
+  }
+
+  async function request<T>(method: string, path: string, init: { body?: unknown; query?: Query } = {}): Promise<T> {
+    const res = await send(method, path, init, "application/json");
     if (res.status === 204) return undefined as T;
     const text = await res.text();
     let data: unknown = null;
@@ -167,19 +205,24 @@ export function createApiClient(opts: ClientOptions) {
         data = null;
       }
     }
-    if (!res.ok) {
-      const err = (data as { error?: { code?: string; message?: string; details?: Record<string, unknown>; request_id?: string } } | null)?.error;
-      // Hatalı e-posta/parola da 401'dir ama oturum düşmesi değildir: onu çağırana bırak.
-      if (res.status === 401 && err?.code !== "auth.invalid_credentials") opts.onUnauthorized?.();
-      throw new ApiError(res.status, err?.code ?? "common.http_error", err?.message ?? res.statusText, err?.details ?? {}, err?.request_id ?? "");
-    }
+    if (!res.ok) return fail(res, text);
     return data as T;
+  }
+
+  /** Dosya yanıtı (Excel, CSV, PDF): içerik + sunucunun verdiği dosya adı. */
+  async function download(method: string, path: string, init: { body?: unknown; query?: Query } = {}): Promise<DownloadedFile> {
+    const res = await send(method, path, init, "*/*");
+    if (!res.ok) return fail(res, await res.text());
+    const cd = res.headers.get("Content-Disposition") ?? "";
+    const filename = /filename="([^"]+)"/.exec(cd)?.[1] ?? "download";
+    return { blob: await res.blob(), filename };
   }
 
   const enc = encodeURIComponent;
 
   return {
     request,
+    download,
     auth: {
       login: (email: string, password: string, client: "web" | "mobile" = "web") =>
         request<LoginResult>("POST", "/api/v1/auth/login", { body: { email, password, client } }),
@@ -270,6 +313,24 @@ export function createApiClient(opts: ClientOptions) {
         request<CorrectionDone>("POST", "/api/v1/results/restore", { body: { result_ids, note } }),
       changeLog: (clubId: string, query: { result_id?: string; before_id?: number; limit?: number } = {}) =>
         request<ChangeLogEntry[]>("GET", `/api/v1/clubs/${enc(clubId)}/change-log`, { query }),
+    },
+    comparison: {
+      athletesOptions: (clubId: string, body: CompareAthletesSelection) =>
+        request<CompareAthletesOptions>("POST", `/api/v1/clubs/${enc(clubId)}/comparison/athletes/options`, { body }),
+      athletes: (clubId: string, body: CompareAthletesInput) =>
+        request<CompareAthletes>("POST", `/api/v1/clubs/${enc(clubId)}/comparison/athletes`, { body }),
+      athletesExport: (clubId: string, body: CompareAthletesInput, format: ExportFormat, lang?: Locale) =>
+        download("POST", `/api/v1/clubs/${enc(clubId)}/comparison/athletes/export`, { body, query: { format, lang } }),
+      sessionsOptions: (clubId: string, body: CompareSessionsSelection) =>
+        request<CompareSessionsOptions>("POST", `/api/v1/clubs/${enc(clubId)}/comparison/sessions/options`, { body }),
+      sessions: (clubId: string, body: CompareSessionsInput) =>
+        request<CompareSessions>("POST", `/api/v1/clubs/${enc(clubId)}/comparison/sessions`, { body }),
+      sessionsExport: (clubId: string, body: CompareSessionsInput, format: ExportFormat, lang?: Locale) =>
+        download("POST", `/api/v1/clubs/${enc(clubId)}/comparison/sessions/export`, { body, query: { format, lang } }),
+      clubsOptions: (clubId: string) =>
+        request<CompareClubsOptions>("GET", `/api/v1/clubs/${enc(clubId)}/comparison/clubs/options`),
+      clubs: (clubId: string, body: CompareClubsInput) =>
+        request<CompareClubs>("POST", `/api/v1/clubs/${enc(clubId)}/comparison/clubs`, { body }),
     },
   };
 }

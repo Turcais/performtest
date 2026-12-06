@@ -191,5 +191,67 @@
     "adet": "uds.",
     "m/sn": "m/s",
     "km/sa": "km/h"
+  },
+  "comparison": {
+    "columns": {
+      "athlete": "Deportista",
+      "group": "Grupo",
+      "age": "Edad",
+      "sex": "Sexo",
+      "test": "Prueba",
+      "variable": "Variable",
+      "unit": "Unidad",
+      "measuredOn": "Fecha de medición",
+      "session": "Sesión",
+      "value": "Valor",
+      "z": "Z",
+      "n": "n",
+      "mean": "Media",
+      "min": "Mínimo",
+      "max": "Máximo",
+      "p25": "P25",
+      "p75": "P75",
+      "beforeSession": "Sesión antes",
+      "afterSession": "Sesión después",
+      "before": "Antes",
+      "after": "Después",
+      "diff": "Diferencia",
+      "direction": "Dirección",
+      "method": "Método",
+      "w": "W",
+      "p": "p",
+      "effectR": "Tamaño del efecto r",
+      "effect": "Efecto",
+      "note": "Nota",
+      "pWilcoxon": "p (Wilcoxon)"
+    },
+    "sheets": {
+      "results": "Resultados",
+      "groups": "Resumen de grupos",
+      "stats": "Estadística"
+    },
+    "verdict": {
+      "better": "mejor",
+      "worse": "peor",
+      "same": "sin cambios",
+      "increased": "aumentó",
+      "decreased": "disminuyó"
+    },
+    "sex": {
+      "female": "Femenino",
+      "male": "Masculino"
+    },
+    "effect": {
+      "negligible": "despreciable",
+      "small": "pequeño",
+      "medium": "mediano",
+      "large": "grande"
+    },
+    "method": {
+      "exact": "exacto",
+      "normal": "aproximación normal"
+    },
+    "wilcoxon": "Wilcoxon de rangos con signo",
+    "insufficient": "deportistas que cambiaron {k} < {min}: solo descriptivo; no se realizó la prueba"
   }
 }
