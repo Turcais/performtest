@@ -11,6 +11,7 @@ import { Input, Select } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
 import { useApiErrorToast } from "@/lib/use-api-error";
 import { cn } from "@/lib/cn";
+import { saveFile } from "@/lib/save-file";
 
 /** Yön simgeleri (eski KARS_YON_ISARETI): renk tek başına anlam taşımaz, simge + sözcük birlikte. */
 export const VERDICT_MARK = { better: "✓", worse: "!", same: "=", increased: "▲", decreased: "▼" } as const;
@@ -147,15 +148,7 @@ export function ExportButtons({ run }: { run: (format: ExportFormat, lang: Local
   const go = async (f: ExportFormat) => {
     setBusy(f);
     try {
-      const { blob, filename } = await run(f, locale);
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = filename;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      saveFile(await run(f, locale));
     } catch (e) {
       onError(e);
     } finally {

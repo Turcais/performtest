@@ -30,7 +30,7 @@ from ..errors import ApiError, not_found
 from ..models import Athlete, Club, ClubRole, Guardianship
 from ..reports import pdf
 from ..reports.messages import DEFAULT_LOCALE, LOCALES, Messages
-from ..reports.parent import parent_report_html
+from ..reports.parent import parent_report_html, rebrand
 
 router = APIRouter(prefix="/api/v1", tags=["reports"])
 
@@ -126,7 +126,7 @@ def coach_report(athlete_id: uuid.UUID, request: Request, principal: CurrentPrin
     if not principal.has_club_role(athlete.club_id, ClubRole.COACH):
         raise deny(request, principal, "club_role_required:coach", athlete.club_id)
     v = report_data(load_club_data(db, athlete.club_id), athlete.id)
-    return report_response(load("raporlar").antrenor_raporu_html(v), "tr", format,
+    return report_response(rebrand(load("raporlar").antrenor_raporu_html(v)), "tr", format,
                            ("Antrenor_raporu", athlete.first_name, athlete.last_name))
 
 
@@ -148,4 +148,4 @@ def club_report(
         df["Tarih_dt"] = pd.to_datetime(df["Tarih"], format="%d.%m.%Y", errors="coerce")
     bilgi = {"ad": club.name, "sehir": club.city or ""}
     html = load("kulup_raporu").kulup_raporu_html(bilgi, data.sporcular, df, sporcu_listesi=roster)
-    return report_response(html, "tr", format, ("Kulup_raporu", club.name))
+    return report_response(rebrand(html), "tr", format, ("Kulup_raporu", club.name))

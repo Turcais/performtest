@@ -218,11 +218,20 @@ export function createApiClient(opts: ClientOptions) {
     return { blob: await res.blob(), filename };
   }
 
+  /** Metin yanıtı (rapor HTML'i): kendi başına bir belge, iframe'de yalıtılmış gösterilir. */
+  async function text(method: string, path: string, init: { body?: unknown; query?: Query } = {}): Promise<string> {
+    const res = await send(method, path, init, "text/html");
+    const body = await res.text();
+    if (!res.ok) return fail(res, body);
+    return body;
+  }
+
   const enc = encodeURIComponent;
 
   return {
     request,
     download,
+    text,
     auth: {
       login: (email: string, password: string, client: "web" | "mobile" = "web") =>
         request<LoginResult>("POST", "/api/v1/auth/login", { body: { email, password, client } }),
@@ -313,6 +322,20 @@ export function createApiClient(opts: ClientOptions) {
         request<CorrectionDone>("POST", "/api/v1/results/restore", { body: { result_ids, note } }),
       changeLog: (clubId: string, query: { result_id?: string; before_id?: number; limit?: number } = {}) =>
         request<ChangeLogEntry[]>("GET", `/api/v1/clubs/${enc(clubId)}/change-log`, { query }),
+    },
+    reports: {
+      /** Veli raporu (7 dil). Antrenör ve kulüp raporu şimdilik Türkçe (eski motorun aynısı). */
+      parent: (athleteId: string, lang?: Locale) =>
+        text("GET", `/api/v1/athletes/${enc(athleteId)}/reports/parent`, { query: { lang } }),
+      parentPdf: (athleteId: string, lang?: Locale) =>
+        download("GET", `/api/v1/athletes/${enc(athleteId)}/reports/parent`, { query: { lang, format: "pdf" } }),
+      coach: (athleteId: string) => text("GET", `/api/v1/athletes/${enc(athleteId)}/reports/coach`),
+      coachPdf: (athleteId: string) =>
+        download("GET", `/api/v1/athletes/${enc(athleteId)}/reports/coach`, { query: { format: "pdf" } }),
+      club: (clubId: string, roster = false) =>
+        text("GET", `/api/v1/clubs/${enc(clubId)}/reports/club`, { query: { roster } }),
+      clubPdf: (clubId: string, roster = false) =>
+        download("GET", `/api/v1/clubs/${enc(clubId)}/reports/club`, { query: { roster, format: "pdf" } }),
     },
     comparison: {
       athletesOptions: (clubId: string, body: CompareAthletesSelection) =>

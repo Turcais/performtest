@@ -68,6 +68,9 @@ const KNOWN = new Set([
   "corrections.athlete_not_found",
   "corrections.mixed_clubs",
   "common.payload_too_large",
+  "pdf.unavailable",
+  "pdf.busy",
+  "pdf.failed",
 ]);
 
 export function errorKey(e: unknown): string {

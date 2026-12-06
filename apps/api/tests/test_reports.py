@@ -251,6 +251,11 @@ def test_coach_and_club_reports(reg_club):
     assert club.status_code == 200 and "Regresyon — Kulüp raporu" in club.text
     assert "Can B" not in club.text  # sporcu adı yalnız ekte
     assert "Can B" in coach.get(f"/api/v1/clubs/{ids['club']}/reports/club", params={"roster": True}).text
+    # Başlıkta eski "Ölçüt" kimliği yerine Performetre kimliği (içerik eski motorun aynısı)
+    from performetre_api.engine import load
+    from performetre_api.reports.parent import brand_html
+    for page in (r.text, club.text):
+        assert brand_html("tr") in page and load("tema").kimlik_html() not in page
 
 
 # ── PDF (sunucuda başsız Chromium) ──────────────────────────────────────────

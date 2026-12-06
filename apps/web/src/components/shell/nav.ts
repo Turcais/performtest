@@ -31,7 +31,7 @@ export const workNav: NavItem[] = [
   { href: "/corrections", key: "corrections", icon: FilePen, staff: true },
   { href: "/results", key: "results", icon: BarChart3, staff: true },
   { href: "/comparison", key: "comparison", icon: GitCompareArrows, staff: true },
-  { href: "/reports", key: "reports", icon: FileText, phase: 3 },
+  { href: "/reports", key: "reports", icon: FileText },
 ];
 
 export const adminNav: NavItem[] = [

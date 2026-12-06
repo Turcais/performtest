@@ -338,7 +338,10 @@
     "comparison_same_session": "Avant et Après doivent être des séances différentes.",
     "comparison_no_consent": "Ce club n’a pas consenti à la comparaison entre clubs.",
     "comparison_too_few_clubs": "La comparaison entre clubs nécessite le consentement d’au moins deux clubs.",
-    "comparison_no_common_test": "Aucun test n’a été mesuré dans au moins deux clubs consentants."
+    "comparison_no_common_test": "Aucun test n’a été mesuré dans au moins deux clubs consentants.",
+    "pdf_unavailable": "Le PDF ne peut pas être créé pour le moment. Vous pouvez consulter le rapport à l'écran ; réessayez dans un instant.",
+    "pdf_busy": "Le serveur prépare d'autres PDF. Réessayez dans quelques secondes.",
+    "pdf_failed": "Le PDF n'a pas pu être préparé. Réessayez ; si le problème persiste, prévenez votre administrateur."
   },
   "workspace": {
     "label": "Espace de travail (club)",
@@ -1114,5 +1117,35 @@
       },
       "insufficient": "insuffisant (n < {n})"
     }
+  },
+  "reports": {
+    "title": "Rapports",
+    "subtitle": "Consultez les rapports parent, entraîneur et club, et téléchargez-les en PDF A4.",
+    "parentSubtitle": "Le rapport du sportif lié à votre compte. Consultez-le dans la langue de votre choix et téléchargez-le en PDF.",
+    "tabsLabel": "Type de rapport",
+    "tabs": {
+      "parent": "Rapport parent",
+      "coach": "Rapport entraîneur",
+      "club": "Rapport du club"
+    },
+    "about": {
+      "parent": "Un rapport simple pour les familles : position dans les fourchettes, points forts et découverte des sports. Aucun autre sportif n'est nommé.",
+      "coach": "Rapport technique : scores Z, percentiles, distances aux groupes de sports et notes de méthode.",
+      "club": "Synthèse du club : effectifs et répartitions. Les noms n'apparaissent que si la liste en annexe est choisie ; ni valeurs ni classement."
+    },
+    "athlete": "Sportif",
+    "noAthletes": "Ce club n'a pas encore de sportifs.",
+    "language": "Langue du rapport",
+    "languageHint": "Le rapport parent est rédigé dans la langue choisie ; les noms des tests restent dans la langue du catalogue.",
+    "roster": "Ajouter la liste des sportifs en annexe",
+    "rosterHint": "Nom, âge, sexe et séances de mesure. Ni valeurs ni classement.",
+    "turkishOnly": "Ce rapport n'est pour l'instant disponible qu'en turc.",
+    "frameTitle": "Aperçu — {report} : {name}",
+    "downloadPdf": "Télécharger en PDF (A4)",
+    "preparingPdf": "Préparation du PDF…",
+    "previewNote": "L'aperçu a le même contenu que la page PDF.",
+    "loadFailed": "Le rapport n'a pas pu être chargé.",
+    "retry": "Réessayer",
+    "parentNone": "Aucun sportif n'est lié à votre compte. Contactez l'administrateur de votre club."
   }
 }

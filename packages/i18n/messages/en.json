@@ -338,7 +338,10 @@
     "comparison_same_session": "Before and After must be different sessions.",
     "comparison_no_consent": "This club has not consented to cross-club comparison.",
     "comparison_too_few_clubs": "Cross-club comparison needs consent from at least two clubs.",
-    "comparison_no_common_test": "No test has been measured in at least two consenting clubs."
+    "comparison_no_common_test": "No test has been measured in at least two consenting clubs.",
+    "pdf_unavailable": "The PDF can't be created right now. You can view the report on screen; please try again shortly.",
+    "pdf_busy": "The server is preparing other PDFs. Please try again in a few seconds.",
+    "pdf_failed": "The PDF couldn't be prepared. Try again; if it keeps happening, tell your administrator."
   },
   "workspace": {
     "label": "Workspace (club)",
@@ -1114,5 +1117,35 @@
       },
       "insufficient": "insufficient (n < {n})"
     }
+  },
+  "reports": {
+    "title": "Reports",
+    "subtitle": "View parent, coach and club reports and download them as A4 PDFs.",
+    "parentSubtitle": "The report for the athlete linked to your account. View it in the language you prefer and download it as a PDF.",
+    "tabsLabel": "Report type",
+    "tabs": {
+      "parent": "Parent report",
+      "coach": "Coach report",
+      "club": "Club report"
+    },
+    "about": {
+      "parent": "A plain-language report for families: position in ranges, strengths and sport discovery. No other athlete is named.",
+      "coach": "Technical report: Z-scores, percentiles, sport-group distances and method notes.",
+      "club": "Club summary: counts and distributions. Athlete names appear only if the appendix list is chosen; no values or rankings."
+    },
+    "athlete": "Athlete",
+    "noAthletes": "This club has no athletes yet.",
+    "language": "Report language",
+    "languageHint": "The parent report is written in the chosen language; test names stay in the catalogue's language.",
+    "roster": "Add the athlete list as an appendix",
+    "rosterHint": "Name, age, sex and the sessions they were measured in. No values or rankings.",
+    "turkishOnly": "This report is currently available in Turkish only.",
+    "frameTitle": "{report} preview: {name}",
+    "downloadPdf": "Download PDF (A4)",
+    "preparingPdf": "Preparing PDF…",
+    "previewNote": "The preview has the same content as the PDF page.",
+    "loadFailed": "The report couldn't be loaded.",
+    "retry": "Try again",
+    "parentNone": "No athlete is linked to your account. Please contact your club's administrator."
   }
 }

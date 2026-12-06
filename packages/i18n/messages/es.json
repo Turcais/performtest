@@ -338,7 +338,10 @@
     "comparison_same_session": "Antes y Después deben ser sesiones distintas.",
     "comparison_no_consent": "Este club no ha dado su consentimiento para la comparación entre clubes.",
     "comparison_too_few_clubs": "La comparación entre clubes requiere el consentimiento de al menos dos clubes.",
-    "comparison_no_common_test": "Ninguna prueba se ha medido en al menos dos clubes que dieron su consentimiento."
+    "comparison_no_common_test": "Ninguna prueba se ha medido en al menos dos clubes que dieron su consentimiento.",
+    "pdf_unavailable": "Ahora no se puede crear el PDF. Puede ver el informe en pantalla; inténtelo de nuevo en un momento.",
+    "pdf_busy": "El servidor está preparando otros PDF. Inténtelo de nuevo en unos segundos.",
+    "pdf_failed": "No se pudo preparar el PDF. Inténtelo de nuevo; si sigue ocurriendo, avise a su administrador."
   },
   "workspace": {
     "label": "Espacio de trabajo (club)",
@@ -1114,5 +1117,35 @@
       },
       "insufficient": "insuficiente (n < {n})"
     }
+  },
+  "reports": {
+    "title": "Informes",
+    "subtitle": "Vea los informes para familias, entrenadores y del club, y descárguelos en PDF A4.",
+    "parentSubtitle": "El informe del deportista vinculado a su cuenta. Véalo en el idioma que prefiera y descárguelo en PDF.",
+    "tabsLabel": "Tipo de informe",
+    "tabs": {
+      "parent": "Informe para familias",
+      "coach": "Informe para entrenadores",
+      "club": "Informe del club"
+    },
+    "about": {
+      "parent": "Un informe sencillo para familias: posición en rangos, puntos fuertes y descubrimiento deportivo. No se nombra a ningún otro deportista.",
+      "coach": "Informe técnico: puntuaciones Z, percentiles, distancias a grupos deportivos y notas de método.",
+      "club": "Resumen del club: recuentos y distribuciones. Los nombres solo aparecen si se elige la lista anexa; sin valores ni clasificaciones."
+    },
+    "athlete": "Deportista",
+    "noAthletes": "Este club aún no tiene deportistas.",
+    "language": "Idioma del informe",
+    "languageHint": "El informe para familias se redacta en el idioma elegido; los nombres de las pruebas siguen en el idioma del catálogo.",
+    "roster": "Añadir la lista de deportistas como anexo",
+    "rosterHint": "Nombre, edad, sexo y sesiones en que se midió. Sin valores ni clasificaciones.",
+    "turkishOnly": "Por ahora este informe solo está disponible en turco.",
+    "frameTitle": "Vista previa de {report}: {name}",
+    "downloadPdf": "Descargar PDF (A4)",
+    "preparingPdf": "Preparando PDF…",
+    "previewNote": "La vista previa tiene el mismo contenido que la página del PDF.",
+    "loadFailed": "No se pudo cargar el informe.",
+    "retry": "Reintentar",
+    "parentNone": "No hay ningún deportista vinculado a su cuenta. Contacte con el administrador de su club."
   }
 }

@@ -142,11 +142,14 @@ Her faz: ayrı commit(ler), testler yeşil, bilimsel regresyon (`araclar/reg.py`
 - Doğrulama: API 149 test, tokens 48, i18n 8, `tsc` + `next build` temiz. Eski `olcut/` bu fazda değişmedi.
 - Faz 2'ye alınmayıp sonraya kalanlar: taslakta çalışma (tez deseni: grup + ön/ara/son) — Faz 3 ile; ilgi anketi formu — Faz 3 (branş raporu); sporcu silme / KVKK — Faz 4; SWFT özel ekranı (toplu girişte yok, eskisi gibi) — Faz 3.
 
-### Faz 3 — Analiz ve raporlar
-- Sonuçlar: dört kart (gelişim, yaşıt konumu, güçlü yönler, branş), ayrıntılı analiz sekmeleri.
-- Karşılaştırma: Genel, Oturumlar arası (Wilcoxon), Kulüpler arası (onay + n ≥ 10 kuralları).
-- Raporlar: veli (Branş Keşif), antrenör, kulüp — **velinin dilinde**; sunucu tarafında PDF (Chromium başsız), A4.
-- Grafikler: erişilebilir (simge + sözcük, desen), açık/koyu temada aynı anlam.
+### Faz 3 — Analiz ve raporlar ✅
+- **Sonuçlar** (`/results`, `GET /athletes/{id}/results-overview`, personel): sporcu ve oturum seçimi adreste; dört kart (gelişim, yaşıt konumu — yalnız yaş ≥ 11 ve n ≥ 20, havuz değerleri yanıta girmez —, güçlü yönler, branş — ayırt edilemezse grup adı yok —) ve 5 sekmeli ayrıntılı analiz (norm tablosu, Z profili, bileşik puanlar, gelişim, ilgi × fiziksel). Hesap eski sayfa fonksiyonlarıyla; 17 demo + regresyon kulübünde eski sayfayla eşitlik testi.
+- **Karşılaştırma** (`/comparison`, `/clubs/{id}/comparison/*`): Genel (Grup A/B, oturum süzgeci, ortak testler, karışık yaş/cinsiyette isteğe bağlı Z), Oturumlar arası (Önce/Sonra/Fark, yön simge + sözcük, değişen ≥ 6 ise Wilcoxon + r), Kulüpler arası (yalnız onaylı ve arşivde olmayan kulüpler; seçili kulüp onaysızsa kilitli; ayrı salt okunur oturumda yalnız bu kulüplere RLS kapsamı; yanıtta yalnız toplu değer, öbür kulüpler "Kulüp 1, 2…", n < 10 hücrede değer yok, en küçük/en büyük yok; denetim kaydı). Eski `sporcular_arasi` / `oturumlar_arasi` sporcu tablosunu dosyadan okuduğu için köprüde tablo parametreli yazıldı (eşitlik testli; yama yok). Excel/CSV: Türkçede eski çıktıyla bayt bayt aynı, öbür dillerde başlık ve sözcükler çevrili.
+- **Raporlar** (`/reports`): veli raporu (Branş Keşif) **7 dilde** (ICU MessageFormat yorumlayıcısı, CLDR çoğulları; Arapçada sağdan sola; Türkçe çıktı eski raporla bayt bayt aynı, marka satırı hariç), antrenör ve kulüp raporu (eski motorun aynısı, şimdilik Türkçe; başlıktaki "Ölçüt" kimliği Performetre ile değiştirilir). Önizleme betiksiz, yalıtılmış iframe'de (`sandbox`, `srcdoc`; yanıtta ayrıca sandbox'lı CSP). **Sunucuda PDF** (Chromium başsız, A4; belgede ağ ve betik kapalı, eşzamanlılık ve süre sınırı; yazdırıcı yoksa/meşgulse 503 `pdf.unavailable` / `pdf.busy`, ekranda anlaşılır ileti).
+- **Veli görünümü**: veli menüde Genel bakış, Test kataloğu ve Raporlar'ı görür; Raporlar'da yalnız bağlı olduğu sporcunun veli raporu, arayüz dilinde (değiştirilebilir). Yaşıt konumu için hesap yalnız o istek için kulüp kapsamlı ayrı oturumda yapılır; rapora başka çocuğun adı ya da değeri girmez.
+- **Grafikler**: HTML/SVG, değer yazılı; renk tek başına anlam taşımaz (simge + sözcük, kesikli/noktalı çizgi, desenli şerit); ekran okuyucu tablosu; sayı ekseni her dilde soldan sağa; açık/koyu temada aynı anlam.
+- Doğrulama: API 190 test (Faz 3'te +41), tokens 48, api-client 6, i18n 15, `tsc` temiz; uçtan uca (Playwright): tr/ar/ru/de, 1366 ve 390 px, personel ve veli; yatay taşma yok, konsol hatası yok, PDF ve Excel indirme. Eski `olcut/` bu fazda değişmedi.
+- Faz 3'e alınıp sonraya kalanlar (açık): taslakta çalışma (tez deseni: grup + ön/ara/son), ilgi anketi formu (şimdilik içe aktarma ile gelir), SWFT özel ekranı, antrenör ve kulüp raporunun çevirisi. Öneri: Faz 4'ün başında, katalog/içerik editörüyle birlikte.
 
 ### Faz 4 — Admin: tam yönetim
 - Kullanıcı/kulüp/sporcu: davet bağlantısı (e-posta), rol atama, askıya alma, oturumları kapatma, kulüp arşivleme, sporcu taşıma/birleştirme.

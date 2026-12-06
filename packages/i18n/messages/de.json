@@ -338,7 +338,10 @@
     "comparison_same_session": "Vorher und Nachher müssen verschiedene Sitzungen sein.",
     "comparison_no_consent": "Dieser Verein hat dem vereinsübergreifenden Vergleich nicht zugestimmt.",
     "comparison_too_few_clubs": "Für den vereinsübergreifenden Vergleich ist die Zustimmung von mindestens zwei Vereinen nötig.",
-    "comparison_no_common_test": "Kein Test wurde in mindestens zwei zustimmenden Vereinen gemessen."
+    "comparison_no_common_test": "Kein Test wurde in mindestens zwei zustimmenden Vereinen gemessen.",
+    "pdf_unavailable": "Das PDF kann gerade nicht erstellt werden. Sie können den Bericht am Bildschirm ansehen; bitte versuchen Sie es gleich noch einmal.",
+    "pdf_busy": "Der Server erstellt gerade andere PDFs. Bitte versuchen Sie es in einigen Sekunden erneut.",
+    "pdf_failed": "Das PDF konnte nicht erstellt werden. Versuchen Sie es erneut; wenn es weiter passiert, wenden Sie sich an Ihre Administration."
   },
   "workspace": {
     "label": "Arbeitsbereich (Verein)",
@@ -1114,5 +1117,35 @@
       },
       "insufficient": "unzureichend (n < {n})"
     }
+  },
+  "reports": {
+    "title": "Berichte",
+    "subtitle": "Eltern-, Trainer- und Vereinsberichte ansehen und als A4-PDF herunterladen.",
+    "parentSubtitle": "Der Bericht der mit Ihrem Konto verknüpften Sportlerin bzw. des Sportlers. Sehen Sie ihn in der gewünschten Sprache an und laden Sie ihn als PDF herunter.",
+    "tabsLabel": "Berichtsart",
+    "tabs": {
+      "parent": "Elternbericht",
+      "coach": "Trainerbericht",
+      "club": "Vereinsbericht"
+    },
+    "about": {
+      "parent": "Ein verständlicher Bericht für Familien: Lage in Bereichen, Stärken und Sportart-Entdeckung. Keine anderen Sportler werden genannt.",
+      "coach": "Technischer Bericht: Z-Werte, Perzentile, Abstände zu Sportartgruppen und Methodenhinweise.",
+      "club": "Vereinsübersicht: Anzahlen und Verteilungen. Namen erscheinen nur, wenn die Anhangsliste gewählt wird; keine Werte, keine Rangfolge."
+    },
+    "athlete": "Sportler/in",
+    "noAthletes": "Dieser Verein hat noch keine Sportler.",
+    "language": "Berichtssprache",
+    "languageHint": "Der Elternbericht wird in der gewählten Sprache erstellt; Testnamen bleiben in der Sprache des Katalogs.",
+    "roster": "Sportlerliste als Anhang hinzufügen",
+    "rosterHint": "Name, Alter, Geschlecht und die Sitzungen, in denen gemessen wurde. Keine Werte, keine Rangfolge.",
+    "turkishOnly": "Dieser Bericht ist derzeit nur auf Türkisch verfügbar.",
+    "frameTitle": "Vorschau {report}: {name}",
+    "downloadPdf": "Als PDF herunterladen (A4)",
+    "preparingPdf": "PDF wird erstellt…",
+    "previewNote": "Die Vorschau hat denselben Inhalt wie die PDF-Seite.",
+    "loadFailed": "Der Bericht konnte nicht geladen werden.",
+    "retry": "Erneut versuchen",
+    "parentNone": "Mit Ihrem Konto ist keine Sportlerin und kein Sportler verknüpft. Bitte wenden Sie sich an die Vereinsverwaltung."
   }
 }

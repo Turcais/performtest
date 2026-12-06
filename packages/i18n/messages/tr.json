@@ -338,7 +338,10 @@
     "comparison_same_session": "Önce ve Sonra farklı oturumlar olmalı.",
     "comparison_no_consent": "Bu kulüp kulüpler arası karşılaştırmaya onay vermemiş.",
     "comparison_too_few_clubs": "Kulüpler arası karşılaştırma için en az iki kulübün onayı gerekli.",
-    "comparison_no_common_test": "Onaylı kulüplerin en az ikisinde ölçülmüş ortak bir test yok."
+    "comparison_no_common_test": "Onaylı kulüplerin en az ikisinde ölçülmüş ortak bir test yok.",
+    "pdf_unavailable": "PDF şu an üretilemiyor. Raporu ekranda görebilirsiniz; biraz sonra yeniden deneyin.",
+    "pdf_busy": "Sunucu şu an başka PDF'ler hazırlıyor. Birkaç saniye sonra yeniden deneyin.",
+    "pdf_failed": "PDF hazırlanamadı. Yeniden deneyin; sorun sürerse yöneticinize bildirin."
   },
   "workspace": {
     "label": "Çalışma alanı (kulüp)",
@@ -1114,5 +1117,35 @@
       },
       "insufficient": "yetersiz (n < {n})"
     }
+  },
+  "reports": {
+    "title": "Raporlar",
+    "subtitle": "Veli, antrenör ve kulüp raporlarını görüntüleyin, A4 PDF olarak indirin.",
+    "parentSubtitle": "Hesabınıza bağlı sporcunun raporu. Raporu istediğiniz dilde görüntüleyip PDF olarak indirebilirsiniz.",
+    "tabsLabel": "Rapor türü",
+    "tabs": {
+      "parent": "Veli raporu",
+      "coach": "Antrenör raporu",
+      "club": "Kulüp raporu"
+    },
+    "about": {
+      "parent": "Aileye yönelik sade rapor: aralık diliyle konum, güçlü yönler ve branş keşfi. Başka sporcunun adı geçmez.",
+      "coach": "Teknik rapor: Z-skoru, persentil, branş uzaklıkları ve yöntem notları.",
+      "club": "Kulübün özeti: sayılar ve dağılımlar. Sporcu adı yalnız ek liste seçilirse yer alır; değer ve sıra yoktur."
+    },
+    "athlete": "Sporcu",
+    "noAthletes": "Bu kulüpte henüz sporcu yok.",
+    "language": "Rapor dili",
+    "languageHint": "Veli raporu seçilen dilde hazırlanır; test adları kataloğun dilinde kalır.",
+    "roster": "Sporcu listesini ek olarak ekle",
+    "rosterHint": "Ad, yaş, cinsiyet ve ölçüldüğü oturumlar. Değer ve sıra yok.",
+    "turkishOnly": "Bu rapor şimdilik yalnız Türkçe hazırlanır.",
+    "frameTitle": "{report} önizlemesi: {name}",
+    "downloadPdf": "PDF olarak indir (A4)",
+    "preparingPdf": "PDF hazırlanıyor…",
+    "previewNote": "Önizleme, PDF'teki sayfayla aynı içeriktedir.",
+    "loadFailed": "Rapor yüklenemedi.",
+    "retry": "Yeniden dene",
+    "parentNone": "Hesabınıza bağlı bir sporcu yok. Kulübünüzün yöneticisine başvurun."
   }
 }

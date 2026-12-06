@@ -22,6 +22,8 @@ const MODULES = [
   { key: "moduleAnalysis", phase: 3 },
   { key: "moduleReports", phase: 3 },
 ] as const;
+/** Tamamlanan son faz (docs/YOL_HARITASI.md). */
+const DONE_PHASE = 3;
 
 function greetingKey(date: Date) {
   const hour = Number(new Intl.DateTimeFormat("en-GB", { hour: "numeric", hour12: false, timeZone: "Europe/Istanbul" }).format(date));
@@ -114,7 +116,7 @@ export default async function DashboardPage() {
             <CardContent className="pt-4">
               <ol className="flex flex-col">
                 {MODULES.map((m, i) => {
-                  const ready = m.phase === 0;
+                  const ready = m.phase <= DONE_PHASE;
                   return (
                     <li key={m.key} className="relative flex gap-3 pb-4 last:pb-0">
                       {i < MODULES.length - 1 ? (
