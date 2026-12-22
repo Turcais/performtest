@@ -22,6 +22,7 @@ from .. import audit
 from ..auth import DB, CurrentPrincipal, Principal, deny
 from ..engine import service
 from ..engine.results import results_overview
+from ..engine.overlay import EngineRoute
 from ..errors import ApiError, conflict, not_found
 from ..models import Athlete, Club, ClubRole, TestResult, TestSession
 from ..schemas import (
@@ -29,7 +30,7 @@ from ..schemas import (
     ResultsOverviewOut, SessionRefOut,
 )
 
-router = APIRouter(prefix="/api/v1", tags=["athletes"])
+router = APIRouter(prefix="/api/v1", tags=["athletes"], route_class=EngineRoute)
 
 
 def _visible_athlete(db: DB, athlete_id: uuid.UUID) -> Athlete:
@@ -154,6 +155,7 @@ def evaluate(athlete_id: uuid.UUID, body: EvaluateIn, request: Request, principa
 @router.get("/norms/lookup")
 def norm_lookup(
     _: CurrentPrincipal,
+    db: DB,
     test_name: str = Query(min_length=1, max_length=300),
     variable: str = Query(min_length=1, max_length=200),
     age: float = Query(ge=2, le=110),
@@ -170,7 +172,7 @@ def norm_lookup(
 
 
 @router.get("/athlete-options", response_model=AthleteOptionsOut)
-def athlete_options(_: CurrentPrincipal) -> dict:
+def athlete_options(_: CurrentPrincipal, db: DB) -> dict:
     """Formdaki seçenekler: kod (çeviri anahtarı) + saklanan değer (motorun okuduğu eski değer)."""
     return {
         "sports": [{"code": c, "value": v} for c, v in rules.SPORTS],

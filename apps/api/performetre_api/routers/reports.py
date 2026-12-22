@@ -22,9 +22,11 @@ from fastapi import APIRouter, Query, Request
 from fastapi.responses import HTMLResponse, Response
 from sqlalchemy import select
 
+from .. import audit
 from ..auth import DB, CurrentPrincipal, Principal, deny
 from ..db import RlsContext, new_session, set_rls_context
 from ..engine import load
+from ..engine.overlay import EngineRoute, applied_release, version_label
 from ..engine.service import load_club_data, report_data
 from ..errors import ApiError, not_found
 from ..models import Athlete, Club, ClubRole, Guardianship
@@ -32,7 +34,7 @@ from ..reports import pdf
 from ..reports.messages import DEFAULT_LOCALE, LOCALES, Messages
 from ..reports.parent import parent_report_html, rebrand
 
-router = APIRouter(prefix="/api/v1", tags=["reports"])
+router = APIRouter(prefix="/api/v1", tags=["reports"], route_class=EngineRoute)
 
 Locale = Literal["tr", "en", "de", "fr", "es", "ru", "ar"]
 Format = Literal["html", "pdf"]
@@ -40,6 +42,27 @@ FORMAT_QUERY = Query(default="html", description="html: ekranda gösterim; pdf: 
 
 REPORT_CSP = ("default-src 'none'; style-src 'unsafe-inline'; img-src data:; frame-ancestors 'none'; "
               "base-uri 'none'; form-action 'none'; sandbox")
+
+
+_END = "</div></body></html>"
+
+
+def stamped(html: str, locale: str) -> str:
+    """Raporun sonuna norm/katalog sürümü: rapor, hangi sürümle üretildiyse onu taşır (sürüm geçmişinden bulunur)."""
+    if not html.endswith(_END):
+        raise RuntimeError("rapor sonu beklenen biçimde değil")
+    line = Messages(locale).h("parent.normVersion", version=version_label())
+    return f'{html.removesuffix(_END)}<p class="kucuk">{line}</p>{_END}'
+
+
+def _record_pdf(db: DB, request: Request, principal: Principal, kind: str, lang: str, club_id: uuid.UUID,
+                athlete_id: uuid.UUID | None = None) -> None:
+    """PDF dosya olarak dışarı çıkar: kimin hangi sürümle ürettiği denetim kaydına yazılır (ad yok, yalnız kimlik)."""
+    audit.record(db, request, "report.pdf", actor_id=principal.id, actor_email=principal.user.email, club_id=club_id,
+                 target_type="athlete" if athlete_id else "club", target_id=str(athlete_id or club_id),
+                 details={"kind": kind, "lang": lang, "norm_version": version_label(),
+                          "catalog_release": applied_release()})
+    db.commit()
 
 
 def report_response(html: str, lang: str, fmt: str = "html", file_parts: tuple[str, ...] = ()) -> Response:
@@ -114,8 +137,11 @@ def parent_report(
     else:
         v = _club_scope_report_data(principal, athlete)
     stem = Messages(locale).t("parent.fileStem")
-    return report_response(parent_report_html(v, locale), locale, format,
-                           (stem, athlete.first_name, athlete.last_name))
+    out = report_response(stamped(parent_report_html(v, locale), locale), locale, format,
+                          (stem, athlete.first_name, athlete.last_name))
+    if format == "pdf":
+        _record_pdf(db, request, principal, "parent", locale, athlete.club_id, athlete.id)
+    return out
 
 
 @router.get("/athletes/{athlete_id}/reports/coach", response_class=HTMLResponse)
@@ -126,8 +152,11 @@ def coach_report(athlete_id: uuid.UUID, request: Request, principal: CurrentPrin
     if not principal.has_club_role(athlete.club_id, ClubRole.COACH):
         raise deny(request, principal, "club_role_required:coach", athlete.club_id)
     v = report_data(load_club_data(db, athlete.club_id), athlete.id)
-    return report_response(rebrand(load("raporlar").antrenor_raporu_html(v)), "tr", format,
-                           ("Antrenor_raporu", athlete.first_name, athlete.last_name))
+    out = report_response(stamped(rebrand(load("raporlar").antrenor_raporu_html(v)), "tr"), "tr", format,
+                          ("Antrenor_raporu", athlete.first_name, athlete.last_name))
+    if format == "pdf":
+        _record_pdf(db, request, principal, "coach", "tr", athlete.club_id, athlete.id)
+    return out
 
 
 @router.get("/clubs/{club_id}/reports/club", response_class=HTMLResponse)
@@ -148,4 +177,7 @@ def club_report(
         df["Tarih_dt"] = pd.to_datetime(df["Tarih"], format="%d.%m.%Y", errors="coerce")
     bilgi = {"ad": club.name, "sehir": club.city or ""}
     html = load("kulup_raporu").kulup_raporu_html(bilgi, data.sporcular, df, sporcu_listesi=roster)
-    return report_response(rebrand(html), "tr", format, ("Kulup_raporu", club.name))
+    out = report_response(stamped(rebrand(html), "tr"), "tr", format, ("Kulup_raporu", club.name))
+    if format == "pdf":
+        _record_pdf(db, request, principal, "club", "tr", club_id)
+    return out

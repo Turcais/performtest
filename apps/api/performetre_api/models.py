@@ -529,3 +529,36 @@ class SessionDraft(Base):
               postgresql_where=text("client_id IS NOT NULL")),
         Index("ix_session_drafts_club_status", "club_id", "status", "updated_at"),
     )
+
+
+# ── Faz 4c: katalog ve norm sürümleri (kulübe ait değil; RLS dışı) ─────────
+
+
+class CatalogRelease(Base):
+    """Yayınlanmış katalog/norm sürümü: yerleşik içeriğe göre farkların TAMAMI. Değiştirilemez, silinemez (tetikleyici)."""
+
+    __tablename__ = "catalog_releases"
+
+    id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
+    published_at: Mapped[datetime] = _created_at()
+    published_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
+    note: Mapped[str] = mapped_column(String(1000), nullable=False, server_default=text("''"))
+    # JSON (JSONB değil): eklenen testlerin sırası korunur.
+    payload: Mapped[dict] = mapped_column(JSON, nullable=False)
+    # Bir önceki sürüme göre değişenler (gösterim için): [{"kind": "norm_changed", "name": …, "fields": […]}]
+    changes: Mapped[list] = mapped_column(JSON, nullable=False)
+
+
+class CatalogDraft(Base):
+    """Yayınlanmamış değişiklikler: tek satır (id = 1). `version` iyimser eşzamanlılık içindir (iki yönetici)."""
+
+    __tablename__ = "catalog_draft"
+
+    id: Mapped[int] = mapped_column(SmallInteger, primary_key=True, autoincrement=False)
+    version: Mapped[int] = mapped_column(nullable=False, server_default=text("1"))
+    payload: Mapped[dict] = mapped_column(JSON, nullable=False)
+    updated_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
+    updated_at: Mapped[datetime] = _updated_at()
+
+    __table_args__ = (CheckConstraint("id = 1", name="single_row"),
+                      CheckConstraint("version >= 1", name="version_positive"))

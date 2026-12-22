@@ -431,6 +431,8 @@ class CatalogTestOut(BaseModel):
     has_visual: bool
     age_range: list[int] | None
     bulk_entry: bool
+    # Sistem yöneticisi kullanıma kapattı: yeni oturumda seçilemez, eski kayıtlar ve raporlar etkilenmez.
+    closed: bool
 
 
 class CatalogShelfOut(BaseModel):
@@ -1205,3 +1207,218 @@ class RetentionItemOut(BaseModel):
 class RetentionOut(BaseModel):
     retention_years: int | None
     due: list[RetentionItemOut]
+
+
+# ── Katalog ve norm editörü (Faz 4c) ───────────────────────────────────────
+
+TestName = Annotated[str, Field(min_length=1, max_length=200)]
+VariableName = Annotated[str, Field(min_length=1, max_length=120)]
+Direction = Literal["low", "high", "neutral"]
+QualityCode = Literal["max_strength", "power", "strength_endurance", "anaerobic", "aerobic", "speed", "agility",
+                      "flexibility", "balance_coordination", "anthropometry"]
+BandName = Annotated[str, Field(pattern=r"^P[1-9]\d?$")]
+EditStatus = Literal["builtin", "modified", "new", "removed"]
+
+
+class CatalogUsageOut(BaseModel):
+    results: int
+    athletes: int
+    open_drafts: int
+
+
+class NormImpactOut(BaseModel):
+    results: int
+    athletes: int
+
+
+class CatalogProblemOut(BaseModel):
+    """Yapısal sorun; metin istemcide kullanıcının dilinde kurulur."""
+
+    code: str
+    test: str | None = None
+    variable: str | None = None
+    age: int | None = None
+    sex: Literal["female", "male"] | None = None
+    line: int | None = None
+    column: str | None = None
+    value: str | None = None
+    count: int | None = None
+    ranges: str | None = None
+    composite: str | None = None
+
+
+class CatalogChangeOut(BaseModel):
+    kind: Literal["test_added", "test_changed", "test_closed", "test_reopened", "test_removed", "test_reverted",
+                  "norm_added", "norm_changed", "norm_removed", "norm_reverted"]
+    test: str
+    variable: str | None
+    fields: list[str]
+    impact: NormImpactOut | None = None
+
+
+class CatalogDraftOut(BaseModel):
+    version: int
+    release: int
+    published_at: datetime | None
+    engine: str
+    changes: list[CatalogChangeOut]
+    errors: list[CatalogProblemOut]
+    warnings: list[CatalogProblemOut]
+
+
+class AdminTestRowOut(BaseModel):
+    name: str
+    category: str
+    battery: str | None
+    branch: str | None
+    variables: int
+    norms: int
+    status: EditStatus
+    closed: bool
+    pending: bool
+
+
+class AdminTestListOut(BaseModel):
+    version: int
+    tests: list[AdminTestRowOut]
+    shelves: list[CatalogShelfOut]
+
+
+class AdminVariableOut(BaseModel):
+    name: str
+    fixed: bool
+    locked: bool
+    direction: Direction | None
+    norm_direction: Direction | None
+
+
+class AdminTestTextOut(BaseModel):
+    protocol: str
+    source: str
+
+
+class AdminTestOut(BaseModel):
+    version: int
+    name: str
+    category: str
+    battery: str | None
+    branch: str | None
+    status: EditStatus
+    pending: bool
+    closed: bool
+    protocol: str
+    source: str
+    quality: Literal["auto", "none"] | QualityCode
+    automatic_quality: QualityCode | None
+    variables: list[AdminVariableOut]
+    norm_variables: list[str]
+    usage: CatalogUsageOut
+    builtin: AdminTestTextOut | None
+
+
+class AdminTestIn(StrictModel):
+    version: int = Field(ge=1)
+    name: TestName
+    protocol: str = Field(max_length=20_000)
+    source: str = Field(max_length=4_000)
+    quality: Literal["auto", "none"] | QualityCode = "auto"
+    variables: list[VariableName] = Field(max_length=40)
+    directions: dict[VariableName, Direction] = Field(default_factory=dict, max_length=40)
+    closed: bool = False
+
+
+class AdminTestCreateIn(AdminTestIn):
+    category: str = Field(min_length=1, max_length=200)
+    battery: str = Field(min_length=1, max_length=200)
+    branch: str | None = Field(default=None, min_length=1, max_length=200)
+
+
+class DraftVersionIn(StrictModel):
+    version: int = Field(ge=1)
+
+
+class AdminTestRefIn(DraftVersionIn):
+    name: TestName
+
+
+class AdminNormRowOut(BaseModel):
+    test: str
+    variable: str
+    unit: str
+    direction: Direction
+    n: str
+    source: str
+    age_min: int
+    age_max: int
+    quarters: bool
+    status: EditStatus
+    pending: bool
+
+
+class AdminNormListOut(BaseModel):
+    version: int
+    norms: list[AdminNormRowOut]
+
+
+class NormBandRow(StrictModel):
+    age: int = Field(ge=3, le=100)
+    sex: Literal["female", "male"]
+    bands: dict[BandName, float] = Field(min_length=1, max_length=99)
+
+
+class AdminNormOut(BaseModel):
+    version: int
+    test: str
+    variable: str
+    exists: bool
+    status: EditStatus
+    pending: bool
+    unit: str
+    direction: Direction
+    source: str
+    n: str
+    quarters: bool
+    rows: list[NormBandRow]
+    live_rows: list[NormBandRow]
+    impact: NormImpactOut
+
+
+class AdminNormIn(StrictModel):
+    version: int = Field(ge=1)
+    test: TestName
+    variable: VariableName
+    unit: str = Field(default="", max_length=30)
+    direction: Direction = "high"
+    source: str = Field(default="", max_length=4_000)
+    n: str = Field(default="", max_length=200)
+    # None: tablo değişmez (yalnız künye); kaldırırken yok sayılır.
+    rows: list[NormBandRow] | None = Field(default=None, max_length=400)
+    removed: bool = False
+
+
+class AdminNormRefIn(DraftVersionIn):
+    test: TestName
+    variable: VariableName
+
+
+class NormParseOut(BaseModel):
+    rows: list[NormBandRow]
+    problems: list[CatalogProblemOut]
+
+
+class CatalogPublishIn(DraftVersionIn):
+    note: str = Field(min_length=3, max_length=1000)
+
+
+class CatalogReleaseOut(BaseModel):
+    id: int
+    published_at: datetime | None
+    published_by: str
+    note: str
+    changes: list[CatalogChangeOut]
+    live: bool
+
+
+class CatalogRestoreOut(BaseModel):
+    draft: CatalogDraftOut
+    kept: list[str]

@@ -23,11 +23,11 @@ export function CatalogScreen() {
   const [card, setCard] = useState<CatalogCardCode | "">(initialCard as CatalogCardCode | "");
   const [category, setCategory] = useState("");
 
-  const cards = useQuery({ queryKey: ["catalog", "cards"], queryFn: () => api.catalog.cards(), staleTime: Infinity });
-  const categories = useQuery({ queryKey: ["catalog", "categories"], queryFn: () => api.catalog.categories(), staleTime: Infinity });
+  const cards = useQuery({ queryKey: ["catalog", "cards"], queryFn: () => api.catalog.cards(), staleTime: 5 * 60_000 });
+  const categories = useQuery({ queryKey: ["catalog", "categories"], queryFn: () => api.catalog.categories(), staleTime: 5 * 60_000 });
   const tests = useQuery({
     queryKey: ["catalog", "tests", query, card, category],
-    queryFn: () => api.catalog.tests({ q: query || undefined, card: card || undefined, category: category || undefined, limit: 300 }),
+    queryFn: () => api.catalog.tests({ q: query || undefined, card: card || undefined, category: category || undefined, limit: 1000 }),
     placeholderData: keepPreviousData,
     staleTime: 5 * 60_000,
   });

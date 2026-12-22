@@ -1223,6 +1223,647 @@
         }
       }
     },
+    "/api/v1/admin/catalog/draft": {
+      "get": {
+        "tags": [
+          "catalog-admin"
+        ],
+        "summary": "Get Draft",
+        "description": "Yayınlanmamış değişiklikler: özet, etkilenen ölçüm sayısı, hatalar (yayını engeller) ve uyarılar.",
+        "operationId": "get_draft_api_v1_admin_catalog_draft_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CatalogDraftOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/catalog/discard": {
+      "post": {
+        "tags": [
+          "catalog-admin"
+        ],
+        "summary": "Discard Draft",
+        "description": "Taslağı yayındaki içeriğe döndürür.",
+        "operationId": "discard_draft_api_v1_admin_catalog_discard_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DraftVersionIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CatalogDraftOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/catalog/tests": {
+      "get": {
+        "tags": [
+          "catalog-admin"
+        ],
+        "summary": "Admin Tests",
+        "operationId": "admin_tests_api_v1_admin_catalog_tests_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminTestListOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/catalog/test": {
+      "get": {
+        "tags": [
+          "catalog-admin"
+        ],
+        "summary": "Admin Test",
+        "operationId": "admin_test_api_v1_admin_catalog_test_get",
+        "parameters": [
+          {
+            "name": "name",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200,
+              "title": "Name"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminTestOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "catalog-admin"
+        ],
+        "summary": "Create Test",
+        "operationId": "create_test_api_v1_admin_catalog_test_post",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdminTestCreateIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminTestOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "catalog-admin"
+        ],
+        "summary": "Update Test",
+        "operationId": "update_test_api_v1_admin_catalog_test_put",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdminTestIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminTestOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/catalog/test/revert": {
+      "post": {
+        "tags": [
+          "catalog-admin"
+        ],
+        "summary": "Revert Test",
+        "description": "Yerleşik testte özgün içeriğe döner; eklenmiş testi (ölçümü yoksa) kaldırır.",
+        "operationId": "revert_test_api_v1_admin_catalog_test_revert_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdminTestRefIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CatalogDraftOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/catalog/norms": {
+      "get": {
+        "tags": [
+          "catalog-admin"
+        ],
+        "summary": "Admin Norms",
+        "operationId": "admin_norms_api_v1_admin_catalog_norms_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminNormListOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/catalog/norm": {
+      "get": {
+        "tags": [
+          "catalog-admin"
+        ],
+        "summary": "Admin Norm",
+        "description": "Tablo + yayındaki tablo (değişen hücreleri göstermek için). Norm yoksa boş form.",
+        "operationId": "admin_norm_api_v1_admin_catalog_norm_get",
+        "parameters": [
+          {
+            "name": "test",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200,
+              "title": "Test"
+            }
+          },
+          {
+            "name": "variable",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120,
+              "title": "Variable"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminNormOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "catalog-admin"
+        ],
+        "summary": "Update Norm",
+        "operationId": "update_norm_api_v1_admin_catalog_norm_put",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdminNormIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminNormOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/catalog/norm/table": {
+      "get": {
+        "tags": [
+          "catalog-admin"
+        ],
+        "summary": "Norm Table",
+        "description": "Taslaktaki tablo CSV olarak; norm yoksa boş şablon.",
+        "operationId": "norm_table_api_v1_admin_catalog_norm_table_get",
+        "parameters": [
+          {
+            "name": "test",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200,
+              "title": "Test"
+            }
+          },
+          {
+            "name": "variable",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120,
+              "title": "Variable"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/catalog/norm/parse": {
+      "post": {
+        "tags": [
+          "catalog-admin"
+        ],
+        "summary": "Parse Norm Table",
+        "description": "Dosyayı okur ve denetler; hiçbir şey yazmaz ve dosyayı saklamaz.",
+        "operationId": "parse_norm_table_api_v1_admin_catalog_norm_parse_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ImportParseIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NormParseOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/catalog/norm/revert": {
+      "post": {
+        "tags": [
+          "catalog-admin"
+        ],
+        "summary": "Revert Norm",
+        "operationId": "revert_norm_api_v1_admin_catalog_norm_revert_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdminNormRefIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CatalogDraftOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/catalog/publish": {
+      "post": {
+        "tags": [
+          "catalog-admin"
+        ],
+        "summary": "Publish",
+        "operationId": "publish_api_v1_admin_catalog_publish_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CatalogPublishIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CatalogReleaseOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/catalog/releases": {
+      "get": {
+        "tags": [
+          "catalog-admin"
+        ],
+        "summary": "Releases",
+        "description": "Yeniden eskiye; sonuncusu yerleşik içerik (0).",
+        "operationId": "releases_api_v1_admin_catalog_releases_get",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 200,
+              "minimum": 1,
+              "default": 50,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CatalogReleaseOut"
+                  },
+                  "title": "Response Releases Api V1 Admin Catalog Releases Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/catalog/releases/{release_id}/restore": {
+      "post": {
+        "tags": [
+          "catalog-admin"
+        ],
+        "summary": "Restore Release",
+        "description": "Eski sürümün içeriğini TASLAĞA koyar; yürürlüğe girmesi için yayınlanması gerekir (geçmiş silinmez).",
+        "operationId": "restore_release_api_v1_admin_catalog_releases__release_id__restore_post",
+        "parameters": [
+          {
+            "name": "release_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Release Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DraftVersionIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CatalogRestoreOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/clubs/{club_id}/members": {
       "get": {
         "tags": [
@@ -2551,11 +3192,23 @@
             "required": false,
             "schema": {
               "type": "integer",
-              "maximum": 300,
+              "maximum": 1000,
               "minimum": 1,
               "default": 300,
               "title": "Limit"
             }
+          },
+          {
+            "name": "include_closed",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Kullanıma kapatılmış testler de (eski taslak ve kayıtlar için)",
+              "default": false,
+              "title": "Include Closed"
+            },
+            "description": "Kullanıma kapatılmış testler de (eski taslak ve kayıtlar için)"
           }
         ],
         "responses": {
@@ -4991,6 +5644,821 @@
   },
   "components": {
     "schemas": {
+      "AdminNormIn": {
+        "properties": {
+          "version": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Version"
+          },
+          "test": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Test"
+          },
+          "variable": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Variable"
+          },
+          "unit": {
+            "type": "string",
+            "maxLength": 30,
+            "title": "Unit",
+            "default": ""
+          },
+          "direction": {
+            "type": "string",
+            "enum": [
+              "low",
+              "high",
+              "neutral"
+            ],
+            "title": "Direction",
+            "default": "high"
+          },
+          "source": {
+            "type": "string",
+            "maxLength": 4000,
+            "title": "Source",
+            "default": ""
+          },
+          "n": {
+            "type": "string",
+            "maxLength": 200,
+            "title": "N",
+            "default": ""
+          },
+          "rows": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/NormBandRow"
+                },
+                "type": "array",
+                "maxItems": 400
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rows"
+          },
+          "removed": {
+            "type": "boolean",
+            "title": "Removed",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "version",
+          "test",
+          "variable"
+        ],
+        "title": "AdminNormIn"
+      },
+      "AdminNormListOut": {
+        "properties": {
+          "version": {
+            "type": "integer",
+            "title": "Version"
+          },
+          "norms": {
+            "items": {
+              "$ref": "#/components/schemas/AdminNormRowOut"
+            },
+            "type": "array",
+            "title": "Norms"
+          }
+        },
+        "type": "object",
+        "required": [
+          "version",
+          "norms"
+        ],
+        "title": "AdminNormListOut"
+      },
+      "AdminNormOut": {
+        "properties": {
+          "version": {
+            "type": "integer",
+            "title": "Version"
+          },
+          "test": {
+            "type": "string",
+            "title": "Test"
+          },
+          "variable": {
+            "type": "string",
+            "title": "Variable"
+          },
+          "exists": {
+            "type": "boolean",
+            "title": "Exists"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "builtin",
+              "modified",
+              "new",
+              "removed"
+            ],
+            "title": "Status"
+          },
+          "pending": {
+            "type": "boolean",
+            "title": "Pending"
+          },
+          "unit": {
+            "type": "string",
+            "title": "Unit"
+          },
+          "direction": {
+            "type": "string",
+            "enum": [
+              "low",
+              "high",
+              "neutral"
+            ],
+            "title": "Direction"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source"
+          },
+          "n": {
+            "type": "string",
+            "title": "N"
+          },
+          "quarters": {
+            "type": "boolean",
+            "title": "Quarters"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/NormBandRow"
+            },
+            "type": "array",
+            "title": "Rows"
+          },
+          "live_rows": {
+            "items": {
+              "$ref": "#/components/schemas/NormBandRow"
+            },
+            "type": "array",
+            "title": "Live Rows"
+          },
+          "impact": {
+            "$ref": "#/components/schemas/NormImpactOut"
+          }
+        },
+        "type": "object",
+        "required": [
+          "version",
+          "test",
+          "variable",
+          "exists",
+          "status",
+          "pending",
+          "unit",
+          "direction",
+          "source",
+          "n",
+          "quarters",
+          "rows",
+          "live_rows",
+          "impact"
+        ],
+        "title": "AdminNormOut"
+      },
+      "AdminNormRefIn": {
+        "properties": {
+          "version": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Version"
+          },
+          "test": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Test"
+          },
+          "variable": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Variable"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "version",
+          "test",
+          "variable"
+        ],
+        "title": "AdminNormRefIn"
+      },
+      "AdminNormRowOut": {
+        "properties": {
+          "test": {
+            "type": "string",
+            "title": "Test"
+          },
+          "variable": {
+            "type": "string",
+            "title": "Variable"
+          },
+          "unit": {
+            "type": "string",
+            "title": "Unit"
+          },
+          "direction": {
+            "type": "string",
+            "enum": [
+              "low",
+              "high",
+              "neutral"
+            ],
+            "title": "Direction"
+          },
+          "n": {
+            "type": "string",
+            "title": "N"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source"
+          },
+          "age_min": {
+            "type": "integer",
+            "title": "Age Min"
+          },
+          "age_max": {
+            "type": "integer",
+            "title": "Age Max"
+          },
+          "quarters": {
+            "type": "boolean",
+            "title": "Quarters"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "builtin",
+              "modified",
+              "new",
+              "removed"
+            ],
+            "title": "Status"
+          },
+          "pending": {
+            "type": "boolean",
+            "title": "Pending"
+          }
+        },
+        "type": "object",
+        "required": [
+          "test",
+          "variable",
+          "unit",
+          "direction",
+          "n",
+          "source",
+          "age_min",
+          "age_max",
+          "quarters",
+          "status",
+          "pending"
+        ],
+        "title": "AdminNormRowOut"
+      },
+      "AdminTestCreateIn": {
+        "properties": {
+          "version": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Version"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "protocol": {
+            "type": "string",
+            "maxLength": 20000,
+            "title": "Protocol"
+          },
+          "source": {
+            "type": "string",
+            "maxLength": 4000,
+            "title": "Source"
+          },
+          "quality": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "auto",
+                  "none"
+                ]
+              },
+              {
+                "type": "string",
+                "enum": [
+                  "max_strength",
+                  "power",
+                  "strength_endurance",
+                  "anaerobic",
+                  "aerobic",
+                  "speed",
+                  "agility",
+                  "flexibility",
+                  "balance_coordination",
+                  "anthropometry"
+                ]
+              }
+            ],
+            "title": "Quality",
+            "default": "auto"
+          },
+          "variables": {
+            "items": {
+              "type": "string",
+              "maxLength": 120,
+              "minLength": 1
+            },
+            "type": "array",
+            "maxItems": 40,
+            "title": "Variables"
+          },
+          "directions": {
+            "additionalProperties": {
+              "type": "string",
+              "enum": [
+                "low",
+                "high",
+                "neutral"
+              ]
+            },
+            "propertyNames": {
+              "maxLength": 120,
+              "minLength": 1
+            },
+            "type": "object",
+            "maxProperties": 40,
+            "title": "Directions"
+          },
+          "closed": {
+            "type": "boolean",
+            "title": "Closed",
+            "default": false
+          },
+          "category": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Category"
+          },
+          "battery": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Battery"
+          },
+          "branch": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Branch"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "version",
+          "name",
+          "protocol",
+          "source",
+          "variables",
+          "category",
+          "battery"
+        ],
+        "title": "AdminTestCreateIn"
+      },
+      "AdminTestIn": {
+        "properties": {
+          "version": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Version"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "protocol": {
+            "type": "string",
+            "maxLength": 20000,
+            "title": "Protocol"
+          },
+          "source": {
+            "type": "string",
+            "maxLength": 4000,
+            "title": "Source"
+          },
+          "quality": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "auto",
+                  "none"
+                ]
+              },
+              {
+                "type": "string",
+                "enum": [
+                  "max_strength",
+                  "power",
+                  "strength_endurance",
+                  "anaerobic",
+                  "aerobic",
+                  "speed",
+                  "agility",
+                  "flexibility",
+                  "balance_coordination",
+                  "anthropometry"
+                ]
+              }
+            ],
+            "title": "Quality",
+            "default": "auto"
+          },
+          "variables": {
+            "items": {
+              "type": "string",
+              "maxLength": 120,
+              "minLength": 1
+            },
+            "type": "array",
+            "maxItems": 40,
+            "title": "Variables"
+          },
+          "directions": {
+            "additionalProperties": {
+              "type": "string",
+              "enum": [
+                "low",
+                "high",
+                "neutral"
+              ]
+            },
+            "propertyNames": {
+              "maxLength": 120,
+              "minLength": 1
+            },
+            "type": "object",
+            "maxProperties": 40,
+            "title": "Directions"
+          },
+          "closed": {
+            "type": "boolean",
+            "title": "Closed",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "version",
+          "name",
+          "protocol",
+          "source",
+          "variables"
+        ],
+        "title": "AdminTestIn"
+      },
+      "AdminTestListOut": {
+        "properties": {
+          "version": {
+            "type": "integer",
+            "title": "Version"
+          },
+          "tests": {
+            "items": {
+              "$ref": "#/components/schemas/AdminTestRowOut"
+            },
+            "type": "array",
+            "title": "Tests"
+          },
+          "shelves": {
+            "items": {
+              "$ref": "#/components/schemas/CatalogShelfOut"
+            },
+            "type": "array",
+            "title": "Shelves"
+          }
+        },
+        "type": "object",
+        "required": [
+          "version",
+          "tests",
+          "shelves"
+        ],
+        "title": "AdminTestListOut"
+      },
+      "AdminTestOut": {
+        "properties": {
+          "version": {
+            "type": "integer",
+            "title": "Version"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "category": {
+            "type": "string",
+            "title": "Category"
+          },
+          "battery": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Battery"
+          },
+          "branch": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Branch"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "builtin",
+              "modified",
+              "new",
+              "removed"
+            ],
+            "title": "Status"
+          },
+          "pending": {
+            "type": "boolean",
+            "title": "Pending"
+          },
+          "closed": {
+            "type": "boolean",
+            "title": "Closed"
+          },
+          "protocol": {
+            "type": "string",
+            "title": "Protocol"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source"
+          },
+          "quality": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "auto",
+                  "none"
+                ]
+              },
+              {
+                "type": "string",
+                "enum": [
+                  "max_strength",
+                  "power",
+                  "strength_endurance",
+                  "anaerobic",
+                  "aerobic",
+                  "speed",
+                  "agility",
+                  "flexibility",
+                  "balance_coordination",
+                  "anthropometry"
+                ]
+              }
+            ],
+            "title": "Quality"
+          },
+          "automatic_quality": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "max_strength",
+                  "power",
+                  "strength_endurance",
+                  "anaerobic",
+                  "aerobic",
+                  "speed",
+                  "agility",
+                  "flexibility",
+                  "balance_coordination",
+                  "anthropometry"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Automatic Quality"
+          },
+          "variables": {
+            "items": {
+              "$ref": "#/components/schemas/AdminVariableOut"
+            },
+            "type": "array",
+            "title": "Variables"
+          },
+          "norm_variables": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Norm Variables"
+          },
+          "usage": {
+            "$ref": "#/components/schemas/CatalogUsageOut"
+          },
+          "builtin": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AdminTestTextOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "version",
+          "name",
+          "category",
+          "battery",
+          "branch",
+          "status",
+          "pending",
+          "closed",
+          "protocol",
+          "source",
+          "quality",
+          "automatic_quality",
+          "variables",
+          "norm_variables",
+          "usage",
+          "builtin"
+        ],
+        "title": "AdminTestOut"
+      },
+      "AdminTestRefIn": {
+        "properties": {
+          "version": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Version"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Name"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "version",
+          "name"
+        ],
+        "title": "AdminTestRefIn"
+      },
+      "AdminTestRowOut": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "category": {
+            "type": "string",
+            "title": "Category"
+          },
+          "battery": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Battery"
+          },
+          "branch": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Branch"
+          },
+          "variables": {
+            "type": "integer",
+            "title": "Variables"
+          },
+          "norms": {
+            "type": "integer",
+            "title": "Norms"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "builtin",
+              "modified",
+              "new",
+              "removed"
+            ],
+            "title": "Status"
+          },
+          "closed": {
+            "type": "boolean",
+            "title": "Closed"
+          },
+          "pending": {
+            "type": "boolean",
+            "title": "Pending"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "category",
+          "battery",
+          "branch",
+          "variables",
+          "norms",
+          "status",
+          "closed",
+          "pending"
+        ],
+        "title": "AdminTestRowOut"
+      },
+      "AdminTestTextOut": {
+        "properties": {
+          "protocol": {
+            "type": "string",
+            "title": "Protocol"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source"
+          }
+        },
+        "type": "object",
+        "required": [
+          "protocol",
+          "source"
+        ],
+        "title": "AdminTestTextOut"
+      },
       "AdminUserOut": {
         "properties": {
           "id": {
@@ -5088,6 +6556,63 @@
           "memberships"
         ],
         "title": "AdminUserOut"
+      },
+      "AdminVariableOut": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "fixed": {
+            "type": "boolean",
+            "title": "Fixed"
+          },
+          "locked": {
+            "type": "boolean",
+            "title": "Locked"
+          },
+          "direction": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "low",
+                  "high",
+                  "neutral"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Direction"
+          },
+          "norm_direction": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "low",
+                  "high",
+                  "neutral"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Norm Direction"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "fixed",
+          "locked",
+          "direction",
+          "norm_direction"
+        ],
+        "title": "AdminVariableOut"
       },
       "AnalysisOut": {
         "properties": {
@@ -5942,6 +7467,66 @@
         ],
         "title": "CatalogCategoryOut"
       },
+      "CatalogChangeOut": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "test_added",
+              "test_changed",
+              "test_closed",
+              "test_reopened",
+              "test_removed",
+              "test_reverted",
+              "norm_added",
+              "norm_changed",
+              "norm_removed",
+              "norm_reverted"
+            ],
+            "title": "Kind"
+          },
+          "test": {
+            "type": "string",
+            "title": "Test"
+          },
+          "variable": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Variable"
+          },
+          "fields": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Fields"
+          },
+          "impact": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NormImpactOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "test",
+          "variable",
+          "fields"
+        ],
+        "title": "CatalogChangeOut"
+      },
       "CatalogDetailOut": {
         "properties": {
           "name": {
@@ -6059,6 +7644,10 @@
             "type": "boolean",
             "title": "Bulk Entry"
           },
+          "closed": {
+            "type": "boolean",
+            "title": "Closed"
+          },
           "protocol": {
             "type": "string",
             "title": "Protocol"
@@ -6122,6 +7711,7 @@
           "has_visual",
           "age_range",
           "bulk_entry",
+          "closed",
           "protocol",
           "steps",
           "source",
@@ -6131,6 +7721,285 @@
           "shelves"
         ],
         "title": "CatalogDetailOut"
+      },
+      "CatalogDraftOut": {
+        "properties": {
+          "version": {
+            "type": "integer",
+            "title": "Version"
+          },
+          "release": {
+            "type": "integer",
+            "title": "Release"
+          },
+          "published_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Published At"
+          },
+          "engine": {
+            "type": "string",
+            "title": "Engine"
+          },
+          "changes": {
+            "items": {
+              "$ref": "#/components/schemas/CatalogChangeOut"
+            },
+            "type": "array",
+            "title": "Changes"
+          },
+          "errors": {
+            "items": {
+              "$ref": "#/components/schemas/CatalogProblemOut"
+            },
+            "type": "array",
+            "title": "Errors"
+          },
+          "warnings": {
+            "items": {
+              "$ref": "#/components/schemas/CatalogProblemOut"
+            },
+            "type": "array",
+            "title": "Warnings"
+          }
+        },
+        "type": "object",
+        "required": [
+          "version",
+          "release",
+          "published_at",
+          "engine",
+          "changes",
+          "errors",
+          "warnings"
+        ],
+        "title": "CatalogDraftOut"
+      },
+      "CatalogProblemOut": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "test": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Test"
+          },
+          "variable": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Variable"
+          },
+          "age": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Age"
+          },
+          "sex": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "female",
+                  "male"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sex"
+          },
+          "line": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Line"
+          },
+          "column": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Column"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          },
+          "count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Count"
+          },
+          "ranges": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ranges"
+          },
+          "composite": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Composite"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code"
+        ],
+        "title": "CatalogProblemOut",
+        "description": "Yapısal sorun; metin istemcide kullanıcının dilinde kurulur."
+      },
+      "CatalogPublishIn": {
+        "properties": {
+          "version": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Version"
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 1000,
+            "minLength": 3,
+            "title": "Note"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "version",
+          "note"
+        ],
+        "title": "CatalogPublishIn"
+      },
+      "CatalogReleaseOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "published_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Published At"
+          },
+          "published_by": {
+            "type": "string",
+            "title": "Published By"
+          },
+          "note": {
+            "type": "string",
+            "title": "Note"
+          },
+          "changes": {
+            "items": {
+              "$ref": "#/components/schemas/CatalogChangeOut"
+            },
+            "type": "array",
+            "title": "Changes"
+          },
+          "live": {
+            "type": "boolean",
+            "title": "Live"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "published_at",
+          "published_by",
+          "note",
+          "changes",
+          "live"
+        ],
+        "title": "CatalogReleaseOut"
+      },
+      "CatalogRestoreOut": {
+        "properties": {
+          "draft": {
+            "$ref": "#/components/schemas/CatalogDraftOut"
+          },
+          "kept": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Kept"
+          }
+        },
+        "type": "object",
+        "required": [
+          "draft",
+          "kept"
+        ],
+        "title": "CatalogRestoreOut"
       },
       "CatalogShelfOut": {
         "properties": {
@@ -6285,6 +8154,10 @@
           "bulk_entry": {
             "type": "boolean",
             "title": "Bulk Entry"
+          },
+          "closed": {
+            "type": "boolean",
+            "title": "Closed"
           }
         },
         "type": "object",
@@ -6300,9 +8173,33 @@
           "norm",
           "has_visual",
           "age_range",
-          "bulk_entry"
+          "bulk_entry",
+          "closed"
         ],
         "title": "CatalogTestOut"
+      },
+      "CatalogUsageOut": {
+        "properties": {
+          "results": {
+            "type": "integer",
+            "title": "Results"
+          },
+          "athletes": {
+            "type": "integer",
+            "title": "Athletes"
+          },
+          "open_drafts": {
+            "type": "integer",
+            "title": "Open Drafts"
+          }
+        },
+        "type": "object",
+        "required": [
+          "results",
+          "athletes",
+          "open_drafts"
+        ],
+        "title": "CatalogUsageOut"
       },
       "CatalogVisualOut": {
         "properties": {
@@ -8364,6 +10261,21 @@
         ],
         "title": "DraftUpdateIn"
       },
+      "DraftVersionIn": {
+        "properties": {
+          "version": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Version"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "version"
+        ],
+        "title": "DraftVersionIn"
+      },
       "EvaluateIn": {
         "properties": {
           "test_name": {
@@ -9736,6 +11648,85 @@
           "target_athlete_id"
         ],
         "title": "MovePreviewIn"
+      },
+      "NormBandRow": {
+        "properties": {
+          "age": {
+            "type": "integer",
+            "maximum": 100.0,
+            "minimum": 3.0,
+            "title": "Age"
+          },
+          "sex": {
+            "type": "string",
+            "enum": [
+              "female",
+              "male"
+            ],
+            "title": "Sex"
+          },
+          "bands": {
+            "patternProperties": {
+              "^P[1-9]\\d?$": {
+                "type": "number"
+              }
+            },
+            "type": "object",
+            "maxProperties": 99,
+            "minProperties": 1,
+            "title": "Bands"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "age",
+          "sex",
+          "bands"
+        ],
+        "title": "NormBandRow"
+      },
+      "NormImpactOut": {
+        "properties": {
+          "results": {
+            "type": "integer",
+            "title": "Results"
+          },
+          "athletes": {
+            "type": "integer",
+            "title": "Athletes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "results",
+          "athletes"
+        ],
+        "title": "NormImpactOut"
+      },
+      "NormParseOut": {
+        "properties": {
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/NormBandRow"
+            },
+            "type": "array",
+            "title": "Rows"
+          },
+          "problems": {
+            "items": {
+              "$ref": "#/components/schemas/CatalogProblemOut"
+            },
+            "type": "array",
+            "title": "Problems"
+          }
+        },
+        "type": "object",
+        "required": [
+          "rows",
+          "problems"
+        ],
+        "title": "NormParseOut"
       },
       "NormRowOut": {
         "properties": {

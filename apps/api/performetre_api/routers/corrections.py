@@ -17,6 +17,7 @@ from sqlalchemy import select
 from .. import audit
 from .. import corrections_service as svc
 from ..auth import DB, CurrentPrincipal, Principal, deny
+from ..engine.overlay import EngineRoute
 from ..errors import ApiError, conflict, not_found
 from ..models import Athlete, ChangeLogEntry, Club, ClubRole, TestResult, TestSession, User
 from ..schemas import (
@@ -33,7 +34,7 @@ from ..schemas import (
     RestoreIn,
 )
 
-router = APIRouter(prefix="/api/v1", tags=["corrections"])
+router = APIRouter(prefix="/api/v1", tags=["corrections"], route_class=EngineRoute)
 
 
 def _require_club_staff(request: Request, principal: Principal, db: DB, club_id: uuid.UUID) -> Club:

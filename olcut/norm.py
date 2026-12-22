@@ -574,6 +574,8 @@ def degisken_yonu(test, degisken):
         n = sozluk.get(anahtar)
         if n is not None:
             return None if n.get("notr") else bool(n.get("dusuk_iyi", False))
+    if anahtar in DEGISKEN_YONU:            # teste özgü yön (Performetre katalog editörü ekler; burada varsayılan boş)
+        return DEGISKEN_YONU[anahtar]
     n = NORMATIF.get(degisken)
     if n is not None and (degisken not in NORMATIF_KAPSAM or NORMATIF_KAPSAM[degisken](test)):
         return bool(n.get("dusuk_iyi", False))

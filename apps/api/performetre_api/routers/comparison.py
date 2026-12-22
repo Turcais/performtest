@@ -24,6 +24,7 @@ from ..auth import DB, CurrentPrincipal, Principal, deny
 from ..db import RlsContext, new_session, set_rls_context
 from ..engine import comparison as cmp
 from ..engine import comparison_export as export
+from ..engine.overlay import EngineRoute
 from ..errors import ApiError, not_found
 from ..models import Athlete, Club, ClubRole
 from ..reports.messages import Messages
@@ -43,7 +44,7 @@ from ..schemas import (
 )
 from .reports import negotiate
 
-router = APIRouter(prefix="/api/v1", tags=["comparison"])
+router = APIRouter(prefix="/api/v1", tags=["comparison"], route_class=EngineRoute)
 
 ExportFormat = Literal["xlsx", "csv"]
 

@@ -78,7 +78,7 @@ function FieldMode({ draft }: { draft: Draft }) {
   const sync = useDraftSync(draft);
   const { payload, update } = sync;
 
-  const catalog = useQuery({ queryKey: ["catalog", "tests", "", "", ""], queryFn: () => api.catalog.tests({ limit: 300 }), staleTime: 5 * 60_000 });
+  const catalog = useQuery({ queryKey: ["catalog", "tests", "all"], queryFn: () => api.catalog.tests({ limit: 1000, include_closed: true }), staleTime: 5 * 60_000 });
   const tests = useMemo<Record<string, CatalogTest>>(() => Object.fromEntries((catalog.data ?? []).map((x) => [x.name, x])), [catalog.data]);
   const roster = useQuery({
     queryKey: ["athletes", draft.club_id, "", true, "all"],

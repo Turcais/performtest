@@ -17,6 +17,7 @@ from functools import lru_cache
 from typing import Any
 
 from . import load
+from .overlay import closed_tests
 
 # Eski nitelik adı → kararlı kod (çeviri anahtarı).
 QUALITY_CODES = {
@@ -88,6 +89,7 @@ def _item(entry: dict[str, Any]) -> dict[str, Any]:
         "has_visual": _canonical(name) in g.TEST_GORSELLERI or name in g.TEST_GORSELLERI,
         "age_range": list(age) if age else None,
         "bulk_entry": name not in kayit.TOPLU_GIRIS_DISI,
+        "closed": name in closed_tests(),
     }
 
 
@@ -103,14 +105,20 @@ def _all_items() -> tuple[dict[str, Any], ...]:
     return tuple(out)
 
 
+def _open_items() -> list[dict[str, Any]]:
+    return [i for i in _all_items() if not i["closed"]]
+
+
 def bulk_entry_tests() -> dict[str, dict[str, Any]]:
-    """Toplu girişte (Test Oturumu) seçilebilen testler: ad → katalog öğesi (değişkeni olan, TOPLU_GIRIS_DISI dışı)."""
+    """Toplu girişte (Test Oturumu) kullanılabilen testler: ad → katalog öğesi (değişkeni olan, TOPLU_GIRIS_DISI dışı).
+    Kapatılmış testler de vardır (yarım kalan taslak gönderilebilsin); yeni seçimi `closed` engeller."""
     return {i["name"]: i for i in _all_items() if i["bulk_entry"] and i["variables"]}
 
 
-def search(q: str = "", card: str | None = None, category: str | None = None, limit: int = 300) -> list[dict]:
+def search(q: str = "", card: str | None = None, category: str | None = None, limit: int = 300,
+           include_closed: bool = False) -> list[dict]:
     """Eski "Test ara" sıralaması (Türkçe karakter ve ek duyarsız) + nitelik/kategori süzgeci."""
-    by_name = {i["name"]: i for i in _all_items()}
+    by_name = {i["name"]: i for i in _all_items() if include_closed or not i["closed"]}
     names: list[str] = []
     for t in _k().test_ara(q or ""):
         n = _canonical(t["ad"])
@@ -123,14 +131,14 @@ def search(q: str = "", card: str | None = None, category: str | None = None, li
 
 def categories() -> list[dict[str, Any]]:
     seen: dict[str, int] = {}
-    for i in _all_items():
+    for i in _open_items():
         seen[i["category"]] = seen.get(i["category"], 0) + 1
     return [{"name": k, "count": v} for k, v in seen.items()]
 
 
 def cards() -> list[dict[str, Any]]:
     counts: dict[str, int] = {}
-    for i in _all_items():
+    for i in _open_items():
         counts[i["card"]] = counts.get(i["card"], 0) + 1
     return [{"code": c, "count": counts.get(c, 0)} for c in CARD_CODES.values()]
 

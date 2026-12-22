@@ -10,6 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { EmptyState, PageHeader, Skeleton } from "@/components/ui/misc";
+import { Notice } from "@/components/ui/notice";
 import { Link } from "@/i18n/navigation";
 import { api } from "@/lib/api-browser";
 import { NormBadge } from "./catalog-screen";
@@ -47,7 +48,7 @@ export function TestDetailScreen() {
     queryKey: ["catalog", "test", name],
     queryFn: () => api.catalog.test(name),
     enabled: !!name,
-    staleTime: Infinity,
+    staleTime: 5 * 60_000,
     retry: false,
   });
   return (
@@ -82,6 +83,7 @@ function Detail({ d }: { d: CatalogDetail }) {
           </span>
         }
       />
+      {d.closed ? <Notice tone="info">{t("closedNotice")}</Notice> : null}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)]">
         <div className="flex flex-col gap-6">
           {d.protocol ? (

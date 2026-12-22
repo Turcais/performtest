@@ -110,6 +110,7 @@
     "tryMany": "{adult, select, true {Es wird empfohlen, mehr als eine Sportart auszuprobieren. Bei der Entscheidung, welche Sportart weitergeführt wird, ist der eigene Wunsch der Athletin/des Athleten die wichtigste Information.} other {In diesem Alter wird empfohlen, mehr als eine Sportart auszuprobieren. Bei der Entscheidung, welche Sportart weitergeführt wird, ist der Wunsch Ihres Kindes die wichtigste Information.}}",
     "opstoel": "Der körperliche Vergleich beruht auf den sechs Sportgruppen einer in Belgien mit 620 Kindern im Alter von 9–11 Jahren durchgeführten Studie (Opstoel et al., 2015).",
     "closing": "{adult, select, true {Diese Ergebnisse zeigen den Tag der Messung; die Entwicklung geht weiter und die Ergebnisse können sich mit der Zeit ändern. Kein Ergebnis hindert die Athletin/den Athleten daran, irgendeinen Sport zu betreiben. Den Sport auszuüben, für den Interesse besteht, sollte in jedem Fall unterstützt werden.} other {Diese Ergebnisse zeigen den Tag der Messung; die Entwicklung Ihres Kindes geht weiter und die Ergebnisse können sich mit der Zeit ändern. Kein Ergebnis hindert Ihr Kind daran, irgendeinen Sport zu betreiben. Dass Ihr Kind den Sport ausübt, für den es sich interessiert, sollte in jedem Fall unterstützt werden.}}",
+    "normVersion": "Norm- und Katalogversion: {version}",
     "fileStem": "Elternbericht"
   },
   "sections": {

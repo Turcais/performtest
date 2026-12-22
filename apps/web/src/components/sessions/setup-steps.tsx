@@ -25,7 +25,7 @@ export function TestsStep({ payload, update, tests }: { payload: Payload; update
   const [q, setQ] = useState("");
   const query = fold(useDeferredValue(q.trim()));
   const available = useMemo(
-    () => Object.values(tests).filter((x) => x.bulk_entry && !payload.tests.includes(x.name) && (!query || fold(`${x.name} ${x.category} ${x.battery ?? ""}`).includes(query))),
+    () => Object.values(tests).filter((x) => x.bulk_entry && !x.closed && !payload.tests.includes(x.name) && (!query || fold(`${x.name} ${x.category} ${x.battery ?? ""}`).includes(query))),
     [payload.tests, query, tests],
   );
   const order = useQuery({

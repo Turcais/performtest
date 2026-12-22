@@ -17,6 +17,7 @@ import type { WorkClub } from "@/components/shell/club-context";
 import { Link } from "@/i18n/navigation";
 import { api } from "@/lib/api-browser";
 import { cn } from "@/lib/cn";
+import { fileToBase64 } from "@/lib/file-base64";
 import { errorKey } from "@/lib/errors";
 import { useApiErrorToast } from "@/lib/use-api-error";
 import { useAthleteWarningText, useOptionLabel, type AthleteWarning } from "./athlete-form";
@@ -88,10 +89,7 @@ function Wizard({ club }: { club: WorkClub }) {
     }
     setBusy(true);
     try {
-      const buf = new Uint8Array(await file.arrayBuffer());
-      let bin = "";
-      for (let i = 0; i < buf.length; i += 0x8000) bin += String.fromCharCode(...buf.subarray(i, i + 0x8000));
-      const parsed = await api.athletes.importParse(club.id, file.name, btoa(bin));
+      const parsed = await api.athletes.importParse(club.id, file.name, await fileToBase64(file));
       setTable(parsed);
       setMapping(Object.fromEntries(Object.entries(parsed.suggested_mapping).map(([k, v]) => [k, v ?? null])));
       setStep("mapping");

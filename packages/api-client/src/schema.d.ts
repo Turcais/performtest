@@ -454,6 +454,254 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/catalog/draft": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Draft
+         * @description Yayınlanmamış değişiklikler: özet, etkilenen ölçüm sayısı, hatalar (yayını engeller) ve uyarılar.
+         */
+        get: operations["get_draft_api_v1_admin_catalog_draft_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/catalog/discard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Discard Draft
+         * @description Taslağı yayındaki içeriğe döndürür.
+         */
+        post: operations["discard_draft_api_v1_admin_catalog_discard_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/catalog/tests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Admin Tests */
+        get: operations["admin_tests_api_v1_admin_catalog_tests_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/catalog/test": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Admin Test */
+        get: operations["admin_test_api_v1_admin_catalog_test_get"];
+        /** Update Test */
+        put: operations["update_test_api_v1_admin_catalog_test_put"];
+        /** Create Test */
+        post: operations["create_test_api_v1_admin_catalog_test_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/catalog/test/revert": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Revert Test
+         * @description Yerleşik testte özgün içeriğe döner; eklenmiş testi (ölçümü yoksa) kaldırır.
+         */
+        post: operations["revert_test_api_v1_admin_catalog_test_revert_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/catalog/norms": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Admin Norms */
+        get: operations["admin_norms_api_v1_admin_catalog_norms_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/catalog/norm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Admin Norm
+         * @description Tablo + yayındaki tablo (değişen hücreleri göstermek için). Norm yoksa boş form.
+         */
+        get: operations["admin_norm_api_v1_admin_catalog_norm_get"];
+        /** Update Norm */
+        put: operations["update_norm_api_v1_admin_catalog_norm_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/catalog/norm/table": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Norm Table
+         * @description Taslaktaki tablo CSV olarak; norm yoksa boş şablon.
+         */
+        get: operations["norm_table_api_v1_admin_catalog_norm_table_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/catalog/norm/parse": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Parse Norm Table
+         * @description Dosyayı okur ve denetler; hiçbir şey yazmaz ve dosyayı saklamaz.
+         */
+        post: operations["parse_norm_table_api_v1_admin_catalog_norm_parse_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/catalog/norm/revert": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Revert Norm */
+        post: operations["revert_norm_api_v1_admin_catalog_norm_revert_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/catalog/publish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Publish */
+        post: operations["publish_api_v1_admin_catalog_publish_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/catalog/releases": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Releases
+         * @description Yeniden eskiye; sonuncusu yerleşik içerik (0).
+         */
+        get: operations["releases_api_v1_admin_catalog_releases_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/catalog/releases/{release_id}/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Restore Release
+         * @description Eski sürümün içeriğini TASLAĞA koyar; yürürlüğe girmesi için yayınlanması gerekir (geçmiş silinmez).
+         */
+        post: operations["restore_release_api_v1_admin_catalog_releases__release_id__restore_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/clubs/{club_id}/members": {
         parameters: {
             query?: never;
@@ -1635,6 +1883,269 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AdminNormIn */
+        AdminNormIn: {
+            /** Version */
+            version: number;
+            /** Test */
+            test: string;
+            /** Variable */
+            variable: string;
+            /**
+             * Unit
+             * @default
+             */
+            unit: string;
+            /**
+             * Direction
+             * @default high
+             * @enum {string}
+             */
+            direction: "low" | "high" | "neutral";
+            /**
+             * Source
+             * @default
+             */
+            source: string;
+            /**
+             * N
+             * @default
+             */
+            n: string;
+            /** Rows */
+            rows?: components["schemas"]["NormBandRow"][] | null;
+            /**
+             * Removed
+             * @default false
+             */
+            removed: boolean;
+        };
+        /** AdminNormListOut */
+        AdminNormListOut: {
+            /** Version */
+            version: number;
+            /** Norms */
+            norms: components["schemas"]["AdminNormRowOut"][];
+        };
+        /** AdminNormOut */
+        AdminNormOut: {
+            /** Version */
+            version: number;
+            /** Test */
+            test: string;
+            /** Variable */
+            variable: string;
+            /** Exists */
+            exists: boolean;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "builtin" | "modified" | "new" | "removed";
+            /** Pending */
+            pending: boolean;
+            /** Unit */
+            unit: string;
+            /**
+             * Direction
+             * @enum {string}
+             */
+            direction: "low" | "high" | "neutral";
+            /** Source */
+            source: string;
+            /** N */
+            n: string;
+            /** Quarters */
+            quarters: boolean;
+            /** Rows */
+            rows: components["schemas"]["NormBandRow"][];
+            /** Live Rows */
+            live_rows: components["schemas"]["NormBandRow"][];
+            impact: components["schemas"]["NormImpactOut"];
+        };
+        /** AdminNormRefIn */
+        AdminNormRefIn: {
+            /** Version */
+            version: number;
+            /** Test */
+            test: string;
+            /** Variable */
+            variable: string;
+        };
+        /** AdminNormRowOut */
+        AdminNormRowOut: {
+            /** Test */
+            test: string;
+            /** Variable */
+            variable: string;
+            /** Unit */
+            unit: string;
+            /**
+             * Direction
+             * @enum {string}
+             */
+            direction: "low" | "high" | "neutral";
+            /** N */
+            n: string;
+            /** Source */
+            source: string;
+            /** Age Min */
+            age_min: number;
+            /** Age Max */
+            age_max: number;
+            /** Quarters */
+            quarters: boolean;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "builtin" | "modified" | "new" | "removed";
+            /** Pending */
+            pending: boolean;
+        };
+        /** AdminTestCreateIn */
+        AdminTestCreateIn: {
+            /** Version */
+            version: number;
+            /** Name */
+            name: string;
+            /** Protocol */
+            protocol: string;
+            /** Source */
+            source: string;
+            /**
+             * Quality
+             * @default auto
+             */
+            quality: ("auto" | "none") | ("max_strength" | "power" | "strength_endurance" | "anaerobic" | "aerobic" | "speed" | "agility" | "flexibility" | "balance_coordination" | "anthropometry");
+            /** Variables */
+            variables: string[];
+            /** Directions */
+            directions?: {
+                [key: string]: "low" | "high" | "neutral";
+            };
+            /**
+             * Closed
+             * @default false
+             */
+            closed: boolean;
+            /** Category */
+            category: string;
+            /** Battery */
+            battery: string;
+            /** Branch */
+            branch?: string | null;
+        };
+        /** AdminTestIn */
+        AdminTestIn: {
+            /** Version */
+            version: number;
+            /** Name */
+            name: string;
+            /** Protocol */
+            protocol: string;
+            /** Source */
+            source: string;
+            /**
+             * Quality
+             * @default auto
+             */
+            quality: ("auto" | "none") | ("max_strength" | "power" | "strength_endurance" | "anaerobic" | "aerobic" | "speed" | "agility" | "flexibility" | "balance_coordination" | "anthropometry");
+            /** Variables */
+            variables: string[];
+            /** Directions */
+            directions?: {
+                [key: string]: "low" | "high" | "neutral";
+            };
+            /**
+             * Closed
+             * @default false
+             */
+            closed: boolean;
+        };
+        /** AdminTestListOut */
+        AdminTestListOut: {
+            /** Version */
+            version: number;
+            /** Tests */
+            tests: components["schemas"]["AdminTestRowOut"][];
+            /** Shelves */
+            shelves: components["schemas"]["CatalogShelfOut"][];
+        };
+        /** AdminTestOut */
+        AdminTestOut: {
+            /** Version */
+            version: number;
+            /** Name */
+            name: string;
+            /** Category */
+            category: string;
+            /** Battery */
+            battery: string | null;
+            /** Branch */
+            branch: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "builtin" | "modified" | "new" | "removed";
+            /** Pending */
+            pending: boolean;
+            /** Closed */
+            closed: boolean;
+            /** Protocol */
+            protocol: string;
+            /** Source */
+            source: string;
+            /** Quality */
+            quality: ("auto" | "none") | ("max_strength" | "power" | "strength_endurance" | "anaerobic" | "aerobic" | "speed" | "agility" | "flexibility" | "balance_coordination" | "anthropometry");
+            /** Automatic Quality */
+            automatic_quality: ("max_strength" | "power" | "strength_endurance" | "anaerobic" | "aerobic" | "speed" | "agility" | "flexibility" | "balance_coordination" | "anthropometry") | null;
+            /** Variables */
+            variables: components["schemas"]["AdminVariableOut"][];
+            /** Norm Variables */
+            norm_variables: string[];
+            usage: components["schemas"]["CatalogUsageOut"];
+            builtin: components["schemas"]["AdminTestTextOut"] | null;
+        };
+        /** AdminTestRefIn */
+        AdminTestRefIn: {
+            /** Version */
+            version: number;
+            /** Name */
+            name: string;
+        };
+        /** AdminTestRowOut */
+        AdminTestRowOut: {
+            /** Name */
+            name: string;
+            /** Category */
+            category: string;
+            /** Battery */
+            battery: string | null;
+            /** Branch */
+            branch: string | null;
+            /** Variables */
+            variables: number;
+            /** Norms */
+            norms: number;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "builtin" | "modified" | "new" | "removed";
+            /** Closed */
+            closed: boolean;
+            /** Pending */
+            pending: boolean;
+        };
+        /** AdminTestTextOut */
+        AdminTestTextOut: {
+            /** Protocol */
+            protocol: string;
+            /** Source */
+            source: string;
+        };
         /** AdminUserOut */
         AdminUserOut: {
             /**
@@ -1670,6 +2181,19 @@ export interface components {
             last_login_at: string | null;
             /** Memberships */
             memberships: components["schemas"]["MembershipOut"][];
+        };
+        /** AdminVariableOut */
+        AdminVariableOut: {
+            /** Name */
+            name: string;
+            /** Fixed */
+            fixed: boolean;
+            /** Locked */
+            locked: boolean;
+            /** Direction */
+            direction: ("low" | "high" | "neutral") | null;
+            /** Norm Direction */
+            norm_direction: ("low" | "high" | "neutral") | null;
         };
         /** AnalysisOut */
         AnalysisOut: {
@@ -1935,6 +2459,21 @@ export interface components {
             /** Count */
             count: number;
         };
+        /** CatalogChangeOut */
+        CatalogChangeOut: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "test_added" | "test_changed" | "test_closed" | "test_reopened" | "test_removed" | "test_reverted" | "norm_added" | "norm_changed" | "norm_removed" | "norm_reverted";
+            /** Test */
+            test: string;
+            /** Variable */
+            variable: string | null;
+            /** Fields */
+            fields: string[];
+            impact?: components["schemas"]["NormImpactOut"] | null;
+        };
         /** CatalogDetailOut */
         CatalogDetailOut: {
             /** Name */
@@ -1967,6 +2506,8 @@ export interface components {
             age_range: number[] | null;
             /** Bulk Entry */
             bulk_entry: boolean;
+            /** Closed */
+            closed: boolean;
             /** Protocol */
             protocol: string;
             /** Steps */
@@ -1983,6 +2524,79 @@ export interface components {
             no_visual_reason: string | null;
             /** Shelves */
             shelves: components["schemas"]["CatalogShelfOut"][];
+        };
+        /** CatalogDraftOut */
+        CatalogDraftOut: {
+            /** Version */
+            version: number;
+            /** Release */
+            release: number;
+            /** Published At */
+            published_at: string | null;
+            /** Engine */
+            engine: string;
+            /** Changes */
+            changes: components["schemas"]["CatalogChangeOut"][];
+            /** Errors */
+            errors: components["schemas"]["CatalogProblemOut"][];
+            /** Warnings */
+            warnings: components["schemas"]["CatalogProblemOut"][];
+        };
+        /**
+         * CatalogProblemOut
+         * @description Yapısal sorun; metin istemcide kullanıcının dilinde kurulur.
+         */
+        CatalogProblemOut: {
+            /** Code */
+            code: string;
+            /** Test */
+            test?: string | null;
+            /** Variable */
+            variable?: string | null;
+            /** Age */
+            age?: number | null;
+            /** Sex */
+            sex?: ("female" | "male") | null;
+            /** Line */
+            line?: number | null;
+            /** Column */
+            column?: string | null;
+            /** Value */
+            value?: string | null;
+            /** Count */
+            count?: number | null;
+            /** Ranges */
+            ranges?: string | null;
+            /** Composite */
+            composite?: string | null;
+        };
+        /** CatalogPublishIn */
+        CatalogPublishIn: {
+            /** Version */
+            version: number;
+            /** Note */
+            note: string;
+        };
+        /** CatalogReleaseOut */
+        CatalogReleaseOut: {
+            /** Id */
+            id: number;
+            /** Published At */
+            published_at: string | null;
+            /** Published By */
+            published_by: string;
+            /** Note */
+            note: string;
+            /** Changes */
+            changes: components["schemas"]["CatalogChangeOut"][];
+            /** Live */
+            live: boolean;
+        };
+        /** CatalogRestoreOut */
+        CatalogRestoreOut: {
+            draft: components["schemas"]["CatalogDraftOut"];
+            /** Kept */
+            kept: string[];
         };
         /** CatalogShelfOut */
         CatalogShelfOut: {
@@ -2025,6 +2639,17 @@ export interface components {
             age_range: number[] | null;
             /** Bulk Entry */
             bulk_entry: boolean;
+            /** Closed */
+            closed: boolean;
+        };
+        /** CatalogUsageOut */
+        CatalogUsageOut: {
+            /** Results */
+            results: number;
+            /** Athletes */
+            athletes: number;
+            /** Open Drafts */
+            open_drafts: number;
         };
         /** CatalogVisualOut */
         CatalogVisualOut: {
@@ -2789,6 +3414,11 @@ export interface components {
             version: number;
             payload: components["schemas"]["DraftPayload"];
         };
+        /** DraftVersionIn */
+        DraftVersionIn: {
+            /** Version */
+            version: number;
+        };
         /**
          * EvaluateIn
          * @description Bir ölçümü kaydetmeden değerlendirir: türetilen değerler ve olağandışı değer uyarıları.
@@ -3271,6 +3901,34 @@ export interface components {
              * Format: uuid
              */
             target_athlete_id: string;
+        };
+        /** NormBandRow */
+        NormBandRow: {
+            /** Age */
+            age: number;
+            /**
+             * Sex
+             * @enum {string}
+             */
+            sex: "female" | "male";
+            /** Bands */
+            bands: {
+                [key: string]: number;
+            };
+        };
+        /** NormImpactOut */
+        NormImpactOut: {
+            /** Results */
+            results: number;
+            /** Athletes */
+            athletes: number;
+        };
+        /** NormParseOut */
+        NormParseOut: {
+            /** Rows */
+            rows: components["schemas"]["NormBandRow"][];
+            /** Problems */
+            problems: components["schemas"]["CatalogProblemOut"][];
         };
         /**
          * NormRowOut
@@ -4725,6 +5383,489 @@ export interface operations {
             };
         };
     };
+    get_draft_api_v1_admin_catalog_draft_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CatalogDraftOut"];
+                };
+            };
+        };
+    };
+    discard_draft_api_v1_admin_catalog_discard_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DraftVersionIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CatalogDraftOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    admin_tests_api_v1_admin_catalog_tests_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminTestListOut"];
+                };
+            };
+        };
+    };
+    admin_test_api_v1_admin_catalog_test_get: {
+        parameters: {
+            query: {
+                name: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminTestOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_test_api_v1_admin_catalog_test_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdminTestIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminTestOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_test_api_v1_admin_catalog_test_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdminTestCreateIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminTestOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    revert_test_api_v1_admin_catalog_test_revert_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdminTestRefIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CatalogDraftOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    admin_norms_api_v1_admin_catalog_norms_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminNormListOut"];
+                };
+            };
+        };
+    };
+    admin_norm_api_v1_admin_catalog_norm_get: {
+        parameters: {
+            query: {
+                test: string;
+                variable: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminNormOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_norm_api_v1_admin_catalog_norm_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdminNormIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminNormOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    norm_table_api_v1_admin_catalog_norm_table_get: {
+        parameters: {
+            query: {
+                test: string;
+                variable: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    parse_norm_table_api_v1_admin_catalog_norm_parse_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ImportParseIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NormParseOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    revert_norm_api_v1_admin_catalog_norm_revert_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdminNormRefIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CatalogDraftOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    publish_api_v1_admin_catalog_publish_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CatalogPublishIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CatalogReleaseOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    releases_api_v1_admin_catalog_releases_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CatalogReleaseOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    restore_release_api_v1_admin_catalog_releases__release_id__restore_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                release_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DraftVersionIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CatalogRestoreOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_members_api_v1_clubs__club_id__members_get: {
         parameters: {
             query?: never;
@@ -5486,6 +6627,8 @@ export interface operations {
                 card?: ("max_strength" | "power" | "muscular_endurance" | "speed" | "agility" | "aerobic" | "flexibility" | "balance" | "body_size" | "other") | null;
                 category?: string | null;
                 limit?: number;
+                /** @description Kullanıma kapatılmış testler de (eski taslak ve kayıtlar için) */
+                include_closed?: boolean;
             };
             header?: never;
             path?: never;

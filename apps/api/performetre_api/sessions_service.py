@@ -13,6 +13,7 @@ Uyarı kaydı ENGELLEMEZ; kullanıcı onaylayınca yazılır (eski "Yine de kayd
 from __future__ import annotations
 
 import uuid
+from collections.abc import Iterable
 from dataclasses import dataclass, field
 from datetime import date, datetime
 from typing import Any
@@ -73,16 +74,21 @@ def default_session_name(now: datetime) -> str:
 # ── Yapısal denetim (taslak her yazıldığında) ───────────────────────────────
 
 
-def structural_problems(db: Session, club_id: uuid.UUID, p: DraftPayload) -> list[dict[str, Any]]:
+def structural_problems(db: Session, club_id: uuid.UUID, p: DraftPayload,
+                        previous_tests: Iterable[str] | None = None) -> list[dict[str, Any]]:
     """Taslağın anahtarları tutarlı mı: testler katalogda ve toplu girişe açık, sporcular bu kulübün,
     değer/not/durum anahtarları seçili test, sporcu ve testin değişkenleri içinde. Değerin kendisi denetlenmez
-    (yazarken yarım bırakılabilir); sayı denetimi gönderimde."""
+    (yazarken yarım bırakılabilir); sayı denetimi gönderimde.
+    `previous_tests`: taslağın kayıtlı halindeki testler; kapatılmış bir test yalnız orada varsa kalabilir
+    (None: denetlenmez — gönderimde yarım kalan oturum tamamlanabilsin)."""
     out: list[dict[str, Any]] = []
     tests = catalog.bulk_entry_tests()
     all_names = {i["name"] for i in catalog._all_items()}
     for t in p.tests:
         if t not in tests:
             out.append({"code": "not_bulk_entry" if t in all_names else "unknown_test", "test": t})
+        elif previous_tests is not None and tests[t]["closed"] and t not in previous_tests:
+            out.append({"code": "closed_test", "test": t})
     if len(set(p.tests)) != len(p.tests):
         out.append({"code": "duplicate", "test": next(t for t in p.tests if p.tests.count(t) > 1)})
     if len(set(p.athletes)) != len(p.athletes):

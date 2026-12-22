@@ -14,6 +14,7 @@ from sqlalchemy import select
 from .. import audit
 from .. import privacy_service as svc
 from ..auth import DB, CurrentPrincipal, Principal, SuperAdmin, deny
+from ..engine.overlay import EngineRoute
 from ..errors import ApiError, conflict, not_found
 from ..models import Athlete, Club, ClubRole
 from ..schemas import (
@@ -21,7 +22,7 @@ from ..schemas import (
     RetentionItemOut, RetentionOut, TransferIn, TransferOut,
 )
 
-router = APIRouter(prefix="/api/v1", tags=["privacy"])
+router = APIRouter(prefix="/api/v1", tags=["privacy"], route_class=EngineRoute)
 
 
 def _athlete(request: Request, principal: Principal, db: DB, athlete_id: uuid.UUID, lock: bool = False) -> Athlete:

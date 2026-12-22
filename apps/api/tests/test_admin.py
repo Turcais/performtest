@@ -9,6 +9,11 @@ from sqlalchemy import text
 from .conftest import PASSWORD, audit_actions, login, make_club, make_user, owner_session
 
 ADMIN_ENDPOINTS = [
+    *((m, "/api/v1/admin/catalog" + p) for m, p in (
+        ("GET", "/draft"), ("POST", "/discard"), ("GET", "/tests"), ("GET", "/test"), ("POST", "/test"), ("PUT", "/test"),
+        ("POST", "/test/revert"), ("GET", "/norms"), ("GET", "/norm"), ("GET", "/norm/table"), ("POST", "/norm/parse"),
+        ("PUT", "/norm"), ("POST", "/norm/revert"), ("POST", "/publish"), ("GET", "/releases"),
+        ("POST", "/releases/0/restore"))),
     ("GET", "/api/v1/admin/overview"),
     ("GET", "/api/v1/admin/users"),
     ("POST", "/api/v1/admin/users"),
@@ -47,7 +52,8 @@ def test_route_inventory_is_covered(app):
     """Yeni bir /admin ucu eklenip bu dosyadaki yetki testine eklenmezse test kırılır."""
     zero = "00000000-0000-0000-0000-000000000000"
     routes = {
-        (method.upper(), path.replace("{user_id}", zero).replace("{club_id}", zero))
+        (method.upper(), path.replace("{user_id}", zero).replace("{club_id}", zero)
+         .replace("{release_id}", "0"))
         for path, ops in app.openapi()["paths"].items() if path.startswith("/api/v1/admin")
         for method in ops
     }

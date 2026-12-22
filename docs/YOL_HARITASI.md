@@ -151,7 +151,7 @@ Her faz: ayrı commit(ler), testler yeşil, bilimsel regresyon (`araclar/reg.py`
 - Doğrulama: API 190 test (Faz 3'te +41), tokens 48, api-client 6, i18n 15, `tsc` temiz; uçtan uca (Playwright): tr/ar/ru/de, 1366 ve 390 px, personel ve veli; yatay taşma yok, konsol hatası yok, PDF ve Excel indirme. Eski `olcut/` bu fazda değişmedi.
 - Faz 3'e alınıp sonraya kalanlar (açık): taslakta çalışma (tez deseni: grup + ön/ara/son), ilgi anketi formu (şimdilik içe aktarma ile gelir), SWFT özel ekranı, antrenör ve kulüp raporunun çevirisi. Öneri: Faz 4'ün başında, katalog/içerik editörüyle birlikte.
 
-### Faz 4 — Admin: tam yönetim (sürüyor; 4a ve 4b tamam)
+### Faz 4 — Admin: tam yönetim (sürüyor; 4a, 4b ve 4c tamam)
 
 **4a ✅ Hesaplar ve erişim**
 - **İki adımlı doğrulama** (TOTP): `security/totp.py`, `mfa.py`; anahtar AES-GCM ile şifreli, her kod bir kez geçer, 10 tek kullanımlık kurtarma kodu (yalnız özet). Yanlış kod hesap/IP kilidine sayılır. Sistem yöneticisinde zorunlu: kurmadan bütün uçlar 403 (`auth.mfa_setup_required`), web `/two-factor`; üretimde kapatılamaz (`PERFORMETRE_SUPERADMIN_MFA_REQUIRED`). Öbür roller isteğe bağlı (Hesap ayarları). Telefon + kod kaybı: başka sistem yöneticisi sıfırlar; tek yönetici ise sunucuda `cli reset-mfa --email …`.
@@ -166,8 +166,18 @@ Her faz: ayrı commit(ler), testler yeşil, bilimsel regresyon (`araclar/reg.py`
 - Gönderilmemiş oturumdaki sporcuda bu işlemler kapalıdır (409).
 - Kapsam dışı: **yedeklerde** silinen kişi yedek ömrü boyunca durur (4e/Faz 6'da yedek saklama süresi); oturumdaki "uygulayıcı" adı serbest metindir, hesap silinince temizlenmez.
 
+**4c ✅ Katalog ve norm editörü, sürüm geçmişi** (`catalog_service.py`, `engine/overlay.py`, `routers/catalog_admin.py`, göç 0006; web `admin/catalog/`)
+- **Taslak → yayın → sürüm**: sistem yöneticisinin değişiklikleri tek taslakta birikir, kimseyi etkilemez; yayınlanınca numaralı, değiştirilemez bir sürüm olur (`catalog_releases`, veritabanı tetikleyicisi) ve bütün kulüplerde geçerlidir. Geri dönüş = eski sürümü taslağa alıp yeniden yayınlamak; geçmiş silinmez. İki yönetici çakışırsa 409.
+- **Yerleşik içerik değişmez**: sürüm yalnız farkları taşır; `overlay.build` yerleşik + fark → içerik, motora yerinde uygulanır (hesap sürerken değil). Her işçi süreci son sürüme kendisi bakar.
+- **Testler**: ekleme (batarya, protokol, kaynak, değişken, yön, nitelik), yerleşik testte metin/nitelik değiştirme ve değişken ekleme, kullanıma kapatma (yeni oturumda seçilemez; eski ölçüm, rapor ve yarım kalan oturum etkilenmez). Ölçümü ya da açık taslağı olan test/değişken kaldırılamaz; geri dönüşte de korunur.
+- **Yaş normları**: künye, yön, birim, örneklem; tablo CSV/Excel ile yüklenir, değişen hücreler eski değerle gösterilir, kaç ölçümün etkileneceği yazar. Denetim: kaynak zorunlu, iki cinsiyet, artan yüzdelikler, bilinen yüzdelik kümesi. Norm kaldırılabilir.
+- **Rapor sürümü**: üç raporun da altında "Norm ve katalog sürümü: 38t.3" (motor paketi . sürüm); PDF indirmesi denetim kaydına sürümle yazılır (`report.pdf`, ad yok). HTML görüntüleme denetim kaydına yazılmaz.
+- `olcut/norm.py` `degisken_yonu`: teste özgü yön anahtarı ("Test › Değişken"); varsayılan davranış aynı (eski testler + `reg.py` ile denetlendi).
+- Kapsam dışı (açık): yetişkin sınıflandırma normları (`NORMATIF`) ve HFZ eşikleri ekrandan düzenlenmez; 14 TSYT normunun üç aylık tabloları salt okunur (künyesi değişir); eklenen testin görseli ve kendine özgü türetilmiş değeri yoktur (yalnız "en iyi deneme" kuralı işler); norm değişince eski raporlar yeniden üretilirse yeni sürümle hesaplanır (saklanan PDF değişmez); içerik tek dildedir (4d).
+- Doğrulama: API 343 test (+92, 64'ü yetki matrisi), eski 233 test ve `reg.py` aynı; uçtan uca 7 dil, 1366 ve 390 px, iki işçi süreciyle.
+
 **Kalan**
-- 4c: katalog ve norm editörü (sürümlü) · 4d: içerik/çeviri editörü · 4e: marka, yedek, sağlık, SMTP, gözetimli kimliğe bürünme · 4f: Faz 3'ten kalanlar.
+- 4d: içerik/çeviri editörü · 4e: marka, yedek, sağlık, SMTP, gözetimli kimliğe bürünme · 4f: Faz 3'ten kalanlar.
 
 Kapsamın tamamı:
 - Kullanıcı/kulüp/sporcu: davet bağlantısı (e-posta), rol atama, askıya alma, oturumları kapatma, kulüp arşivleme, sporcu taşıma/birleştirme.

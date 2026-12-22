@@ -20,13 +20,14 @@ from sqlalchemy import func, select
 from .. import athletes_service as rules
 from .. import audit
 from ..auth import DB, CurrentPrincipal
+from ..engine.overlay import EngineRoute
 from ..errors import ApiError, conflict
 from ..models import Athlete
 from ..schemas import ImportCommitOut, ImportParseIn, ImportPreviewOut, ImportRowsIn, ImportTableOut
 from ..tabular import TableError, read_table, suggest_mapping
 from .athletes import _require_club_staff
 
-router = APIRouter(prefix="/api/v1/clubs/{club_id}/athletes/import", tags=["athlete-import"])
+router = APIRouter(prefix="/api/v1/clubs/{club_id}/athletes/import", tags=["athlete-import"], route_class=EngineRoute)
 
 
 @router.post("/parse", response_model=ImportTableOut)

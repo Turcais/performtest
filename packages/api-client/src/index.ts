@@ -61,6 +61,18 @@ export type ImportRow = S["ImportRowOut"];
 export type ImportCommit = S["ImportCommitOut"];
 export type CatalogTest = S["CatalogTestOut"];
 export type CatalogDetail = S["CatalogDetailOut"];
+export type AdminCatalogDraft = S["CatalogDraftOut"];
+export type AdminCatalogChange = S["CatalogChangeOut"];
+export type AdminCatalogProblem = S["CatalogProblemOut"];
+export type AdminCatalogTestRow = S["AdminTestRowOut"];
+export type AdminCatalogTest = S["AdminTestOut"];
+export type AdminCatalogTestInput = S["AdminTestIn"];
+export type AdminCatalogTestCreateInput = S["AdminTestCreateIn"];
+export type AdminNormRow = S["AdminNormRowOut"];
+export type AdminNorm = S["AdminNormOut"];
+export type AdminNormInput = S["AdminNormIn"];
+export type NormBandRow = S["NormBandRow"];
+export type CatalogRelease = S["CatalogReleaseOut"];
 export type CatalogCategory = S["CatalogCategoryOut"];
 export type CatalogCard = S["CatalogCardOut"];
 export type CatalogVisual = S["CatalogVisualOut"];
@@ -282,6 +294,29 @@ export function createApiClient(opts: ClientOptions) {
       auditExport: (query: { action?: string; outcome?: string; actor?: string; date_from?: string; date_to?: string } = {}) =>
         download("GET", "/api/v1/admin/audit/export", { query }),
     },
+    /** Katalog ve norm editörü: her değişiklik taslağa; `version` taslağın sürümü (eskiyse 409). */
+    catalogAdmin: {
+      draft: () => request<AdminCatalogDraft>("GET", "/api/v1/admin/catalog/draft"),
+      discard: (version: number) => request<AdminCatalogDraft>("POST", "/api/v1/admin/catalog/discard", { body: { version } }),
+      tests: () => request<S["AdminTestListOut"]>("GET", "/api/v1/admin/catalog/tests"),
+      test: (name: string) => request<AdminCatalogTest>("GET", "/api/v1/admin/catalog/test", { query: { name } }),
+      createTest: (body: AdminCatalogTestCreateInput) => request<AdminCatalogTest>("POST", "/api/v1/admin/catalog/test", { body }),
+      saveTest: (body: AdminCatalogTestInput) => request<AdminCatalogTest>("PUT", "/api/v1/admin/catalog/test", { body }),
+      revertTest: (version: number, name: string) =>
+        request<AdminCatalogDraft>("POST", "/api/v1/admin/catalog/test/revert", { body: { version, name } }),
+      norms: () => request<S["AdminNormListOut"]>("GET", "/api/v1/admin/catalog/norms"),
+      norm: (test: string, variable: string) => request<AdminNorm>("GET", "/api/v1/admin/catalog/norm", { query: { test, variable } }),
+      normTable: (test: string, variable: string) => download("GET", "/api/v1/admin/catalog/norm/table", { query: { test, variable } }),
+      parseNorm: (filename: string, content_base64: string) =>
+        request<S["NormParseOut"]>("POST", "/api/v1/admin/catalog/norm/parse", { body: { filename, content_base64 } }),
+      saveNorm: (body: AdminNormInput) => request<AdminNorm>("PUT", "/api/v1/admin/catalog/norm", { body }),
+      revertNorm: (version: number, test: string, variable: string) =>
+        request<AdminCatalogDraft>("POST", "/api/v1/admin/catalog/norm/revert", { body: { version, test, variable } }),
+      publish: (version: number, note: string) => request<CatalogRelease>("POST", "/api/v1/admin/catalog/publish", { body: { version, note } }),
+      releases: () => request<CatalogRelease[]>("GET", "/api/v1/admin/catalog/releases"),
+      restore: (id: number, version: number) =>
+        request<S["CatalogRestoreOut"]>("POST", `/api/v1/admin/catalog/releases/${id}/restore`, { body: { version } }),
+    },
     privacy: {
       impact: (athleteId: string) => request<AthleteImpact>("GET", `/api/v1/athletes/${enc(athleteId)}/impact`),
       personalData: (athleteId: string) => download("GET", `/api/v1/athletes/${enc(athleteId)}/personal-data`),
@@ -341,7 +376,7 @@ export function createApiClient(opts: ClientOptions) {
         request<ImportCommit>("POST", `/api/v1/clubs/${enc(clubId)}/athletes/import/commit`, { body }),
     },
     catalog: {
-      tests: (query: { q?: string; card?: CatalogCardCode; category?: string; limit?: number } = {}) =>
+      tests: (query: { q?: string; card?: CatalogCardCode; category?: string; limit?: number; include_closed?: boolean } = {}) =>
         request<CatalogTest[]>("GET", "/api/v1/catalog/tests", { query }),
       categories: () => request<CatalogCategory[]>("GET", "/api/v1/catalog/categories"),
       cards: () => request<CatalogCard[]>("GET", "/api/v1/catalog/cards"),
