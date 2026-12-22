@@ -77,7 +77,7 @@ def _preview_out(p: svc.Preview) -> CorrectionPreviewOut:
 
 def _target(db: DB, athlete_id: uuid.UUID, club_id: uuid.UUID) -> Athlete:
     a = db.get(Athlete, athlete_id)
-    if a is None or a.club_id != club_id:
+    if a is None or a.club_id != club_id or a.anonymized_at is not None:
         raise ApiError(422, "corrections.athlete_not_found", "Target athlete not in this club")
     return a
 

@@ -88,7 +88,8 @@ def structural_problems(db: Session, club_id: uuid.UUID, p: DraftPayload) -> lis
     if len(set(p.athletes)) != len(p.athletes):
         out.append({"code": "duplicate", "athlete_id": next(a for a in p.athletes if p.athletes.count(a) > 1)})
     if p.athletes:
-        found = set(db.scalars(select(Athlete.id).where(Athlete.club_id == club_id, Athlete.id.in_(p.athletes))))
+        found = set(db.scalars(select(Athlete.id).where(Athlete.club_id == club_id, Athlete.id.in_(p.athletes),
+                                                         Athlete.anonymized_at.is_(None))))
         out += [{"code": "unknown_athlete", "athlete_id": a} for a in p.athletes if a not in found]
     chosen_a, chosen_t = set(p.athletes), set(p.tests)
     for section in (p.values, p.notes, p.state):

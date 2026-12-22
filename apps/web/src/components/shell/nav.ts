@@ -7,6 +7,7 @@ import {
   LayoutDashboard,
   Library,
   ScrollText,
+  ShieldCheck,
   Timer,
   UserCog,
   Users,
@@ -36,6 +37,7 @@ export const workNav: NavItem[] = [
   { href: "/comparison", key: "comparison", icon: GitCompareArrows, staff: true },
   { href: "/reports", key: "reports", icon: FileText },
   { href: "/team", key: "team", icon: UserCog, clubAdmin: true },
+  { href: "/privacy", key: "privacy", icon: ShieldCheck, clubAdmin: true },
 ];
 
 export const adminNav: NavItem[] = [

@@ -151,15 +151,22 @@ Her faz: ayrı commit(ler), testler yeşil, bilimsel regresyon (`araclar/reg.py`
 - Doğrulama: API 190 test (Faz 3'te +41), tokens 48, api-client 6, i18n 15, `tsc` temiz; uçtan uca (Playwright): tr/ar/ru/de, 1366 ve 390 px, personel ve veli; yatay taşma yok, konsol hatası yok, PDF ve Excel indirme. Eski `olcut/` bu fazda değişmedi.
 - Faz 3'e alınıp sonraya kalanlar (açık): taslakta çalışma (tez deseni: grup + ön/ara/son), ilgi anketi formu (şimdilik içe aktarma ile gelir), SWFT özel ekranı, antrenör ve kulüp raporunun çevirisi. Öneri: Faz 4'ün başında, katalog/içerik editörüyle birlikte.
 
-### Faz 4 — Admin: tam yönetim (sürüyor; 4a tamam)
+### Faz 4 — Admin: tam yönetim (sürüyor; 4a ve 4b tamam)
 
 **4a ✅ Hesaplar ve erişim**
 - **İki adımlı doğrulama** (TOTP): `security/totp.py`, `mfa.py`; anahtar AES-GCM ile şifreli, her kod bir kez geçer, 10 tek kullanımlık kurtarma kodu (yalnız özet). Yanlış kod hesap/IP kilidine sayılır. Sistem yöneticisinde zorunlu: kurmadan bütün uçlar 403 (`auth.mfa_setup_required`), web `/two-factor`; üretimde kapatılamaz (`PERFORMETRE_SUPERADMIN_MFA_REQUIRED`). Öbür roller isteğe bağlı (Hesap ayarları). Telefon + kod kaybı: başka sistem yöneticisi sıfırlar; tek yönetici ise sunucuda `cli reset-mfa --email …`.
 - **Davet bağlantısı** (`routers/team.py`, web `/invite#<token>`): 7 gün, tek kullanımlık, yalnız özeti saklanır; token adresin `#` bölümünde (sunucu günlüğüne düşmez). Davetli kendi parolasını belirler; hesabı varsa oturum açıp kabul eder. E-posta gönderimi yok (SMTP 4e'de): bağlantıyı davet eden iletir.
 - **Ekip ve veliler** (`/team`; kulüp yöneticisi ve sistem yöneticisi): rol, veli ↔ sporcu bağı (önceden arayüzü yoktu), kulüpten çıkarma. Rol/üyelik bitince sporcu bağları ve kişinin verdiği bekleyen davetler düşer. Hesabın kendisi (parola, pasifleştirme) sistem yöneticisindedir.
 
+**4b ✅ KVKK, sporcu birleştirme/taşıma, denetim kaydı dışa aktarma** (`privacy_service.py`, `routers/privacy.py`, göç 0005; web `privacy/`)
+- **Karar (Ertuğrul): silme talebinde ölçümler kimliksiz kalır.** Silinen: ad, doğum tarihi, grup, notlar, tanınmayan sütunlar, veli bağları, değişiklik kaydı ve çalışma tasarımındaki ad. Kalan: ölçümler, anket yanıtları, yaş (yıl), cinsiyet, boy/kilo, branş; küçük grupta kişi yine tahmin edilebilir (ekranda yazar). Geri alınamaz; ad elle yazılarak onaylanır. Test yaşı boş ölçümlere önce o günkü tam yaş yazılır. Bilinen etki: TSYT testlerinde doğum çeyreği artık bilinmediğinden dört çeyreğin ortalaması kullanılır (motorun kendi kuralı ve notu).
+- **Hesap silme** (sistem yöneticisi): kullanıcı satırı takma adla kalır; e-posta, ad, üyelik, bağ, oturum, giriş denemesi silinir; denetim kaydındaki e-posta/IP temizlenir. `change_log` ve `audit_events` yalnız eklenir kalır: tek istisna, kişinin anonimleştirildiğini kendisi denetleyen iki veritabanı işlevi (`privacy_scrub_*`).
+- **Kişisel veri dökümü**: zip (JSON + Excel; Excel başlıkları Türkçe). **Saklama süresi**: kulüp yöneticisi yıl seçer, süresi dolanlar listelenir; kendiliğinden silinmez.
+- **Birleştirme** (aynı kişinin iki kaydı): ölçümler "başka sporcuya taşı" kuralıyla geçer, boş profil alanları tamamlanır; cinsiyet farklıysa olmaz, doğum tarihi farklıysa ayrı onay. **Kulübe taşıma** yalnız sistem yöneticisi; veli bağları düşer, aynı ad ve tarihli oturum varsa ona bağlanır.
+- Gönderilmemiş oturumdaki sporcuda bu işlemler kapalıdır (409).
+- Kapsam dışı: **yedeklerde** silinen kişi yedek ömrü boyunca durur (4e/Faz 6'da yedek saklama süresi); oturumdaki "uygulayıcı" adı serbest metindir, hesap silinince temizlenmez.
+
 **Kalan**
-- 4b: KVKK (kişisel veri dışa aktarma, silme/anonimleştirme, saklama süresi), sporcu taşıma/birleştirme, denetim kaydı dışa aktarma. Not: denetim kaydı değiştirilemez olduğundan iz bırakmış kullanıcı satırı silinemez; hesap silme = anonimleştirme olmalı.
 - 4c: katalog ve norm editörü (sürümlü) · 4d: içerik/çeviri editörü · 4e: marka, yedek, sağlık, SMTP, gözetimli kimliğe bürünme · 4f: Faz 3'ten kalanlar.
 
 Kapsamın tamamı:

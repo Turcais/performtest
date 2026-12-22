@@ -24,6 +24,9 @@ export type Invitation = S["InvitationOut"];
 export type InvitationInput = S["InvitationCreateIn"];
 export type InvitationCreated = S["InvitationCreatedOut"];
 export type InvitationPreview = S["InvitationPreviewOut"];
+export type AthleteImpact = S["AthleteImpactOut"];
+export type MergePreview = S["MergePreviewOut"];
+export type Retention = S["RetentionOut"];
 export type AdminUser = S["AdminUserOut"];
 export type UserList = S["UserListOut"];
 export type UserCreateInput = S["UserCreateIn"];
@@ -273,8 +276,26 @@ export function createApiClient(opts: ClientOptions) {
       clubs: (include_archived = false) => request<Club[]>("GET", "/api/v1/admin/clubs", { query: { include_archived } }),
       createClub: (body: ClubCreateInput) => request<Club>("POST", "/api/v1/admin/clubs", { body }),
       updateClub: (id: string, body: ClubUpdateInput) => request<Club>("PATCH", `/api/v1/admin/clubs/${enc(id)}`, { body }),
-      audit: (query: { action?: string; outcome?: string; actor?: string; before_id?: number; limit?: number } = {}) =>
+      anonymizeUser: (id: string, confirm: string) => request<AdminUser>("POST", `/api/v1/admin/users/${enc(id)}/anonymize`, { body: { confirm } }),
+      audit: (query: { action?: string; outcome?: string; actor?: string; date_from?: string; date_to?: string; before_id?: number; limit?: number } = {}) =>
         request<AuditPage>("GET", "/api/v1/admin/audit", { query }),
+      auditExport: (query: { action?: string; outcome?: string; actor?: string; date_from?: string; date_to?: string } = {}) =>
+        download("GET", "/api/v1/admin/audit/export", { query }),
+    },
+    privacy: {
+      impact: (athleteId: string) => request<AthleteImpact>("GET", `/api/v1/athletes/${enc(athleteId)}/impact`),
+      personalData: (athleteId: string) => download("GET", `/api/v1/athletes/${enc(athleteId)}/personal-data`),
+      anonymize: (athleteId: string, confirm: string) =>
+        request<S["AnonymizeOut"]>("POST", `/api/v1/athletes/${enc(athleteId)}/anonymize`, { body: { confirm } }),
+      mergePreview: (athleteId: string, source_id: string) =>
+        request<MergePreview>("POST", `/api/v1/athletes/${enc(athleteId)}/merge/preview`, { body: { source_id } }),
+      merge: (athleteId: string, source_id: string, confirm_birth_date: boolean) =>
+        request<MergePreview>("POST", `/api/v1/athletes/${enc(athleteId)}/merge`, { body: { source_id, confirm_birth_date } }),
+      transfer: (athleteId: string, club_id: string) =>
+        request<S["TransferOut"]>("POST", `/api/v1/athletes/${enc(athleteId)}/transfer`, { body: { club_id } }),
+      retention: (clubId: string) => request<Retention>("GET", `/api/v1/clubs/${enc(clubId)}/retention`),
+      setRetention: (clubId: string, retention_years: number | null) =>
+        request<Retention>("PUT", `/api/v1/clubs/${enc(clubId)}/retention`, { body: { retention_years } }),
     },
     team: {
       members: (clubId: string) => request<TeamMember[]>("GET", `/api/v1/clubs/${enc(clubId)}/members`),

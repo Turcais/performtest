@@ -15,6 +15,7 @@ import { ageOf, fullName, useMeasureFormat } from "@/components/work/common";
 import { Link } from "@/i18n/navigation";
 import { api } from "@/lib/api-browser";
 import { useApiErrorToast } from "@/lib/use-api-error";
+import { AthletePrivacyCard } from "@/components/privacy/athlete-privacy";
 import { AthleteFormDialog, useOptionLabel } from "./athlete-form";
 
 export function AthleteDetailScreen({ id }: { id: string }) {
@@ -88,14 +89,14 @@ function Detail({ athlete: a }: { athlete: Athlete }) {
         }
         actions={
           <>
-            <Button variant="secondary" onClick={toggleArchive} loading={busy}>
+            {a.anonymized_at ? null : <Button variant="secondary" onClick={toggleArchive} loading={busy}>
               {busy ? null : a.archived_at ? <ArchiveRestore aria-hidden="true" /> : <Archive aria-hidden="true" />}
               {a.archived_at ? t("athletes.unarchive") : t("athletes.archive")}
-            </Button>
+            </Button>}
             <Button variant="secondary" asChild>
               <Link href={`/results?athlete=${a.id}`}><BarChart3 aria-hidden="true" />{t("nav.results")}</Link>
             </Button>
-            <Button onClick={() => setEditing(true)}><Pencil aria-hidden="true" />{t("common.edit")}</Button>
+            {a.anonymized_at ? null : <Button onClick={() => setEditing(true)}><Pencil aria-hidden="true" />{t("common.edit")}</Button>}
           </>
         }
       />
@@ -113,6 +114,7 @@ function Detail({ athlete: a }: { athlete: Athlete }) {
         </CardContent>
       </Card>
       <MeasurementsCard athleteId={a.id} />
+      <AthletePrivacyCard athlete={a} />
       <AthleteFormDialog
         clubId={a.club_id}
         athlete={a}

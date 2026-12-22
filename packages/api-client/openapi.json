@@ -802,6 +802,60 @@
         }
       }
     },
+    "/api/v1/admin/users/{user_id}/anonymize": {
+      "post": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Anonymize User",
+        "description": "KVKK: hesap silme. Satır denetim kaydı için kalır ama kişiyi göstermez: ad, e-posta, parola, üyelikler, veli\nbağları, oturumlar, giriş denemeleri silinir; denetim kaydındaki e-posta takma adla değişir. Geri alınamaz.",
+        "operationId": "anonymize_user_api_v1_admin_users__user_id__anonymize_post",
+        "parameters": [
+          {
+            "name": "user_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "User Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnonymizeIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminUserOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/admin/clubs": {
       "get": {
         "tags": [
@@ -983,6 +1037,40 @@
             }
           },
           {
+            "name": "date_from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Date From"
+            }
+          },
+          {
+            "name": "date_to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Date To"
+            }
+          },
+          {
             "name": "before_id",
             "in": "query",
             "required": false,
@@ -1020,6 +1108,105 @@
                 "schema": {
                   "$ref": "#/components/schemas/AuditPageOut"
                 }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/audit/export": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Export Audit",
+        "description": "Süzgece uyan bütün kayıtlar CSV olarak (UTF-8 BOM, \";\"; en yeni önce). Dışa aktarmanın kendisi de kaydedilir.",
+        "operationId": "export_audit_api_v1_admin_audit_export_get",
+        "parameters": [
+          {
+            "name": "action",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 80,
+              "default": "",
+              "title": "Action"
+            }
+          },
+          {
+            "name": "outcome",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^(|success|denied|failure)$",
+              "default": "",
+              "title": "Outcome"
+            }
+          },
+          {
+            "name": "actor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 320,
+              "default": "",
+              "title": "Actor"
+            }
+          },
+          {
+            "name": "date_from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Date From"
+            }
+          },
+          {
+            "name": "date_to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Date To"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
               }
             }
           },
@@ -3662,6 +3849,402 @@
         }
       }
     },
+    "/api/v1/athletes/{athlete_id}/impact": {
+      "get": {
+        "tags": [
+          "privacy"
+        ],
+        "summary": "Impact",
+        "description": "Onay penceresi için: bu sporcuya bağlı kayıt sayıları.",
+        "operationId": "impact_api_v1_athletes__athlete_id__impact_get",
+        "parameters": [
+          {
+            "name": "athlete_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Athlete Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AthleteImpactOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/athletes/{athlete_id}/personal-data": {
+      "get": {
+        "tags": [
+          "privacy"
+        ],
+        "summary": "Personal Data",
+        "description": "KVKK bilgi/taşınabilirlik talebi: sporcunun bütün verisi (zip: JSON + Excel).",
+        "operationId": "personal_data_api_v1_athletes__athlete_id__personal_data_get",
+        "parameters": [
+          {
+            "name": "athlete_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Athlete Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/athletes/{athlete_id}/anonymize": {
+      "post": {
+        "tags": [
+          "privacy"
+        ],
+        "summary": "Anonymize",
+        "description": "KVKK silme talebi: kimlik silinir, ölçümler kimliksiz kalır. Geri alınamaz.",
+        "operationId": "anonymize_api_v1_athletes__athlete_id__anonymize_post",
+        "parameters": [
+          {
+            "name": "athlete_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Athlete Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnonymizeIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnonymizeOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/athletes/{athlete_id}/merge/preview": {
+      "post": {
+        "tags": [
+          "privacy"
+        ],
+        "summary": "Merge Preview",
+        "operationId": "merge_preview_api_v1_athletes__athlete_id__merge_preview_post",
+        "parameters": [
+          {
+            "name": "athlete_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Athlete Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MergePreviewIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MergePreviewOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/athletes/{athlete_id}/merge": {
+      "post": {
+        "tags": [
+          "privacy"
+        ],
+        "summary": "Merge",
+        "description": "Aynı kişinin iki kaydı: `source_id`nin bütün kayıtları bu sporcuya geçer ve source silinir. Geri alınamaz.",
+        "operationId": "merge_api_v1_athletes__athlete_id__merge_post",
+        "parameters": [
+          {
+            "name": "athlete_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Athlete Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MergeIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MergePreviewOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/athletes/{athlete_id}/transfer": {
+      "post": {
+        "tags": [
+          "privacy"
+        ],
+        "summary": "Transfer",
+        "description": "Sporcu ölçümleriyle birlikte başka kulübe geçer; veli bağları düşer.",
+        "operationId": "transfer_api_v1_athletes__athlete_id__transfer_post",
+        "parameters": [
+          {
+            "name": "athlete_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Athlete Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TransferIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TransferOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/clubs/{club_id}/retention": {
+      "get": {
+        "tags": [
+          "privacy"
+        ],
+        "summary": "Get Retention",
+        "description": "Saklama süresi ve süresi dolan sporcular (en eskiden; en çok 500). Kendiliğinden hiçbir şey silinmez.",
+        "operationId": "get_retention_api_v1_clubs__club_id__retention_get",
+        "parameters": [
+          {
+            "name": "club_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Club Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RetentionOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "privacy"
+        ],
+        "summary": "Set Retention",
+        "operationId": "set_retention_api_v1_clubs__club_id__retention_put",
+        "parameters": [
+          {
+            "name": "club_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Club Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RetentionIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RetentionOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/athletes/{athlete_id}/reports/parent": {
       "get": {
         "tags": [
@@ -4452,6 +5035,18 @@
             "type": "boolean",
             "title": "Mfa Enabled"
           },
+          "anonymized_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Anonymized At"
+          },
           "created_at": {
             "type": "string",
             "format": "date-time",
@@ -4487,6 +5082,7 @@
           "preferred_locale",
           "must_change_password",
           "mfa_enabled",
+          "anonymized_at",
           "created_at",
           "last_login_at",
           "memberships"
@@ -4547,6 +5143,45 @@
         ],
         "title": "AnalysisOut"
       },
+      "AnonymizeIn": {
+        "properties": {
+          "confirm": {
+            "type": "string",
+            "maxLength": 320,
+            "minLength": 1,
+            "title": "Confirm"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "confirm"
+        ],
+        "title": "AnonymizeIn",
+        "description": "Yanlışlığa karşı: silinecek kişinin adı (sporcu) ya da e-postası (kullanıcı) elle yazılır."
+      },
+      "AnonymizeOut": {
+        "properties": {
+          "results": {
+            "type": "integer",
+            "title": "Results"
+          },
+          "ambiguous_studies": {
+            "type": "integer",
+            "title": "Ambiguous Studies"
+          },
+          "athlete": {
+            "$ref": "#/components/schemas/AthleteOut"
+          }
+        },
+        "type": "object",
+        "required": [
+          "results",
+          "ambiguous_studies",
+          "athlete"
+        ],
+        "title": "AnonymizeOut"
+      },
       "AthleteCheckOut": {
         "properties": {
           "errors": {
@@ -4602,6 +5237,39 @@
           "age"
         ],
         "title": "AthleteCheckOut"
+      },
+      "AthleteImpactOut": {
+        "properties": {
+          "results": {
+            "type": "integer",
+            "title": "Results"
+          },
+          "deleted_results": {
+            "type": "integer",
+            "title": "Deleted Results"
+          },
+          "surveys": {
+            "type": "integer",
+            "title": "Surveys"
+          },
+          "guardians": {
+            "type": "integer",
+            "title": "Guardians"
+          },
+          "open_drafts": {
+            "type": "integer",
+            "title": "Open Drafts"
+          }
+        },
+        "type": "object",
+        "required": [
+          "results",
+          "deleted_results",
+          "surveys",
+          "guardians",
+          "open_drafts"
+        ],
+        "title": "AthleteImpactOut"
       },
       "AthleteIn": {
         "properties": {
@@ -4883,6 +5551,18 @@
               }
             ],
             "title": "Archived At"
+          },
+          "anonymized_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Anonymized At"
           }
         },
         "type": "object",
@@ -4901,7 +5581,8 @@
           "weight_kg",
           "weekly_training",
           "training_info_date",
-          "archived_at"
+          "archived_at",
+          "anonymized_at"
         ],
         "title": "AthleteOut"
       },
@@ -8828,6 +9509,92 @@
         ],
         "title": "MembershipsReplaceIn"
       },
+      "MergeIn": {
+        "properties": {
+          "source_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Source Id"
+          },
+          "confirm_birth_date": {
+            "type": "boolean",
+            "title": "Confirm Birth Date",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "source_id"
+        ],
+        "title": "MergeIn"
+      },
+      "MergePreviewIn": {
+        "properties": {
+          "source_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Source Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "source_id"
+        ],
+        "title": "MergePreviewIn"
+      },
+      "MergePreviewOut": {
+        "properties": {
+          "results": {
+            "type": "integer",
+            "title": "Results"
+          },
+          "duplicates": {
+            "type": "integer",
+            "title": "Duplicates"
+          },
+          "recalculated": {
+            "type": "integer",
+            "title": "Recalculated"
+          },
+          "filled_fields": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Filled Fields"
+          },
+          "sex_conflict": {
+            "type": "boolean",
+            "title": "Sex Conflict"
+          },
+          "birth_date_conflict": {
+            "type": "boolean",
+            "title": "Birth Date Conflict"
+          },
+          "open_drafts": {
+            "type": "integer",
+            "title": "Open Drafts"
+          },
+          "ambiguous_studies": {
+            "type": "integer",
+            "title": "Ambiguous Studies"
+          }
+        },
+        "type": "object",
+        "required": [
+          "results",
+          "duplicates",
+          "recalculated",
+          "filled_fields",
+          "sex_conflict",
+          "birth_date_conflict",
+          "open_drafts",
+          "ambiguous_studies"
+        ],
+        "title": "MergePreviewOut"
+      },
       "MfaConfirmIn": {
         "properties": {
           "code": {
@@ -9883,6 +10650,72 @@
         ],
         "title": "ResultsSummaryOut"
       },
+      "RetentionIn": {
+        "properties": {
+          "retention_years": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 50.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Retention Years"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "RetentionIn"
+      },
+      "RetentionItemOut": {
+        "properties": {
+          "athlete": {
+            "$ref": "#/components/schemas/AthleteOut"
+          },
+          "last_activity": {
+            "type": "string",
+            "format": "date",
+            "title": "Last Activity"
+          }
+        },
+        "type": "object",
+        "required": [
+          "athlete",
+          "last_activity"
+        ],
+        "title": "RetentionItemOut"
+      },
+      "RetentionOut": {
+        "properties": {
+          "retention_years": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Retention Years"
+          },
+          "due": {
+            "items": {
+              "$ref": "#/components/schemas/RetentionItemOut"
+            },
+            "type": "array",
+            "title": "Due"
+          }
+        },
+        "type": "object",
+        "required": [
+          "retention_years",
+          "due"
+        ],
+        "title": "RetentionOut"
+      },
       "SessionDetailOut": {
         "properties": {
           "id": {
@@ -10473,6 +11306,48 @@
           "temporary_password"
         ],
         "title": "TemporaryPasswordOut"
+      },
+      "TransferIn": {
+        "properties": {
+          "club_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Club Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "club_id"
+        ],
+        "title": "TransferIn"
+      },
+      "TransferOut": {
+        "properties": {
+          "results": {
+            "type": "integer",
+            "title": "Results"
+          },
+          "sessions": {
+            "type": "integer",
+            "title": "Sessions"
+          },
+          "guardians_removed": {
+            "type": "integer",
+            "title": "Guardians Removed"
+          },
+          "athlete": {
+            "$ref": "#/components/schemas/AthleteOut"
+          }
+        },
+        "type": "object",
+        "required": [
+          "results",
+          "sessions",
+          "guardians_removed",
+          "athlete"
+        ],
+        "title": "TransferOut"
       },
       "UserCreateIn": {
         "properties": {

@@ -361,6 +361,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/users/{user_id}/anonymize": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Anonymize User
+         * @description KVKK: hesap silme. Satır denetim kaydı için kalır ama kişiyi göstermez: ad, e-posta, parola, üyelikler, veli
+         *     bağları, oturumlar, giriş denemeleri silinir; denetim kaydındaki e-posta takma adla değişir. Geri alınamaz.
+         */
+        post: operations["anonymize_user_api_v1_admin_users__user_id__anonymize_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/clubs": {
         parameters: {
             query?: never;
@@ -405,6 +426,26 @@ export interface paths {
         };
         /** List Audit */
         get: operations["list_audit_api_v1_admin_audit_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/audit/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Export Audit
+         * @description Süzgece uyan bütün kayıtlar CSV olarak (UTF-8 BOM, ";"; en yeni önce). Dışa aktarmanın kendisi de kaydedilir.
+         */
+        get: operations["export_audit_api_v1_admin_audit_export_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1244,6 +1285,144 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/athletes/{athlete_id}/impact": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Impact
+         * @description Onay penceresi için: bu sporcuya bağlı kayıt sayıları.
+         */
+        get: operations["impact_api_v1_athletes__athlete_id__impact_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/athletes/{athlete_id}/personal-data": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Personal Data
+         * @description KVKK bilgi/taşınabilirlik talebi: sporcunun bütün verisi (zip: JSON + Excel).
+         */
+        get: operations["personal_data_api_v1_athletes__athlete_id__personal_data_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/athletes/{athlete_id}/anonymize": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Anonymize
+         * @description KVKK silme talebi: kimlik silinir, ölçümler kimliksiz kalır. Geri alınamaz.
+         */
+        post: operations["anonymize_api_v1_athletes__athlete_id__anonymize_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/athletes/{athlete_id}/merge/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Merge Preview */
+        post: operations["merge_preview_api_v1_athletes__athlete_id__merge_preview_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/athletes/{athlete_id}/merge": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Merge
+         * @description Aynı kişinin iki kaydı: `source_id`nin bütün kayıtları bu sporcuya geçer ve source silinir. Geri alınamaz.
+         */
+        post: operations["merge_api_v1_athletes__athlete_id__merge_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/athletes/{athlete_id}/transfer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Transfer
+         * @description Sporcu ölçümleriyle birlikte başka kulübe geçer; veli bağları düşer.
+         */
+        post: operations["transfer_api_v1_athletes__athlete_id__transfer_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/clubs/{club_id}/retention": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Retention
+         * @description Saklama süresi ve süresi dolan sporcular (en eskiden; en çok 500). Kendiliğinden hiçbir şey silinmez.
+         */
+        get: operations["get_retention_api_v1_clubs__club_id__retention_get"];
+        /** Set Retention */
+        put: operations["set_retention_api_v1_clubs__club_id__retention_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/athletes/{athlete_id}/reports/parent": {
         parameters: {
             query?: never;
@@ -1480,6 +1659,8 @@ export interface components {
             must_change_password: boolean;
             /** Mfa Enabled */
             mfa_enabled: boolean;
+            /** Anonymized At */
+            anonymized_at: string | null;
             /**
              * Created At
              * Format: date-time
@@ -1502,6 +1683,22 @@ export interface components {
             /** Sources */
             sources: string[];
         };
+        /**
+         * AnonymizeIn
+         * @description Yanlışlığa karşı: silinecek kişinin adı (sporcu) ya da e-postası (kullanıcı) elle yazılır.
+         */
+        AnonymizeIn: {
+            /** Confirm */
+            confirm: string;
+        };
+        /** AnonymizeOut */
+        AnonymizeOut: {
+            /** Results */
+            results: number;
+            /** Ambiguous Studies */
+            ambiguous_studies: number;
+            athlete: components["schemas"]["AthleteOut"];
+        };
         /** AthleteCheckOut */
         AthleteCheckOut: {
             /** Errors */
@@ -1518,6 +1715,19 @@ export interface components {
             last_name: string;
             /** Age */
             age: number | null;
+        };
+        /** AthleteImpactOut */
+        AthleteImpactOut: {
+            /** Results */
+            results: number;
+            /** Deleted Results */
+            deleted_results: number;
+            /** Surveys */
+            surveys: number;
+            /** Guardians */
+            guardians: number;
+            /** Open Drafts */
+            open_drafts: number;
         };
         /**
          * AthleteIn
@@ -1627,6 +1837,8 @@ export interface components {
             training_info_date: string | null;
             /** Archived At */
             archived_at: string | null;
+            /** Anonymized At */
+            anonymized_at: string | null;
         };
         /** AuditEventOut */
         AuditEventOut: {
@@ -2967,6 +3179,46 @@ export interface components {
             /** Memberships */
             memberships: components["schemas"]["MembershipIn"][];
         };
+        /** MergeIn */
+        MergeIn: {
+            /**
+             * Source Id
+             * Format: uuid
+             */
+            source_id: string;
+            /**
+             * Confirm Birth Date
+             * @default false
+             */
+            confirm_birth_date: boolean;
+        };
+        /** MergePreviewIn */
+        MergePreviewIn: {
+            /**
+             * Source Id
+             * Format: uuid
+             */
+            source_id: string;
+        };
+        /** MergePreviewOut */
+        MergePreviewOut: {
+            /** Results */
+            results: number;
+            /** Duplicates */
+            duplicates: number;
+            /** Recalculated */
+            recalculated: number;
+            /** Filled Fields */
+            filled_fields: string[];
+            /** Sex Conflict */
+            sex_conflict: boolean;
+            /** Birth Date Conflict */
+            birth_date_conflict: boolean;
+            /** Open Drafts */
+            open_drafts: number;
+            /** Ambiguous Studies */
+            ambiguous_studies: number;
+        };
         /** MfaConfirmIn */
         MfaConfirmIn: {
             /** Code */
@@ -3282,6 +3534,27 @@ export interface components {
             /** Last Measured On */
             last_measured_on: string | null;
         };
+        /** RetentionIn */
+        RetentionIn: {
+            /** Retention Years */
+            retention_years?: number | null;
+        };
+        /** RetentionItemOut */
+        RetentionItemOut: {
+            athlete: components["schemas"]["AthleteOut"];
+            /**
+             * Last Activity
+             * Format: date
+             */
+            last_activity: string;
+        };
+        /** RetentionOut */
+        RetentionOut: {
+            /** Retention Years */
+            retention_years: number | null;
+            /** Due */
+            due: components["schemas"]["RetentionItemOut"][];
+        };
         /** SessionDetailOut */
         SessionDetailOut: {
             /**
@@ -3510,6 +3783,24 @@ export interface components {
         TemporaryPasswordOut: {
             /** Temporary Password */
             temporary_password: string;
+        };
+        /** TransferIn */
+        TransferIn: {
+            /**
+             * Club Id
+             * Format: uuid
+             */
+            club_id: string;
+        };
+        /** TransferOut */
+        TransferOut: {
+            /** Results */
+            results: number;
+            /** Sessions */
+            sessions: number;
+            /** Guardians Removed */
+            guardians_removed: number;
+            athlete: components["schemas"]["AthleteOut"];
         };
         /** UserCreateIn */
         UserCreateIn: {
@@ -4228,6 +4519,41 @@ export interface operations {
             };
         };
     };
+    anonymize_user_api_v1_admin_users__user_id__anonymize_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                user_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AnonymizeIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminUserOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_clubs_api_v1_admin_clubs_get: {
         parameters: {
             query?: {
@@ -4333,6 +4659,8 @@ export interface operations {
                 action?: string;
                 outcome?: string;
                 actor?: string;
+                date_from?: string | null;
+                date_to?: string | null;
                 before_id?: number | null;
                 limit?: number;
             };
@@ -4349,6 +4677,41 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AuditPageOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    export_audit_api_v1_admin_audit_export_get: {
+        parameters: {
+            query?: {
+                action?: string;
+                outcome?: string;
+                actor?: string;
+                date_from?: string | null;
+                date_to?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
                 };
             };
             /** @description Validation Error */
@@ -5961,6 +6324,274 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ChangeLogOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    impact_api_v1_athletes__athlete_id__impact_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                athlete_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AthleteImpactOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    personal_data_api_v1_athletes__athlete_id__personal_data_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                athlete_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    anonymize_api_v1_athletes__athlete_id__anonymize_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                athlete_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AnonymizeIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnonymizeOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    merge_preview_api_v1_athletes__athlete_id__merge_preview_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                athlete_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MergePreviewIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MergePreviewOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    merge_api_v1_athletes__athlete_id__merge_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                athlete_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MergeIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MergePreviewOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    transfer_api_v1_athletes__athlete_id__transfer_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                athlete_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TransferIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TransferOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_retention_api_v1_clubs__club_id__retention_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                club_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RetentionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    set_retention_api_v1_clubs__club_id__retention_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                club_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RetentionIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RetentionOut"];
                 };
             };
             /** @description Validation Error */

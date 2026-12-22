@@ -78,7 +78,7 @@ def _athletes(db: Session, club_id: uuid.UUID, ids: list[uuid.UUID]) -> dict[uui
 
 def _checked_athletes(db: Session, club_id: uuid.UUID, ids: list[uuid.UUID]) -> list[uuid.UUID]:
     unique = list(dict.fromkeys(ids))
-    if len(_athletes(db, club_id, unique)) != len(unique):
+    if sum(a.anonymized_at is None for a in _athletes(db, club_id, unique).values()) != len(unique):
         raise ApiError(422, "team.unknown_athlete", "Unknown athlete in this club")
     return unique
 

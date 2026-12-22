@@ -44,6 +44,11 @@ def _require_staff(request: Request, principal: CurrentPrincipal, athlete: Athle
         raise deny(request, principal, "club_role_required:coach", athlete.club_id)
 
 
+def _not_anonymized(athlete: Athlete) -> None:
+    if athlete.anonymized_at is not None:
+        raise conflict("athletes.anonymized")
+
+
 def _escape_like(q: str) -> str:
     return q.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
 
@@ -238,6 +243,7 @@ def update_athlete(athlete_id: uuid.UUID, body: AthleteIn, request: Request, pri
     """Bütün profil alanları birlikte gönderilir (form). Değişen alan adları denetim kaydına (değerler değil)."""
     athlete = _visible_athlete(db, athlete_id)
     _require_staff(request, principal, athlete)
+    _not_anonymized(athlete)
     c, _ = _checked(db, athlete.club_id, body, athlete.id)
     _enforce(c, body.confirm_warnings)
     changed = rules.apply(athlete, c.values)
@@ -263,6 +269,7 @@ def unarchive_athlete(athlete_id: uuid.UUID, request: Request, principal: Curren
 def _set_archived(athlete_id: uuid.UUID, request: Request, principal: Principal, db: DB, archived: bool) -> AthleteOut:
     athlete = _visible_athlete(db, athlete_id)
     _require_staff(request, principal, athlete)
+    _not_anonymized(athlete)
     if (athlete.archived_at is not None) != archived:
         athlete.archived_at = datetime.now(UTC) if archived else None
         audit.record(db, request, "athletes.archive" if archived else "athletes.unarchive", actor_id=principal.id,

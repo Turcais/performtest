@@ -18,6 +18,7 @@ import {
   ShieldOff,
   Smartphone,
   UserPlus,
+  UserX,
   Users,
 } from "lucide-react";
 import { useFormatter, useLocale, useNow, useTranslations } from "next-intl";
@@ -36,6 +37,7 @@ import { Table, TBody, TD, TH, THead, TR } from "@/components/ui/table";
 import { useSessionUser } from "@/components/shell/session-context";
 import { api } from "@/lib/api-browser";
 import { useApiErrorToast } from "@/lib/use-api-error";
+import { EraseDialog } from "@/components/privacy/erase-dialog";
 import { ConfirmDialog } from "./confirm-dialog";
 import { MembershipsEditor } from "./memberships-editor";
 import { TempPasswordDialog } from "./temp-password-dialog";
@@ -106,6 +108,7 @@ export function UsersScreen() {
     },
   });
 
+  const [erasing, setErasing] = useState<AdminUser | null>(null);
   const total = users.data?.total ?? 0;
   const pages = Math.max(1, Math.ceil(total / PAGE));
 
@@ -233,7 +236,7 @@ export function UsersScreen() {
                   </TD>
                   <TD className="hidden sm:table-cell">{status}</TD>
                   <TD>
-                    <Dropdown>
+                    {u.anonymized_at ? null : <Dropdown>
                       <DropdownTrigger asChild>
                         <Button variant="ghost" size="icon" aria-label={`${t("common.actions")}: ${u.full_name}`}>
                           <MoreHorizontal aria-hidden="true" />
@@ -268,10 +271,13 @@ export function UsersScreen() {
                               {u.is_active ? <Ban aria-hidden="true" /> : <CircleCheck aria-hidden="true" />}
                               {u.is_active ? t("users.deactivate") : t("users.activate")}
                             </DropdownItem>
+                            <DropdownItem onSelect={() => setErasing(u)} className="text-danger [&_svg]:!text-danger">
+                              <UserX aria-hidden="true" />{t("privacy.eraseUser")}
+                            </DropdownItem>
                           </>
                         ) : null}
                       </DropdownContent>
-                    </Dropdown>
+                    </Dropdown>}
                   </TD>
                 </TR>
                 );
@@ -327,6 +333,20 @@ export function UsersScreen() {
         onConfirm={() => pending && action.mutate(pending)}
       />
 
+      <EraseDialog
+        open={!!erasing}
+        title={t("privacy.eraseUser")}
+        confirmText={erasing?.email ?? ""}
+        confirmLabel={t("privacy.eraseUser")}
+        onConfirm={async (text) => {
+          await api.admin.anonymizeUser(erasing!.id, text);
+          toast.success(t("privacy.eraseUserDone"));
+          void invalidate();
+        }}
+        onClose={() => setErasing(null)}
+      >
+        <p>{t("privacy.eraseUserBody")}</p>
+      </EraseDialog>
       <TempPasswordDialog password={tempPassword} onClose={() => setTempPassword(null)} />
     </>
   );

@@ -5,25 +5,31 @@ Kulüp yöneticisinin kendi ekibini yönetmesi ayrı, kulüp kapsamlı uçlardad
 """
 from __future__ import annotations
 
+import csv
+import io
+import json
 import re
 import secrets
 import string
 import unicodedata
 import uuid
-from collections.abc import Sequence
-from datetime import timedelta
+from collections.abc import Iterator, Sequence
+from datetime import UTC, date, datetime, time, timedelta
 
 from fastapi import APIRouter, Query, Request, status
-from sqlalchemy import delete, func, or_, select, update
+from fastapi.responses import StreamingResponse
+from sqlalchemy import delete, func, or_, select, text, update
 from sqlalchemy.orm import Session, selectinload
 
 from .. import audit
 from ..auth import DB, SuperAdmin, utcnow
+from ..db import new_session
 from ..errors import ApiError, conflict, not_found
 from ..mfa import disable_mfa
-from ..models import AuditEvent, AuthSession, Club, ClubRole, Guardianship, Invitation, Membership, User
+from ..models import AuditEvent, AuthSession, Club, ClubRole, Guardianship, Invitation, LoginAttempt, Membership, User
 from ..schemas import (
     AdminUserOut,
+    AnonymizeIn,
     AuditEventOut,
     AuditPageOut,
     ClubCreateIn,
@@ -61,7 +67,7 @@ def _user_out(user: User) -> AdminUserOut:
     return AdminUserOut(
         id=user.id, email=user.email, full_name=user.full_name, is_superadmin=user.is_superadmin,
         is_active=user.is_active, preferred_locale=user.preferred_locale,  # type: ignore[arg-type]
-        must_change_password=user.must_change_password, mfa_enabled=user.totp_enabled_at is not None, created_at=user.created_at,
+        must_change_password=user.must_change_password, mfa_enabled=user.totp_enabled_at is not None, anonymized_at=user.anonymized_at, created_at=user.created_at,
         last_login_at=user.last_login_at,
         memberships=[MembershipOut.model_validate(m) for m in sorted(user.memberships, key=lambda m: m.club.name)],
     )
@@ -73,6 +79,13 @@ def _get_user(db: Session, user_id: uuid.UUID) -> User:
     ).one_or_none()
     if user is None:
         raise not_found("admin.user_not_found")
+    return user
+
+
+def _editable_user(db: Session, user_id: uuid.UUID) -> User:
+    user = _get_user(db, user_id)
+    if user.anonymized_at is not None:
+        raise conflict("admin.user_anonymized")
     return user
 
 
@@ -190,7 +203,7 @@ def create_user(body: UserCreateIn, request: Request, admin: SuperAdmin, db: DB)
 
 @router.patch("/users/{user_id}", response_model=AdminUserOut)
 def update_user(user_id: uuid.UUID, body: UserUpdateIn, request: Request, admin: SuperAdmin, db: DB) -> AdminUserOut:
-    user = _get_user(db, user_id)
+    user = _editable_user(db, user_id)
     changes = body.model_dump(exclude_none=True)
     if user.id == admin.id and (changes.get("is_active") is False or changes.get("is_superadmin") is False):
         raise ApiError(409, "admin.cannot_demote_self", "You cannot deactivate or demote yourself")
@@ -217,7 +230,7 @@ def update_user(user_id: uuid.UUID, body: UserUpdateIn, request: Request, admin:
 
 @router.put("/users/{user_id}/memberships", response_model=AdminUserOut)
 def replace_memberships(user_id: uuid.UUID, body: MembershipsReplaceIn, request: Request, admin: SuperAdmin, db: DB) -> AdminUserOut:
-    user = _get_user(db, user_id)
+    user = _editable_user(db, user_id)
     before = [{"club_id": str(m.club_id), "role": m.role} for m in user.memberships]
     _apply_memberships(db, user, body.memberships)
     audit.record(db, request, "admin.user_memberships", actor_id=admin.id, actor_email=admin.user.email,
@@ -238,7 +251,7 @@ def revoke_user_sessions(user_id: uuid.UUID, request: Request, admin: SuperAdmin
 
 @router.post("/users/{user_id}/reset-password", response_model=TemporaryPasswordOut)
 def reset_password(user_id: uuid.UUID, request: Request, admin: SuperAdmin, db: DB) -> TemporaryPasswordOut:
-    user = _get_user(db, user_id)
+    user = _editable_user(db, user_id)
     password = temporary_password()
     user.password_hash = hash_password(password)
     user.must_change_password = True
@@ -253,7 +266,7 @@ def reset_password(user_id: uuid.UUID, request: Request, admin: SuperAdmin, db: 
 @router.post("/users/{user_id}/reset-mfa", status_code=status.HTTP_204_NO_CONTENT)
 def reset_mfa(user_id: uuid.UUID, request: Request, admin: SuperAdmin, db: DB) -> None:
     """Telefonunu ve kurtarma kodlarını kaybeden kullanıcı için. Kendi hesabında kullanılamaz (ayarlardan)."""
-    user = _get_user(db, user_id)
+    user = _editable_user(db, user_id)
     if user.id == admin.id:
         raise ApiError(409, "admin.cannot_reset_own_mfa", "Use account settings for your own account")
     disable_mfa(db, user)
@@ -261,6 +274,40 @@ def reset_mfa(user_id: uuid.UUID, request: Request, admin: SuperAdmin, db: DB) -
     audit.record(db, request, "admin.user_reset_mfa", actor_id=admin.id, actor_email=admin.user.email,
                  target_type="user", target_id=str(user.id))
     db.commit()
+
+
+@router.post("/users/{user_id}/anonymize", response_model=AdminUserOut)
+def anonymize_user(user_id: uuid.UUID, body: AnonymizeIn, request: Request, admin: SuperAdmin, db: DB) -> AdminUserOut:
+    """
+    KVKK: hesap silme. Satır denetim kaydı için kalır ama kişiyi göstermez: ad, e-posta, parola, üyelikler, veli
+    bağları, oturumlar, giriş denemeleri silinir; denetim kaydındaki e-posta takma adla değişir. Geri alınamaz.
+    """
+    user = _editable_user(db, user_id)
+    if user.id == admin.id:
+        raise ApiError(409, "admin.cannot_demote_self", "You cannot erase your own account")
+    if user.is_superadmin and user.is_active and _active_superadmins(db) <= 1:
+        raise ApiError(409, "admin.last_superadmin", "At least one active super admin is required")
+    if body.confirm.strip().lower() != user.email:
+        raise ApiError(422, "privacy.confirm_mismatch", "Confirmation does not match")
+    email, label = user.email, f"anonim-{secrets.token_hex(6)}@silindi.invalid"
+    _apply_memberships(db, user, [])
+    _revoke_invitations_by(db, user)
+    disable_mfa(db, user)
+    db.execute(delete(AuthSession).where(AuthSession.user_id == user.id))
+    db.execute(delete(LoginAttempt).where(LoginAttempt.email == email))
+    db.execute(update(Invitation).where(Invitation.email == email, Invitation.accepted_at.is_(None),
+                                        Invitation.revoked_at.is_(None)).values(revoked_at=utcnow()))
+    db.execute(update(Invitation).where(Invitation.email == email).values(email=label))
+    user.email, user.full_name = label, "Anonim kullanıcı"
+    user.password_hash = hash_password(secrets.token_urlsafe(48))
+    user.is_superadmin, user.is_active, user.anonymized_at, user.last_login_at = False, False, utcnow(), None
+    user.must_change_password = False
+    db.flush()
+    db.execute(text("SELECT privacy_scrub_audit(:u, :e, :l)"), {"u": user.id, "e": email, "l": label})
+    audit.record(db, request, "admin.user_anonymize", actor_id=admin.id, actor_email=admin.user.email,
+                 target_type="user", target_id=str(user.id))
+    db.commit()
+    return _user_out(_get_user(db, user.id))
 
 
 # ── Kulüpler ───────────────────────────────────────────────────────────────
@@ -331,6 +378,22 @@ def update_club(club_id: uuid.UUID, body: ClubUpdateIn, request: Request, admin:
 # ── Denetim kaydı ──────────────────────────────────────────────────────────
 
 
+def _audit_filter(action: str, outcome: str, actor: str, date_from: date | None, date_to: date | None) -> list:
+    """Tarihler UTC gün sınırıyla; `date_to` dahil."""
+    where = []
+    if action:
+        where.append(AuditEvent.action.startswith(action, autoescape=True))
+    if outcome:
+        where.append(AuditEvent.outcome == outcome)
+    if actor:
+        where.append(AuditEvent.actor_email == actor.strip().lower())
+    if date_from:
+        where.append(AuditEvent.occurred_at >= datetime.combine(date_from, time(), UTC))
+    if date_to:
+        where.append(AuditEvent.occurred_at < datetime.combine(date_to, time(), UTC) + timedelta(days=1))
+    return where
+
+
 @router.get("/audit", response_model=AuditPageOut)
 def list_audit(
     _: SuperAdmin,
@@ -338,17 +401,13 @@ def list_audit(
     action: str = Query(default="", max_length=80),
     outcome: str = Query(default="", pattern="^(|success|denied|failure)$"),
     actor: str = Query(default="", max_length=320),
+    date_from: date | None = None,
+    date_to: date | None = None,
     before_id: int | None = Query(default=None, ge=1),
     limit: int = Query(default=50, ge=1, le=200),
 ) -> AuditPageOut:
     # İmleçli sayfalama: büyük tablolarda OFFSET yavaşlamaz.
-    stmt = select(AuditEvent)
-    if action:
-        stmt = stmt.where(AuditEvent.action.startswith(action, autoescape=True))
-    if outcome:
-        stmt = stmt.where(AuditEvent.outcome == outcome)
-    if actor:
-        stmt = stmt.where(AuditEvent.actor_email == actor.lower())
+    stmt = select(AuditEvent).where(*_audit_filter(action, outcome, actor, date_from, date_to))
     if before_id:
         stmt = stmt.where(AuditEvent.id < before_id)
     rows = list(db.scalars(stmt.order_by(AuditEvent.id.desc()).limit(limit + 1)))
@@ -358,3 +417,61 @@ def list_audit(
         items=[AuditEventOut.model_validate(r) for r in rows],
         next_before_id=rows[-1].id if has_more and rows else None,
     )
+
+
+_AUDIT_COLUMNS = ("id", "occurred_at", "actor_email", "action", "outcome", "club_id", "target_type", "target_id", "ip",
+                  "user_agent", "request_id", "details")
+
+
+def _csv_cell(v: object) -> str:
+    """Formül koruması (38j kuralı): e-posta ve tarayıcı bilgisi dışarıdan gelir, Excel'de çalışmamalı."""
+    if v is None:
+        return ""
+    if isinstance(v, datetime):
+        return v.isoformat()
+    s = json.dumps(v, ensure_ascii=False) if isinstance(v, dict) else str(v)
+    return "'" + s if s[:1] in ("=", "+", "-", "@", "\t", "\r") else s
+
+
+def _audit_rows(where: list, last_id: int) -> Iterator[str]:
+    """Parça parça okur: kayıt sayısı ne olursa olsun bellek sabit. Kendi bağlantısı (istek oturumu kapanmış olabilir)."""
+    def line(cells: Sequence[str]) -> str:
+        buf = io.StringIO()
+        csv.writer(buf, delimiter=";", lineterminator="\r\n").writerow(cells)
+        return buf.getvalue()
+
+    yield "\ufeff" + line(_AUDIT_COLUMNS)
+    db = new_session()
+    try:
+        while True:
+            rows = list(db.scalars(select(AuditEvent).where(*where, AuditEvent.id <= last_id)
+                                   .order_by(AuditEvent.id.desc()).limit(1000)))
+            if not rows:
+                return
+            yield "".join(line([_csv_cell(getattr(r, c)) for c in _AUDIT_COLUMNS]) for r in rows)
+            last_id = rows[-1].id - 1
+            db.expunge_all()
+    finally:
+        db.close()
+
+
+@router.get("/audit/export")
+def export_audit(
+    request: Request,
+    admin: SuperAdmin,
+    db: DB,
+    action: str = Query(default="", max_length=80),
+    outcome: str = Query(default="", pattern="^(|success|denied|failure)$"),
+    actor: str = Query(default="", max_length=320),
+    date_from: date | None = None,
+    date_to: date | None = None,
+) -> StreamingResponse:
+    """Süzgece uyan bütün kayıtlar CSV olarak (UTF-8 BOM, ";"; en yeni önce). Dışa aktarmanın kendisi de kaydedilir."""
+    last_id = db.scalar(select(func.max(AuditEvent.id))) or 0
+    audit.record(db, request, "admin.audit_export", actor_id=admin.id, actor_email=admin.user.email,
+                 details={"action": action, "outcome": outcome, "date_from": str(date_from or ""), "date_to": str(date_to or "")})
+    db.commit()
+    return StreamingResponse(
+        _audit_rows(_audit_filter(action, outcome, actor, date_from, date_to), last_id), media_type="text/csv; charset=utf-8",
+        headers={"Content-Disposition": f'attachment; filename="Denetim_kaydi_{utcnow():%d%m%Y}.csv"',
+                 "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff"})

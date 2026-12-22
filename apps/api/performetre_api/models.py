@@ -31,6 +31,7 @@ from sqlalchemy import (
     Index,
     LargeBinary,
     Numeric,
+    SmallInteger,
     String,
     Text,
     UniqueConstraint,
@@ -84,6 +85,8 @@ class User(Base):
     totp_secret: Mapped[bytes | None] = mapped_column(LargeBinary)
     totp_enabled_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     totp_last_step: Mapped[int | None] = mapped_column(BigInteger)  # aynı kod ikinci kez kullanılamaz
+    # KVKK: hesap anonimleştirildi (satır denetim kaydı için kalır; giriş yapılamaz).
+    anonymized_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
     memberships: Mapped[list[Membership]] = relationship(back_populates="user", cascade="all, delete-orphan")
 
@@ -93,6 +96,7 @@ class User(Base):
         CheckConstraint("email = lower(email)", name="email_lowercase"),
         CheckConstraint("length(trim(full_name)) > 0", name="full_name_not_blank"),
         CheckConstraint("totp_enabled_at IS NULL OR totp_secret IS NOT NULL", name="totp_enabled_has_secret"),
+        CheckConstraint("anonymized_at IS NULL OR NOT is_active", name="anonymized_is_inactive"),
         CheckConstraint(f"preferred_locale IN {LOCALES!r}", name="preferred_locale_valid"),
     )
 
@@ -107,6 +111,8 @@ class Club(Base):
     country: Mapped[str] = mapped_column(String(2), nullable=False, server_default=text("'TR'"))
     # Kulüpler arası karşılaştırmaya katılım (karşılıklılık ilkesi; varsayılan kapalı).
     comparison_consent: Mapped[bool] = mapped_column(Boolean, nullable=False, server_default=text("false"))
+    # KVKK saklama süresi (yıl): son ölçümü bundan eski sporcular "Veri gizliliği" ekranında listelenir. Boş = süre yok.
+    retention_years: Mapped[int | None] = mapped_column(SmallInteger)
     archived_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     created_at: Mapped[datetime] = _created_at()
 
@@ -116,6 +122,7 @@ class Club(Base):
         CheckConstraint("code ~ '^[a-z0-9]+(-[a-z0-9]+)*$'", name="code_slug"),
         CheckConstraint("length(trim(name)) > 0", name="name_not_blank"),
         CheckConstraint("country ~ '^[A-Z]{2}$'", name="country_iso2"),
+        CheckConstraint("retention_years IS NULL OR retention_years BETWEEN 1 AND 50", name="retention_sane"),
     )
 
 
@@ -300,6 +307,8 @@ class Athlete(Base):
     # Tanınmayan kaynak sütunları kaybolmasın diye.
     extra: Mapped[dict] = mapped_column(JSONB, nullable=False, server_default=text("'{}'::jsonb"))
     archived_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # KVKK: kimliği silindi, ölçümler kimliksiz kaldı (geri alınamaz; düzenlenmez, arşivden çıkmaz).
+    anonymized_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     created_at: Mapped[datetime] = _created_in_order()
     updated_at: Mapped[datetime] = _updated_at()
 
@@ -312,6 +321,8 @@ class Athlete(Base):
         CheckConstraint("weight_kg IS NULL OR weight_kg BETWEEN 5 AND 300", name="weight_sane"),
         CheckConstraint("profile_age IS NULL OR profile_age BETWEEN 2 AND 110", name="profile_age_sane"),
         CheckConstraint("jsonb_typeof(extra) = 'object'", name="extra_object"),
+        CheckConstraint("anonymized_at IS NULL OR (birth_date IS NULL AND legacy_name = '' AND archived_at IS NOT NULL)",
+                        name="anonymized_has_no_identity"),
         Index("ix_athletes_club_name", "club_id", func.lower(last_name), func.lower(first_name)),
     )
 
@@ -329,7 +340,7 @@ class Guardianship(Base):
 
     __table_args__ = (
         ForeignKeyConstraint(["athlete_id", "club_id"], ["athletes.id", "athletes.club_id"],
-                             name="fk_guardianships_athlete_club", ondelete="CASCADE"),
+                             name="fk_guardianships_athlete_club", ondelete="CASCADE", deferrable=True, initially="IMMEDIATE"),
         UniqueConstraint("user_id", "athlete_id", name="uq_guardianships_user_athlete"),
         Index("ix_guardianships_athlete", "athlete_id"),
     )
@@ -418,7 +429,7 @@ class TestResult(Base):
 
     __table_args__ = (
         ForeignKeyConstraint(["athlete_id", "club_id"], ["athletes.id", "athletes.club_id"],
-                             name="fk_test_results_athlete_club", ondelete="RESTRICT"),
+                             name="fk_test_results_athlete_club", ondelete="RESTRICT", deferrable=True, initially="IMMEDIATE"),
         ForeignKeyConstraint(["session_id", "club_id"], ["test_sessions.id", "test_sessions.club_id"],
                              name="fk_test_results_session_club", ondelete="RESTRICT"),
         CheckConstraint("json_typeof(measures) = 'object'", name="measures_object"),
@@ -446,7 +457,7 @@ class InterestSurvey(Base):
 
     __table_args__ = (
         ForeignKeyConstraint(["athlete_id", "club_id"], ["athletes.id", "athletes.club_id"],
-                             name="fk_interest_surveys_athlete_club", ondelete="CASCADE"),
+                             name="fk_interest_surveys_athlete_club", ondelete="CASCADE", deferrable=True, initially="IMMEDIATE"),
         CheckConstraint("json_typeof(answers) = 'object'", name="answers_object"),
         Index("ix_interest_surveys_athlete", "athlete_id", "surveyed_on"),
     )

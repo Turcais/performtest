@@ -11,8 +11,18 @@ import { api } from "@/lib/api-browser";
 
 const fullName = (a: LinkedAthlete) => [a.first_name, a.last_name].filter(Boolean).join(" ");
 
-/** Velinin çocuk(lar)ı: seçilenler üstte, altta kulüpte arama. */
-export function AthletePicker({ clubId, value, onChange }: { clubId: string; value: LinkedAthlete[]; onChange: (v: LinkedAthlete[]) => void }) {
+/** Kulüpten sporcu seçimi: seçilenler üstte, altta arama. `single`: yeni seçim öncekinin yerine geçer. */
+export function AthletePicker({
+  clubId, value, onChange, legend, hint, single, excludeId,
+}: {
+  clubId: string;
+  value: LinkedAthlete[];
+  onChange: (v: LinkedAthlete[]) => void;
+  legend?: string;
+  hint?: string;
+  single?: boolean;
+  excludeId?: string;
+}) {
   const t = useTranslations("team");
   const [q, setQ] = useState("");
   const query = useDeferredValue(q.trim());
@@ -22,12 +32,12 @@ export function AthletePicker({ clubId, value, onChange }: { clubId: string; val
     placeholderData: keepPreviousData,
   });
   const chosen = new Set(value.map((a) => a.id));
-  const options = (found.data?.items ?? []).filter((a) => !chosen.has(a.id));
+  const options = (found.data?.items ?? []).filter((a) => !chosen.has(a.id) && a.id !== excludeId);
 
   return (
     <fieldset className="flex flex-col gap-3">
-      <legend className="text-sm font-medium">{t("athletes")}</legend>
-      <p className="text-xs text-muted">{t("athletesHint")}</p>
+      <legend className="text-sm font-medium">{legend ?? t("athletes")}</legend>
+      {legend && !hint ? null : <p className="text-xs text-muted">{hint ?? t("athletesHint")}</p>}
       {value.length ? (
         <ul className="flex flex-wrap gap-2">
           {value.map((a) => (
@@ -59,7 +69,7 @@ export function AthletePicker({ clubId, value, onChange }: { clubId: string; val
                 <button
                   type="button"
                   className="flex min-h-11 w-full items-center gap-2 px-3 text-start text-sm hover:bg-sunken"
-                  onClick={() => onChange([...value, { id: a.id, first_name: a.first_name, last_name: a.last_name }])}
+                  onClick={() => onChange([...(single ? [] : value), { id: a.id, first_name: a.first_name, last_name: a.last_name }])}
                 >
                   <Plus className="size-4 shrink-0 text-primary" aria-hidden="true" />
                   <bdi className="min-w-0 truncate">{fullName(a)}</bdi>

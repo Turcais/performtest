@@ -200,6 +200,7 @@ class AdminUserOut(OutModel):
     preferred_locale: Locale
     must_change_password: bool
     mfa_enabled: bool
+    anonymized_at: datetime | None
     created_at: datetime
     last_login_at: datetime | None
     memberships: list[MembershipOut]
@@ -341,6 +342,7 @@ class AthleteOut(OutModel):
     weekly_training: str
     training_info_date: date | None
     archived_at: datetime | None
+    anonymized_at: datetime | None
 
 
 class AthleteListOut(BaseModel):
@@ -1134,3 +1136,72 @@ class CompareClubsOut(BaseModel):
     z_shown: bool
     min_n: int
     rows: list[CompareClubRowOut]
+
+
+# ── Faz 4b: KVKK, birleştirme, kulüp değiştirme ────────────────────────────
+
+
+class AthleteImpactOut(BaseModel):
+    results: int
+    deleted_results: int
+    surveys: int
+    guardians: int
+    open_drafts: int
+
+
+class AnonymizeIn(StrictModel):
+    """Yanlışlığa karşı: silinecek kişinin adı (sporcu) ya da e-postası (kullanıcı) elle yazılır."""
+
+    confirm: str = Field(min_length=1, max_length=320)
+
+
+class AnonymizeOut(BaseModel):
+    results: int
+    # Çalışma tasarımında ad geçiyor ama aynı adlı başka sporcu var: elle bakılmalı.
+    ambiguous_studies: int
+    athlete: AthleteOut
+
+
+class MergePreviewIn(StrictModel):
+    source_id: uuid.UUID
+
+
+class MergeIn(StrictModel):
+    source_id: uuid.UUID
+    confirm_birth_date: bool = False
+
+
+class MergePreviewOut(BaseModel):
+    results: int
+    duplicates: int
+    recalculated: int
+    filled_fields: list[str]
+    sex_conflict: bool
+    birth_date_conflict: bool
+    open_drafts: int
+    ambiguous_studies: int
+
+
+class TransferIn(StrictModel):
+    club_id: uuid.UUID
+
+
+class TransferOut(BaseModel):
+    results: int
+    sessions: int
+    guardians_removed: int
+    athlete: AthleteOut
+
+
+class RetentionIn(StrictModel):
+    retention_years: int | None = Field(default=None, ge=1, le=50)
+
+
+class RetentionItemOut(BaseModel):
+    athlete: AthleteOut
+    last_activity: date
+
+
+class RetentionOut(BaseModel):
+    retention_years: int | None
+    due: list[RetentionItemOut]

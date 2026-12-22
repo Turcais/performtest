@@ -17,10 +17,12 @@ ADMIN_ENDPOINTS = [
     ("POST", "/api/v1/admin/users/00000000-0000-0000-0000-000000000000/revoke-sessions"),
     ("POST", "/api/v1/admin/users/00000000-0000-0000-0000-000000000000/reset-password"),
     ("POST", "/api/v1/admin/users/00000000-0000-0000-0000-000000000000/reset-mfa"),
+    ("POST", "/api/v1/admin/users/00000000-0000-0000-0000-000000000000/anonymize"),
     ("GET", "/api/v1/admin/clubs"),
     ("POST", "/api/v1/admin/clubs"),
     ("PATCH", "/api/v1/admin/clubs/00000000-0000-0000-0000-000000000000"),
     ("GET", "/api/v1/admin/audit"),
+    ("GET", "/api/v1/admin/audit/export"),
 ]
 
 
