@@ -10,7 +10,7 @@ import { type NextRequest, NextResponse } from "next/server";
 import { routing } from "./i18n/routing";
 
 const intl = createMiddleware(routing);
-const PUBLIC_PATHS = new Set(["/login"]);
+const PUBLIC_PATHS = new Set(["/login", "/invite"]);
 const SESSION_COOKIES = ["__Host-pf_session", "pf_session"];
 
 export default function proxy(request: NextRequest) {

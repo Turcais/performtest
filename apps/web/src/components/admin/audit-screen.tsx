@@ -35,7 +35,7 @@ export function AuditScreen() {
   const items: AuditEvent[] = q.data?.pages.flatMap((p) => p.items) ?? [];
 
   const label = (a: string, outcome: string) => {
-    const k = `activity.${a.replace(".", "_")}`;
+    const k = `activity.${a.replaceAll(".", "_")}`;
     if (outcome !== "success" && t.has(`${k}_${outcome}`)) return t(`${k}_${outcome}`);
     return t.has(k) ? t(k) : a;
   };
@@ -49,6 +49,7 @@ export function AuditScreen() {
             <option value="">{t("audit.allActions")}</option>
             <option value="auth.">{t("audit.actionAuth")}</option>
             <option value="admin.">{t("audit.actionAdmin")}</option>
+            <option value="club.">{t("audit.actionClub")}</option>
           </Select>
           <Select value={outcome} onChange={(e) => setOutcome(e.target.value)} aria-label={t("audit.filterOutcome")} className="sm:w-48">
             <option value="">{t("common.all")}</option>

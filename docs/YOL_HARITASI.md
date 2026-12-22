@@ -151,7 +151,18 @@ Her faz: ayrı commit(ler), testler yeşil, bilimsel regresyon (`araclar/reg.py`
 - Doğrulama: API 190 test (Faz 3'te +41), tokens 48, api-client 6, i18n 15, `tsc` temiz; uçtan uca (Playwright): tr/ar/ru/de, 1366 ve 390 px, personel ve veli; yatay taşma yok, konsol hatası yok, PDF ve Excel indirme. Eski `olcut/` bu fazda değişmedi.
 - Faz 3'e alınıp sonraya kalanlar (açık): taslakta çalışma (tez deseni: grup + ön/ara/son), ilgi anketi formu (şimdilik içe aktarma ile gelir), SWFT özel ekranı, antrenör ve kulüp raporunun çevirisi. Öneri: Faz 4'ün başında, katalog/içerik editörüyle birlikte.
 
-### Faz 4 — Admin: tam yönetim
+### Faz 4 — Admin: tam yönetim (sürüyor; 4a tamam)
+
+**4a ✅ Hesaplar ve erişim**
+- **İki adımlı doğrulama** (TOTP): `security/totp.py`, `mfa.py`; anahtar AES-GCM ile şifreli, her kod bir kez geçer, 10 tek kullanımlık kurtarma kodu (yalnız özet). Yanlış kod hesap/IP kilidine sayılır. Sistem yöneticisinde zorunlu: kurmadan bütün uçlar 403 (`auth.mfa_setup_required`), web `/two-factor`; üretimde kapatılamaz (`PERFORMETRE_SUPERADMIN_MFA_REQUIRED`). Öbür roller isteğe bağlı (Hesap ayarları). Telefon + kod kaybı: başka sistem yöneticisi sıfırlar; tek yönetici ise sunucuda `cli reset-mfa --email …`.
+- **Davet bağlantısı** (`routers/team.py`, web `/invite#<token>`): 7 gün, tek kullanımlık, yalnız özeti saklanır; token adresin `#` bölümünde (sunucu günlüğüne düşmez). Davetli kendi parolasını belirler; hesabı varsa oturum açıp kabul eder. E-posta gönderimi yok (SMTP 4e'de): bağlantıyı davet eden iletir.
+- **Ekip ve veliler** (`/team`; kulüp yöneticisi ve sistem yöneticisi): rol, veli ↔ sporcu bağı (önceden arayüzü yoktu), kulüpten çıkarma. Rol/üyelik bitince sporcu bağları ve kişinin verdiği bekleyen davetler düşer. Hesabın kendisi (parola, pasifleştirme) sistem yöneticisindedir.
+
+**Kalan**
+- 4b: KVKK (kişisel veri dışa aktarma, silme/anonimleştirme, saklama süresi), sporcu taşıma/birleştirme, denetim kaydı dışa aktarma. Not: denetim kaydı değiştirilemez olduğundan iz bırakmış kullanıcı satırı silinemez; hesap silme = anonimleştirme olmalı.
+- 4c: katalog ve norm editörü (sürümlü) · 4d: içerik/çeviri editörü · 4e: marka, yedek, sağlık, SMTP, gözetimli kimliğe bürünme · 4f: Faz 3'ten kalanlar.
+
+Kapsamın tamamı:
 - Kullanıcı/kulüp/sporcu: davet bağlantısı (e-posta), rol atama, askıya alma, oturumları kapatma, kulüp arşivleme, sporcu taşıma/birleştirme.
 - **Test kataloğu ve norm editörü**: test ekle/düzenle/kapat, değişkenler, birim, yön (yüksek iyi/düşük iyi), protokol; norm tablosu yükleme (CSV) + önizleme + **sürüm geçmişi** (hangi rapor hangi norm sürümüyle üretildi kaydedilir); kaynakça.
 - **İçerik ve çeviri editörü**: bütün arayüz/rapor metinleri 7 dilde, durum (eksik / makine / gözden geçirildi), toplu dışa/içe aktarma (XLIFF/JSON).
@@ -201,6 +212,8 @@ cp .env.example .env          # PERFORMETRE_DOMAIN, ACME_EMAIL, gizli anahtar ve
 docker compose up -d --build  # db → migrate (göçler, bir kez) → api → web → caddy
 docker compose run --rm api python -m performetre_api.cli create-superadmin --email admin@kurum.org --name "Ad Soyad"
 ```
+
+İlk girişte sistem yöneticisi iki adımlı doğrulamayı kurar (telefonda bir doğrulama uygulaması gerekir) ve kurtarma kodlarını saklar.
 
 - Veritabanı rolleri: `postgres` (yalnız ilk kurulum), `performetre` (tablo sahibi; göç ve içe aktarma), `performetre_app` (API). Roller boş veri hacminin ilk açılışında `db-init/10-roles.sh` ile kurulur. API kapsayıcısında sahip rolün parolası yoktur.
 - Eski veriyi aktarma (sahip rolle; önce kuru çalıştırma, raporu okuyun, sonra `--apply`). Dosyaları kapsayıcıya bağlayın:

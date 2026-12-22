@@ -16,6 +16,7 @@ import {
   Search,
   ShieldCheck,
   ShieldOff,
+  Smartphone,
   UserPlus,
   Users,
 } from "lucide-react";
@@ -44,6 +45,7 @@ const PAGE = 25;
 type Pending =
   | { kind: "reset"; user: AdminUser }
   | { kind: "revoke"; user: AdminUser }
+  | { kind: "resetMfa"; user: AdminUser }
   | { kind: "toggleActive"; user: AdminUser }
   | { kind: "toggleAdmin"; user: AdminUser }
   | null;
@@ -81,6 +83,9 @@ export function UsersScreen() {
         case "revoke":
           await api.admin.revokeSessions(p.user.id);
           return { message: t("users.sessionsRevoked") };
+        case "resetMfa":
+          await api.admin.resetMfa(p.user.id);
+          return { message: t("users.mfaReset") };
         case "toggleActive":
           await api.admin.updateUser(p.user.id, { is_active: !p.user.is_active });
           return { message: t("users.updated") };
@@ -186,6 +191,12 @@ export function UsersScreen() {
                         ) : (
                           <Badge><Ban aria-hidden="true" />{t("common.inactive")}</Badge>
                         )}
+                        {u.mfa_enabled ? (
+                          <span className="inline-flex items-center gap-1 text-xs text-muted">
+                            <Smartphone className="size-3.5" aria-hidden="true" />
+                            {t("users.mfaOn")}
+                          </span>
+                        ) : null}
                         {u.must_change_password ? (
                           <span className="inline-flex items-center gap-1 text-xs text-warning">
                             <CircleDashed className="size-3.5" aria-hidden="true" />
@@ -238,6 +249,11 @@ export function UsersScreen() {
                         <DropdownItem onSelect={() => setPending({ kind: "revoke", user: u })}>
                           <LogOut aria-hidden="true" />{t("users.revokeSessions")}
                         </DropdownItem>
+                        {u.id !== me.id && u.mfa_enabled ? (
+                          <DropdownItem onSelect={() => setPending({ kind: "resetMfa", user: u })}>
+                            <Smartphone aria-hidden="true" />{t("users.resetMfa")}
+                          </DropdownItem>
+                        ) : null}
                         {u.id !== me.id ? (
                           <>
                             <DropdownSeparator />
@@ -299,10 +315,11 @@ export function UsersScreen() {
         title={
           pending?.kind === "reset" ? t("users.resetPassword")
             : pending?.kind === "revoke" ? t("users.revokeSessions")
+            : pending?.kind === "resetMfa" ? t("users.resetMfa")
             : pending?.kind === "toggleAdmin" ? (pending.user.is_superadmin ? t("users.removeSuperadmin") : t("users.makeSuperadmin"))
             : pending?.user.is_active ? t("users.deactivate") : t("users.activate")
         }
-        body={pending ? (pending.kind === "reset" ? t("users.resetConfirm", { name: pending.user.full_name }) : `${pending.user.full_name} · ${pending.user.email}`) : ""}
+        body={pending ? (pending.kind === "reset" ? t("users.resetConfirm", { name: pending.user.full_name }) : pending.kind === "resetMfa" ? t("users.resetMfaConfirm", { name: pending.user.full_name }) : `${pending.user.full_name} · ${pending.user.email}`) : ""}
         confirmLabel={t("users.confirm")}
         danger={pending?.kind === "toggleActive" && pending.user.is_active}
         busy={action.isPending}

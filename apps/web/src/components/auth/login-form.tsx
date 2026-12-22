@@ -24,6 +24,9 @@ export function LoginForm() {
   const [password, setPassword] = useState("");
   const [show, setShow] = useState(false);
   const [busy, setBusy] = useState(false);
+  // Parola doğrulandı, ikinci adım bekleniyor.
+  const [needCode, setNeedCode] = useState(false);
+  const [code, setCode] = useState("");
   const [error, setError] = useState<string | null>(null);
 
   const notice = params.get("signedOut") ? t("auth.signedOut") : null;
@@ -33,11 +36,17 @@ export function LoginForm() {
     setError(null);
     setBusy(true);
     try {
-      const { user } = await api.auth.login(email.trim(), password);
+      const { user } = await api.auth.login(email.trim(), password, "web", needCode ? code.trim() : undefined);
       const target = user.must_change_password ? "/change-password" : safeNext(params.get("next"));
       // Kullanıcının tercih ettiği dile geç; tam yükleme ile sunucu düzeni yeni oturumu okur.
       window.location.assign(`/${user.preferred_locale}${target === "/" ? "" : target}`);
     } catch (err) {
+      if (err instanceof ApiError && err.code === "auth.mfa_required") {
+        setNeedCode(true);
+        setBusy(false);
+        return;
+      }
+      if (err instanceof ApiError && err.code === "auth.mfa_invalid") setCode("");
       setError(t(`errors.${errorKey(err)}`));
       if (err instanceof ApiError && err.code === "auth.invalid_credentials") setPassword("");
       setBusy(false);
@@ -59,6 +68,33 @@ export function LoginForm() {
         </div>
       ) : null}
 
+      {needCode ? (
+        <>
+          <p className="text-sm text-muted">{t("mfa.loginBody")}</p>
+          <Field label={t("mfa.code")} hint={t("mfa.codeOrRecoveryHint")} required>
+            <Input
+              name="one-time-code"
+              autoComplete="one-time-code"
+              autoCapitalize="characters"
+              spellCheck={false}
+              dir="ltr"
+              value={code}
+              onChange={(e) => setCode(e.target.value)}
+              maxLength={40}
+              className="font-mono tracking-widest"
+              autoFocus
+              required
+            />
+          </Field>
+          <Button type="submit" size="lg" loading={busy} disabled={code.trim().length < 6} className="mt-1 w-full">
+            {busy ? t("auth.submitting") : t("mfa.verify")}
+          </Button>
+          <Button variant="ghost" onClick={() => { setNeedCode(false); setCode(""); setPassword(""); setError(null); }}>
+            {t("mfa.backToLogin")}
+          </Button>
+        </>
+      ) : (
+        <>
       <Field label={t("auth.email")} required>
         <Input
           type="email"
@@ -101,6 +137,8 @@ export function LoginForm() {
       <Button type="submit" size="lg" loading={busy} disabled={!email || !password} className="mt-1 w-full">
         {busy ? t("auth.submitting") : t("auth.submit")}
       </Button>
+        </>
+      )}
 
       <div className="mt-2 flex flex-col gap-3 border-t border-border pt-5 text-xs text-muted">
         <p>{t("auth.forgotHint")}</p>

@@ -6,6 +6,7 @@ import { Globe, Monitor, Smartphone } from "lucide-react";
 import { useFormatter, useLocale, useNow, useTranslations } from "next-intl";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
+import { MfaSettings } from "@/components/auth/mfa-settings";
 import { PasswordForm } from "@/components/auth/password-form";
 import { useSessionUser } from "@/components/shell/session-context";
 import { Badge } from "@/components/ui/badge";
@@ -111,6 +112,16 @@ export function SettingsScreen() {
                 }}
               />
             </div>
+          </div>
+        </Card>
+
+        <Card>
+          <div className="grid gap-6 p-5 sm:p-6 lg:grid-cols-[18rem_1fr]">
+            <div>
+              <CardTitle>{t("mfa.title")}</CardTitle>
+              <CardDescription className="mt-1">{t("mfa.description")}</CardDescription>
+            </div>
+            <div className="max-w-lg"><MfaSettings /></div>
           </div>
         </Card>
 

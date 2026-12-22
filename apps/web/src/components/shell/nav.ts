@@ -8,6 +8,7 @@ import {
   Library,
   ScrollText,
   Timer,
+  UserCog,
   Users,
   UsersRound,
   type LucideIcon,
@@ -21,6 +22,8 @@ export type NavItem = {
   phase?: number;
   /** Yalnız antrenör, kulüp yöneticisi ve sistem yöneticisi (veli bu ekranları görmez). */
   staff?: boolean;
+  /** Yalnız kulüp yöneticisi ve sistem yöneticisi. */
+  clubAdmin?: boolean;
 };
 
 export const workNav: NavItem[] = [
@@ -32,6 +35,7 @@ export const workNav: NavItem[] = [
   { href: "/results", key: "results", icon: BarChart3, staff: true },
   { href: "/comparison", key: "comparison", icon: GitCompareArrows, staff: true },
   { href: "/reports", key: "reports", icon: FileText },
+  { href: "/team", key: "team", icon: UserCog, clubAdmin: true },
 ];
 
 export const adminNav: NavItem[] = [

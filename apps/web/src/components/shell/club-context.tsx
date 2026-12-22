@@ -73,7 +73,7 @@ export function ClubSwitcher() {
     <label className="flex min-w-0 items-center gap-2 text-sm text-muted">
       <Building2 className="size-4 shrink-0" aria-hidden="true" />
       <span className="sr-only">{t("label")}</span>
-      <Select dir="auto" value={club.id} onChange={(e) => setClubId(e.target.value)} className="w-44 sm:w-56" aria-label={t("label")}>
+      <Select value={club.id} onChange={(e) => setClubId(e.target.value)} className="w-44 sm:w-56" aria-label={t("label")}>
         {clubs.map((c) => (
           <option key={c.id} value={c.id}>{c.name}</option>
         ))}

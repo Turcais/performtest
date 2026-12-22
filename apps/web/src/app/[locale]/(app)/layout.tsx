@@ -10,6 +10,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
   const user = await getCurrentUser();
   if (!user) return redirect({ href: "/login", locale });
   if (user.must_change_password) return redirect({ href: "/change-password", locale });
+  if (user.mfa_setup_required) return redirect({ href: "/two-factor", locale });
   return (
     <AppShell user={user} theme={await readTheme()}>
       {children}

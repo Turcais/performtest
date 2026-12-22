@@ -38,6 +38,7 @@ export function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
   const t = useTranslations();
   const user = useSessionUser();
   const isStaff = user.is_superadmin || user.memberships.some((m) => m.role === "club_admin" || m.role === "coach");
+  const isClubAdmin = user.is_superadmin || user.memberships.some((m) => m.role === "club_admin");
   return (
     <div className="flex h-full flex-col">
       <div className="flex h-16 shrink-0 items-center px-5">
@@ -48,7 +49,7 @@ export function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
       <nav aria-label={t("nav.primary")} className="flex flex-1 flex-col gap-6 overflow-y-auto px-3 pb-4 pt-2">
         <div className="flex flex-col gap-1">
           <p className="px-3 pb-1 text-xs font-medium text-subtle">{t("nav.groupWork")}</p>
-          {workNav.filter((item) => !item.staff || isStaff).map((item) => <NavLink key={item.href} item={item} onNavigate={onNavigate} />)}
+          {workNav.filter((item) => (!item.staff || isStaff) && (!item.clubAdmin || isClubAdmin)).map((item) => <NavLink key={item.href} item={item} onNavigate={onNavigate} />)}
         </div>
         {user.is_superadmin ? (
           <div className="flex flex-col gap-1">

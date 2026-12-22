@@ -16,6 +16,14 @@ export type Me = S["MeOut"];
 export type LoginResult = S["LoginOut"];
 export type Membership = S["MembershipOut"];
 export type SessionInfo = S["SessionOut"];
+export type MfaSetup = S["MfaSetupOut"];
+export type RecoveryCodes = S["RecoveryCodesOut"];
+export type TeamMember = S["TeamMemberOut"];
+export type LinkedAthlete = S["LinkedAthleteOut"];
+export type Invitation = S["InvitationOut"];
+export type InvitationInput = S["InvitationCreateIn"];
+export type InvitationCreated = S["InvitationCreatedOut"];
+export type InvitationPreview = S["InvitationPreviewOut"];
 export type AdminUser = S["AdminUserOut"];
 export type UserList = S["UserListOut"];
 export type UserCreateInput = S["UserCreateIn"];
@@ -233,8 +241,14 @@ export function createApiClient(opts: ClientOptions) {
     download,
     text,
     auth: {
-      login: (email: string, password: string, client: "web" | "mobile" = "web") =>
-        request<LoginResult>("POST", "/api/v1/auth/login", { body: { email, password, client } }),
+      login: (email: string, password: string, client: "web" | "mobile" = "web", mfa_code?: string) =>
+        request<LoginResult>("POST", "/api/v1/auth/login", { body: { email, password, client, ...(mfa_code ? { mfa_code } : {}) } }),
+      mfaSetup: (password: string) => request<MfaSetup>("POST", "/api/v1/auth/mfa/setup", { body: { password } }),
+      mfaConfirm: (code: string) => request<RecoveryCodes>("POST", "/api/v1/auth/mfa/confirm", { body: { code } }),
+      mfaRecoveryCodes: (password: string, code: string) =>
+        request<RecoveryCodes>("POST", "/api/v1/auth/mfa/recovery-codes", { body: { password, code } }),
+      mfaDisable: (password: string, code: string) =>
+        request<void>("POST", "/api/v1/auth/mfa/disable", { body: { password, code } }),
       logout: () => request<void>("POST", "/api/v1/auth/logout"),
       me: () => request<Me>("GET", "/api/v1/auth/me"),
       updateMe: (body: S["MeUpdateIn"]) => request<Me>("PATCH", "/api/v1/auth/me", { body }),
@@ -255,11 +269,32 @@ export function createApiClient(opts: ClientOptions) {
       revokeSessions: (id: string) => request<void>("POST", `/api/v1/admin/users/${enc(id)}/revoke-sessions`),
       resetPassword: (id: string) =>
         request<S["TemporaryPasswordOut"]>("POST", `/api/v1/admin/users/${enc(id)}/reset-password`),
+      resetMfa: (id: string) => request<void>("POST", `/api/v1/admin/users/${enc(id)}/reset-mfa`),
       clubs: (include_archived = false) => request<Club[]>("GET", "/api/v1/admin/clubs", { query: { include_archived } }),
       createClub: (body: ClubCreateInput) => request<Club>("POST", "/api/v1/admin/clubs", { body }),
       updateClub: (id: string, body: ClubUpdateInput) => request<Club>("PATCH", `/api/v1/admin/clubs/${enc(id)}`, { body }),
       audit: (query: { action?: string; outcome?: string; actor?: string; before_id?: number; limit?: number } = {}) =>
         request<AuditPage>("GET", "/api/v1/admin/audit", { query }),
+    },
+    team: {
+      members: (clubId: string) => request<TeamMember[]>("GET", `/api/v1/clubs/${enc(clubId)}/members`),
+      updateMember: (clubId: string, userId: string, body: S["TeamMemberUpdateIn"]) =>
+        request<TeamMember>("PATCH", `/api/v1/clubs/${enc(clubId)}/members/${enc(userId)}`, { body }),
+      removeMember: (clubId: string, userId: string) =>
+        request<void>("DELETE", `/api/v1/clubs/${enc(clubId)}/members/${enc(userId)}`),
+      invitations: (clubId: string) => request<Invitation[]>("GET", `/api/v1/clubs/${enc(clubId)}/invitations`),
+      invite: (clubId: string, body: InvitationInput) =>
+        request<InvitationCreated>("POST", `/api/v1/clubs/${enc(clubId)}/invitations`, { body }),
+      renewInvitation: (clubId: string, id: string) =>
+        request<InvitationCreated>("POST", `/api/v1/clubs/${enc(clubId)}/invitations/${enc(id)}/renew`),
+      revokeInvitation: (clubId: string, id: string) =>
+        request<void>("DELETE", `/api/v1/clubs/${enc(clubId)}/invitations/${enc(id)}`),
+    },
+    /** Davet bağlantısını açan kişi (oturumsuz olabilir). */
+    invitations: {
+      preview: (token: string) => request<InvitationPreview>("POST", "/api/v1/invitations/preview", { body: { token } }),
+      register: (body: S["InvitationRegisterIn"]) => request<LoginResult>("POST", "/api/v1/invitations/register", { body }),
+      accept: (token: string) => request<Me>("POST", "/api/v1/invitations/accept", { body: { token } }),
     },
     athletes: {
       list: (clubId: string, query: { q?: string; include_archived?: boolean; limit?: number; offset?: number } = {}) =>
