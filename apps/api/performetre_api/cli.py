@@ -4,6 +4,9 @@ Yönetim komutları.
     python -m performetre_api.cli create-superadmin --email admin@kurum.org --name "Ad Soyad"
         Parola terminalde sorulur (ekranda görünmez) ya da PERFORMETRE_INITIAL_ADMIN_PASSWORD'dan okunur.
 
+    python -m performetre_api.cli reset-mfa --email admin@kurum.org
+        İki adımlı doğrulamayı kaldırır ve oturumlarını kapatır (telefon ve kurtarma kodları kaybolduysa).
+
     python -m performetre_api.cli seed-dev
         YALNIZ geliştirme: örnek kulüpler ve rol başına birer kullanıcı. Üretimde çalışmaz.
 
@@ -46,6 +49,28 @@ def create_superadmin(email: str, name: str, password: str | None) -> int:
         db.add(User(email=email, full_name=name, password_hash=hash_password(password), is_superadmin=True))
         db.commit()
         print(f"super_admin oluşturuldu: {email}")
+        return 0
+    finally:
+        db.close()
+
+
+def reset_mfa(email: str) -> int:
+    from sqlalchemy import delete
+
+    from .mfa import disable_mfa
+    from .models import AuditEvent, AuthSession
+
+    db = new_session()
+    try:
+        user = db.scalars(select(User).where(User.email == email.strip().lower())).one_or_none()
+        if user is None:
+            print(f"Kullanıcı bulunamadı: {email}", file=sys.stderr)
+            return 1
+        disable_mfa(db, user)
+        db.execute(delete(AuthSession).where(AuthSession.user_id == user.id))
+        db.add(AuditEvent(action="cli.user_reset_mfa", outcome="success", target_type="user", target_id=str(user.id)))
+        db.commit()
+        print(f"İki adımlı doğrulama sıfırlandı: {user.email}")
         return 0
     finally:
         db.close()
@@ -170,6 +195,8 @@ def main(argv: list[str] | None = None) -> int:
     p = sub.add_parser("create-superadmin")
     p.add_argument("--email", required=True)
     p.add_argument("--name", required=True)
+    p = sub.add_parser("reset-mfa")
+    p.add_argument("--email", required=True)
     sub.add_parser("seed-dev")
     p = sub.add_parser("import-xlsx")
     p.add_argument("--path", required=True)
@@ -184,6 +211,8 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     if args.cmd == "create-superadmin":
         return create_superadmin(args.email, args.name, None)
+    if args.cmd == "reset-mfa":
+        return reset_mfa(args.email)
     if args.cmd == "import-xlsx":
         from .legacy.xlsx_source import read_folder
 

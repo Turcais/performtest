@@ -25,6 +25,8 @@ class OutModel(BaseModel):
 class LoginIn(StrictModel):
     email: EmailStr
     password: str = Field(min_length=1, max_length=256)
+    # İki adımlı doğrulama açıksa: uygulamadaki 6 haneli kod ya da bir kurtarma kodu.
+    mfa_code: str | None = Field(default=None, min_length=6, max_length=40)
     client: Literal["web", "mobile"] = "web"
 
     @field_validator("email")
@@ -51,6 +53,9 @@ class MeOut(OutModel):
     is_superadmin: bool
     preferred_locale: Locale
     must_change_password: bool
+    mfa_enabled: bool
+    # Sistem yöneticisi: iki adımlı doğrulama kurulmadan öbür uçlar 403 (auth.mfa_setup_required).
+    mfa_setup_required: bool
     memberships: list[MembershipOut]
 
 
@@ -69,6 +74,102 @@ class MeUpdateIn(StrictModel):
 class PasswordChangeIn(StrictModel):
     current_password: str = Field(min_length=1, max_length=256)
     new_password: str = Field(min_length=1, max_length=256)
+
+
+class MfaSetupIn(StrictModel):
+    password: str = Field(min_length=1, max_length=256)
+
+
+class MfaSetupOut(BaseModel):
+    secret: str  # elle girmek için base32
+    otpauth_uri: str  # karekod içeriği (web kendi içinde çizer; dışarı gönderilmez)
+
+
+class MfaConfirmIn(StrictModel):
+    code: str = Field(pattern=r"^[0-9]{6}$")
+
+
+class MfaReauthIn(StrictModel):
+    password: str = Field(min_length=1, max_length=256)
+    code: str = Field(min_length=6, max_length=40)
+
+
+class RecoveryCodesOut(BaseModel):
+    # YALNIZ bir kez gösterilir.
+    recovery_codes: list[str]
+
+
+# ── Kulüp ekibi ve davetler ────────────────────────────────────────────────
+
+
+class LinkedAthleteOut(OutModel):
+    id: uuid.UUID
+    first_name: str
+    last_name: str
+
+
+class TeamMemberOut(BaseModel):
+    user_id: uuid.UUID
+    full_name: str
+    email: str
+    role: Role
+    is_active: bool
+    is_self: bool
+    joined_at: datetime
+    athletes: list[LinkedAthleteOut]  # yalnız veli
+
+
+class TeamMemberUpdateIn(StrictModel):
+    role: Role | None = None
+    # Velinin bağlı olduğu sporcuların TAM listesi (yalnız veli rolünde).
+    athlete_ids: list[uuid.UUID] | None = Field(default=None, max_length=50)
+
+
+class InvitationCreateIn(StrictModel):
+    email: EmailStr
+    role: Role
+    athlete_ids: list[uuid.UUID] = Field(default_factory=list, max_length=50)
+    locale: Locale = "tr"
+
+    @field_validator("email")
+    @classmethod
+    def _lower(cls, v: str) -> str:
+        return v.lower()
+
+
+class InvitationOut(BaseModel):
+    id: uuid.UUID
+    email: str
+    role: Role
+    locale: Locale
+    created_at: datetime
+    expires_at: datetime
+    expired: bool
+    athletes: list[LinkedAthleteOut]
+
+
+class InvitationCreatedOut(BaseModel):
+    invitation: InvitationOut
+    # YALNIZ bir kez döner; bağlantı web'de kurulur: /<dil>/invite#<token>
+    token: str
+
+
+class InvitationTokenIn(StrictModel):
+    token: str = Field(min_length=20, max_length=200)
+
+
+class InvitationPreviewOut(BaseModel):
+    club_name: str
+    email: str
+    role: Role
+    account_exists: bool
+    expires_at: datetime
+
+
+class InvitationRegisterIn(InvitationTokenIn):
+    full_name: str = Field(min_length=1, max_length=200)
+    password: str = Field(min_length=1, max_length=256)
+    preferred_locale: Locale = "tr"
 
 
 class SessionOut(OutModel):
@@ -98,6 +199,7 @@ class AdminUserOut(OutModel):
     is_active: bool
     preferred_locale: Locale
     must_change_password: bool
+    mfa_enabled: bool
     created_at: datetime
     last_login_at: datetime | None
     memberships: list[MembershipOut]

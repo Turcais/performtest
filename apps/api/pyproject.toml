@@ -12,6 +12,8 @@ dependencies = [
   "alembic>=1.13",
   "psycopg[binary]>=3.2",
   "argon2-cffi>=23.1",
+  # TOTP anahtarları veritabanında şifreli (AES-GCM).
+  "cryptography>=44",
   "pydantic>=2.8",
   "pydantic-settings>=2.4",
   "email-validator>=2.2",

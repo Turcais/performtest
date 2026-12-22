@@ -36,6 +36,12 @@ ROLE_RANK: dict[str, int] = {ClubRole.PARENT.value: 1, ClubRole.COACH.value: 2, 
 
 # Geçici parola ile girenin yalnız erişebileceği yollar.
 _PASSWORD_CHANGE_ALLOWED = ("/api/v1/auth/me", "/api/v1/auth/password", "/api/v1/auth/logout")
+# İki adımlı doğrulamayı henüz kurmamış sistem yöneticisinin erişebileceği yollar.
+_MFA_SETUP_ALLOWED = (*_PASSWORD_CHANGE_ALLOWED, "/api/v1/auth/mfa/setup", "/api/v1/auth/mfa/confirm")
+
+
+def mfa_setup_required(user: User) -> bool:
+    return user.is_superadmin and user.totp_enabled_at is None and get_settings().superadmin_mfa_required
 
 
 def session_cookie_name(settings: Settings) -> str:
@@ -197,6 +203,8 @@ def current_principal(request: Request, db: Annotated[Session, Depends(get_db)])
         raise unauthorized()
     if principal.user.must_change_password and request.url.path not in _PASSWORD_CHANGE_ALLOWED:
         raise forbidden("auth.password_change_required")
+    if mfa_setup_required(principal.user) and request.url.path not in _MFA_SETUP_ALLOWED:
+        raise forbidden("auth.mfa_setup_required")
     request.state.principal = principal
     # Veritabanı da aynı kimlikle süzer (RLS): uygulama katmanında unutulan bir kulüp süzgeci veri sızdırmaz.
     set_rls_context(db, principal.rls_context())

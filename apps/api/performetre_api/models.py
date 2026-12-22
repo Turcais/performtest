@@ -37,7 +37,7 @@ from sqlalchemy import (
     func,
     text,
 )
-from sqlalchemy.dialects.postgresql import INET, JSON, JSONB, UUID
+from sqlalchemy.dialects.postgresql import ARRAY, INET, JSON, JSONB, UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from .db import Base
@@ -80,6 +80,10 @@ class User(Base):
     )
     last_login_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     password_changed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, server_default=func.now())
+    # İki adımlı doğrulama (Faz 4): anahtar şifreli; `totp_enabled_at` doluysa etkin (kurulum bitmeden boş).
+    totp_secret: Mapped[bytes | None] = mapped_column(LargeBinary)
+    totp_enabled_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    totp_last_step: Mapped[int | None] = mapped_column(BigInteger)  # aynı kod ikinci kez kullanılamaz
 
     memberships: Mapped[list[Membership]] = relationship(back_populates="user", cascade="all, delete-orphan")
 
@@ -88,6 +92,7 @@ class User(Base):
         Index("uq_users_email_lower", func.lower(email), unique=True),
         CheckConstraint("email = lower(email)", name="email_lowercase"),
         CheckConstraint("length(trim(full_name)) > 0", name="full_name_not_blank"),
+        CheckConstraint("totp_enabled_at IS NULL OR totp_secret IS NOT NULL", name="totp_enabled_has_secret"),
         CheckConstraint(f"preferred_locale IN {LOCALES!r}", name="preferred_locale_valid"),
     )
 
@@ -153,6 +158,54 @@ class AuthSession(Base):
     user: Mapped[User] = relationship()
 
     __table_args__ = (CheckConstraint("client IN ('web', 'mobile')", name="client_valid"),)
+
+
+class RecoveryCode(Base):
+    """İki adımlı doğrulamanın tek kullanımlık kurtarma kodu (yalnız özet; kullanılınca satır silinir)."""
+
+    __tablename__ = "recovery_codes"
+
+    id: Mapped[uuid.UUID] = _uuid_pk()
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    code_hash: Mapped[bytes] = mapped_column(LargeBinary(32), nullable=False)
+    created_at: Mapped[datetime] = _created_at()
+
+    __table_args__ = (UniqueConstraint("user_id", "code_hash", name="uq_recovery_codes_user_hash"),)
+
+
+class Invitation(Base):
+    """
+    Kulübe davet. Bağlantıdaki token'ın yalnız SHA-256 özeti saklanır; tek kullanımlık ve süreli.
+    Üyelik tablosu gibi RLS dışıdır: daveti açan kişinin henüz oturumu yoktur, satır token özetiyle bulunur;
+    kulüp yöneticisi uçları kulüp kimliğiyle süzer.
+    """
+
+    __tablename__ = "invitations"
+
+    id: Mapped[uuid.UUID] = _uuid_pk()
+    club_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("clubs.id", ondelete="CASCADE"), nullable=False)
+    email: Mapped[str] = mapped_column(String(320), nullable=False)
+    role: Mapped[str] = mapped_column(String(20), nullable=False)
+    # Veli davetinde bağlanacak sporcular; kabul anında kulüpte olup olmadıkları yeniden denetlenir.
+    athlete_ids: Mapped[list[uuid.UUID]] = mapped_column(ARRAY(UUID(as_uuid=True)), nullable=False,
+                                                         server_default=text("'{}'::uuid[]"))
+    locale: Mapped[str] = mapped_column(String(5), nullable=False, server_default=text("'tr'"))
+    token_hash: Mapped[bytes] = mapped_column(LargeBinary(32), nullable=False, unique=True)
+    created_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
+    created_at: Mapped[datetime] = _created_at()
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    accepted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+    __table_args__ = (
+        CheckConstraint("email = lower(email)", name="email_lowercase"),
+        CheckConstraint(f"role IN {CLUB_ROLES!r}", name="role_valid"),
+        CheckConstraint(f"locale IN {LOCALES!r}", name="locale_valid"),
+        CheckConstraint("role = 'parent' OR cardinality(athlete_ids) = 0", name="athletes_only_parent"),
+        CheckConstraint("accepted_at IS NULL OR revoked_at IS NULL", name="single_outcome"),
+        Index("uq_invitations_pending", "club_id", "email", unique=True,
+              postgresql_where=text("accepted_at IS NULL AND revoked_at IS NULL")),
+    )
 
 
 class LoginAttempt(Base):

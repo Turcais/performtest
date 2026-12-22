@@ -51,6 +51,12 @@ class Settings(BaseSettings):
     login_max_failures_per_ip: int = 30
     login_window_minutes: int = 15
 
+    # Sistem yöneticisi iki adımlı doğrulamayı kurmadan hiçbir ekranı kullanamaz. Üretimde kapatılamaz.
+    superadmin_mfa_required: bool = True
+
+    # Kulüp daveti bağlantısının geçerlilik süresi
+    invitation_days: int = Field(default=7, ge=1, le=30)
+
     # Çerezler
     cookie_secure: bool = True
     cookie_domain: str | None = None
@@ -84,6 +90,8 @@ class Settings(BaseSettings):
                 problems.append("PERFORMETRE_CORS_ORIGINS '*' olamaz")
             if not self.cookie_secure:
                 problems.append("Üretimde PERFORMETRE_COOKIE_SECURE kapatılamaz")
+            if not self.superadmin_mfa_required:
+                problems.append("Üretimde PERFORMETRE_SUPERADMIN_MFA_REQUIRED kapatılamaz")
             if problems:
                 raise ValueError("Güvensiz üretim yapılandırması: " + "; ".join(problems))
         elif not self.secret_key:

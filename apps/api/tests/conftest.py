@@ -30,6 +30,8 @@ os.environ.update(
     PERFORMETRE_COOKIE_SECURE="false",
     PERFORMETRE_SECRET_KEY="test-secret-key-that-is-long-enough-0123456789",
     PERFORMETRE_CORS_ORIGINS="http://localhost:3000",
+    # Zorunluluk test_mfa.py'de açılarak denetlenir.
+    PERFORMETRE_SUPERADMIN_MFA_REQUIRED="false",
 )
 
 from alembic import command  # noqa: E402
@@ -58,7 +60,7 @@ def _schema() -> None:
 _owner_engine = create_engine(TEST_DB, connect_args={"options": "-c timezone=UTC"})
 
 ALL_TABLES = ("session_drafts, change_log, interest_surveys, test_results, test_sessions, studies, guardianships, athletes, "
-              "audit_events, login_attempts, auth_sessions, memberships, clubs, users")
+              "audit_events, login_attempts, auth_sessions, recovery_codes, invitations, memberships, clubs, users")
 
 
 def owner_session() -> Session:

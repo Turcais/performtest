@@ -1,8 +1,7 @@
 """
 /api/v1/admin — sistem yönetimi (yalnız super_admin).
 
-Kulüp yöneticisinin kendi kulübündeki kullanıcıları yönetmesi Faz 4'te
-`require_club_role(CLUB_ADMIN)` ile ayrı, kulüp kapsamlı uçlarla gelir.
+Kulüp yöneticisinin kendi ekibini yönetmesi ayrı, kulüp kapsamlı uçlardadır (`routers/team.py`).
 """
 from __future__ import annotations
 
@@ -11,16 +10,18 @@ import secrets
 import string
 import unicodedata
 import uuid
+from collections.abc import Sequence
 from datetime import timedelta
 
 from fastapi import APIRouter, Query, Request, status
-from sqlalchemy import delete, func, or_, select
+from sqlalchemy import delete, func, or_, select, update
 from sqlalchemy.orm import Session, selectinload
 
 from .. import audit
 from ..auth import DB, SuperAdmin, utcnow
 from ..errors import ApiError, conflict, not_found
-from ..models import AuditEvent, AuthSession, Club, Membership, User
+from ..mfa import disable_mfa
+from ..models import AuditEvent, AuthSession, Club, ClubRole, Guardianship, Invitation, Membership, User
 from ..schemas import (
     AdminUserOut,
     AuditEventOut,
@@ -60,7 +61,7 @@ def _user_out(user: User) -> AdminUserOut:
     return AdminUserOut(
         id=user.id, email=user.email, full_name=user.full_name, is_superadmin=user.is_superadmin,
         is_active=user.is_active, preferred_locale=user.preferred_locale,  # type: ignore[arg-type]
-        must_change_password=user.must_change_password, created_at=user.created_at,
+        must_change_password=user.must_change_password, mfa_enabled=user.totp_enabled_at is not None, created_at=user.created_at,
         last_login_at=user.last_login_at,
         memberships=[MembershipOut.model_validate(m) for m in sorted(user.memberships, key=lambda m: m.club.name)],
     )
@@ -79,6 +80,13 @@ def _active_superadmins(db: Session) -> int:
     return db.scalar(select(func.count()).select_from(User).where(User.is_superadmin, User.is_active)) or 0
 
 
+def _revoke_invitations_by(db: Session, user: User, keep_clubs: Sequence[uuid.UUID] = ()) -> None:
+    """Yetkisi biten kişinin bekleyen davetleri düşer: elinde geçerli bir davet bağlantısı kalmasın."""
+    db.execute(update(Invitation).where(Invitation.created_by == user.id, Invitation.club_id.not_in(keep_clubs),
+                                        Invitation.accepted_at.is_(None), Invitation.revoked_at.is_(None))
+               .values(revoked_at=utcnow()))
+
+
 def _apply_memberships(db: Session, user: User, items: list[MembershipIn]) -> None:
     club_ids = [m.club_id for m in items]
     if len(set(club_ids)) != len(club_ids):
@@ -88,6 +96,12 @@ def _apply_memberships(db: Session, user: User, items: list[MembershipIn]) -> No
         missing = [str(c) for c in club_ids if c not in found]
         if missing:
             raise ApiError(422, "admin.club_not_found", "Unknown or archived club", {"club_ids": missing})
+    # Artık veli olmadığı kulüplerdeki sporcu bağları da kalkar (yeniden veli olunca eski bağ canlanmasın).
+    parent_of = [m.club_id for m in items if m.role == ClubRole.PARENT.value]
+    db.execute(delete(Guardianship).where(Guardianship.user_id == user.id, Guardianship.club_id.not_in(parent_of)))
+    if not user.is_superadmin:
+        admin_of = [m.club_id for m in items if m.role == ClubRole.CLUB_ADMIN.value]
+        _revoke_invitations_by(db, user, keep_clubs=admin_of)
     db.execute(delete(Membership).where(Membership.user_id == user.id))
     db.flush()
     for m in items:
@@ -191,6 +205,10 @@ def update_user(user_id: uuid.UUID, body: UserUpdateIn, request: Request, admin:
     if changes.get("is_active") is False or changes.get("is_superadmin") is not None:
         # Yetki değişince açık oturumlar kapanır; yeni yetkiyle yeniden giriş gerekir.
         db.execute(delete(AuthSession).where(AuthSession.user_id == user.id))
+    if changes.get("is_active") is False:
+        _revoke_invitations_by(db, user)
+    elif changes.get("is_superadmin") is False:
+        _revoke_invitations_by(db, user, [m.club_id for m in user.memberships if m.role == ClubRole.CLUB_ADMIN.value])
     audit.record(db, request, "admin.user_update", actor_id=admin.id, actor_email=admin.user.email,
                  target_type="user", target_id=str(user.id), details={"before": before, "after": changes})
     db.commit()
@@ -230,6 +248,19 @@ def reset_password(user_id: uuid.UUID, request: Request, admin: SuperAdmin, db: 
                  target_type="user", target_id=str(user.id))
     db.commit()
     return TemporaryPasswordOut(temporary_password=password)
+
+
+@router.post("/users/{user_id}/reset-mfa", status_code=status.HTTP_204_NO_CONTENT)
+def reset_mfa(user_id: uuid.UUID, request: Request, admin: SuperAdmin, db: DB) -> None:
+    """Telefonunu ve kurtarma kodlarını kaybeden kullanıcı için. Kendi hesabında kullanılamaz (ayarlardan)."""
+    user = _get_user(db, user_id)
+    if user.id == admin.id:
+        raise ApiError(409, "admin.cannot_reset_own_mfa", "Use account settings for your own account")
+    disable_mfa(db, user)
+    db.execute(delete(AuthSession).where(AuthSession.user_id == user.id))
+    audit.record(db, request, "admin.user_reset_mfa", actor_id=admin.id, actor_email=admin.user.email,
+                 target_type="user", target_id=str(user.id))
+    db.commit()
 
 
 # ── Kulüpler ───────────────────────────────────────────────────────────────
