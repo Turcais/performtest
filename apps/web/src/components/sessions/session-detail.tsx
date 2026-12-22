@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { ArrowLeft, ClipboardList } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useMemo } from "react";
+import { useCatalogText } from "@/components/work/catalog-text";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { EmptyState, PageHeader, Skeleton } from "@/components/ui/misc";
@@ -15,6 +16,7 @@ import { useDay } from "./sessions-screen";
 
 /** Kaydedilmiş ölçüm oturumu: ham değerler (norm kıyası Faz 3'teki Sonuçlar'da). Düzeltme "Kayıt düzelt"te. */
 export function SessionDetailScreen({ id }: { id: string }) {
+  const c = useCatalogText();
   const t = useTranslations();
   const day = useDay();
   const num = useMeasureFormat();
@@ -66,10 +68,10 @@ export function SessionDetailScreen({ id }: { id: string }) {
               {rows.map((r) => (
                 <TR key={r.id}>
                   <TD className="font-medium">{names.data?.[r.athlete_id] ?? "…"}</TD>
-                  <TD>{r.test_name}</TD>
+                  <TD>{c.name(r.test_name)}</TD>
                   <TD>
                     <ul className="flex flex-col gap-0.5 text-sm">
-                      {Object.entries(r.measures).map(([k, v]) => <li key={k}><span className="text-muted">{k}:</span> <span className="tabular">{num(v)}</span></li>)}
+                      {Object.entries(r.measures).map(([k, v]) => <li key={k}><span className="text-muted">{c.name(k)}:</span> <span className="tabular">{num(v)}</span></li>)}
                     </ul>
                   </TD>
                   <TD className="hidden text-muted md:table-cell">{r.notes || "—"}</TD>

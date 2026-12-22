@@ -3,6 +3,7 @@
 import type { ResultPair, Strength } from "@performetre/api-client";
 import { useFormatter, useTranslations } from "next-intl";
 import { useId } from "react";
+import { useCatalogText } from "@/components/work/catalog-text";
 import { cn } from "@/lib/cn";
 
 /**
@@ -32,6 +33,7 @@ export function useShortDate() {
 /** Gelişim: gerçek değerli çizgi (eksen TERSLENMEZ; büyük değer yukarıda), her noktada değer, altında ay. */
 export function DevelopmentChart({ pair, className }: { pair: ResultPair; className?: string }) {
   const t = useTranslations("results.chart");
+  const c = useCatalogText();
   const num = useNum();
   const date = useShortDate();
   const pts = pair.measurements;
@@ -42,9 +44,9 @@ export function DevelopmentChart({ pair, className }: { pair: ResultPair; classN
   const span = hi - lo || Math.abs(hi) || 1;
   const x = (i: number) => L + (i / (pts.length - 1)) * (W - L - R);
   const y = (v: number) => T + (1 - (v - lo) / span) * (H - T - B);
-  const unit = pair.unit ? ` ${pair.unit}` : "";
+  const unit = c.suffix(pair.unit);
   const label = t("development", {
-    test: pair.test, count: pts.length,
+    test: c.name(pair.test), count: pts.length,
     first: `${num(ys[0])}${unit}`, last: `${num(ys[ys.length - 1])}${unit}`,
   });
   return (
@@ -86,6 +88,7 @@ export function DevelopmentChart({ pair, className }: { pair: ResultPair; classN
  */
 export function RangeStrip({ low, high, value, unit }: { low: number; high: number; value: number; unit: string }) {
   const t = useTranslations("results.chart");
+  const c = useCatalogText();
   const num = useNum();
   const pid = useId().replace(/:/g, "");
   const W = 320;
@@ -95,7 +98,7 @@ export function RangeStrip({ low, high, value, unit }: { low: number; high: numb
   const x = (v: number) => 12 + ((v - lo) / (hi - lo)) * (W - 24);
   const xa = x(low), xb = x(high), xv = x(value);
   const near = xb - xa < 48;
-  const u = unit ? ` ${unit}` : "";
+  const u = c.suffix(unit);
   return (
     <svg viewBox={`0 0 ${W} 64`} className="h-auto w-full max-w-md" role="img" style={{ direction: "ltr" }}
       aria-label={t("range", { low: `${num(low, 1)}${u}`, high: `${num(high, 1)}${u}`, value: `${num(value)}${u}` })}>
@@ -146,13 +149,16 @@ export function StrengthBars({ items }: { items: Strength[] }) {
   );
 }
 
-export function pairLabel(p: Pick<ResultPair, "test" | "variable">) {
-  return p.variable && p.variable !== p.test ? `${p.test} › ${p.variable}` : p.test;
+export function usePairLabel() {
+  const c = useCatalogText();
+  return (p: Pick<ResultPair, "test" | "variable">) =>
+    p.variable && p.variable !== p.test ? `${c.name(p.test)} › ${c.name(p.variable)}` : c.name(p.test);
 }
 
 /** Son iki ölçümün farkı: "7 cm arttı — daha iyi" (eski sonuc_karti_cumlesi); ok ▲ ▼ = sözcükle birlikte. */
 export function useChangeText() {
   const t = useTranslations("results.change");
+  const c = useCatalogText();
   const num = useNum();
   return (p: ResultPair): { arrow: string; text: string } | null => {
     if (p.first) return { arrow: "", text: t("first") };
@@ -160,7 +166,7 @@ export function useChangeText() {
     if (p.diff === 0) return { arrow: "=", text: t("same") };
     const time = p.unit === "sn" || p.unit === "dk";
     const kind = time ? (p.diff < 0 ? "shorter" : "longer") : p.diff < 0 ? "decreased" : "increased";
-    const amount = [num(Math.abs(p.diff)), p.unit].filter(Boolean).join(" ");
+    const amount = [num(Math.abs(p.diff)), p.unit && c.unit(p.unit)].filter(Boolean).join(" ");
     const verdict = p.good_direction === true ? ` — ${t("better")}` : p.good_direction === false ? ` — ${t("worse")}` : "";
     return { arrow: p.diff > 0 ? "▲" : "▼", text: `${t("sentence", { kind, amount })}${verdict}` };
   };

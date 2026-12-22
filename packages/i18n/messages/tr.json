@@ -1594,7 +1594,7 @@
   },
   "textsAdmin": {
     "pageTitle": "Metinler ve çeviriler",
-    "subtitle": "Arayüzdeki ve veli raporundaki metinleri 7 dilde düzeltin. Kaydettiğiniz metin hemen yayına girer.",
+    "subtitle": "Arayüzdeki, veli raporundaki ve test kataloğundaki metinleri 7 dilde düzeltin. Kaydettiğiniz metin hemen yayına girer.",
     "export": "Dışa aktar",
     "import": "İçe aktar",
     "progress": "{done} / {total} gözden geçirildi",
@@ -1656,8 +1656,8 @@
     "ignored": "Uygulama güncellendiği için bu düzeltme artık uymuyor ve gösterilmiyor. Yerine yerleşik metin kullanılıyor:",
     "outdatedHint": "Bu çeviriye bakıldıktan sonra Türkçe kaynak ya da çeviri değişti. Yeniden kontrol edin.",
     "exportTitle": "Çevirileri dışa aktar · {language}",
-    "exportHint": "Arayüz ve rapor metinleri tek dosyada iner. Çevirmene gönderip aynı dosyayı geri yükleyebilirsiniz.",
-    "exportSource": "Türkçe kaynak dil olduğu için JSON olarak iner.",
+    "exportHint": "Arayüz, rapor ve katalog metinleri tek dosyada iner. Çevirmene gönderip aynı dosyayı geri yükleyebilirsiniz.",
+    "exportSource": "Türkçe kaynak dil olduğu için JSON olarak iner; katalog metinleri bu dosyada yoktur.",
     "format": "Dosya biçimi",
     "formatHint": "Çeviri programları (Trados, memoQ, Crowdin) XLIFF açar.",
     "onlyOpen": "Yalnız gözden geçirilmemiş olanlar",
@@ -1691,7 +1691,9 @@
       "plural_unknown": "Bilinmeyen çoğul biçimi: {names}",
       "sheet_name": "Excel sayfa adı en çok 31 karakter olmalı ve [ ] : * ? / içermemeli.",
       "duplicate_name": "Aynı tabloda bu adda başka bir sütun ya da sayfa var.",
-      "inline": "Çeviri programının eklediği iç etiketler var; metni düz yazı olarak kaydedin."
+      "inline": "Çeviri programının eklediği iç etiketler var; metni düz yazı olarak kaydedin.",
+      "catalog_source": "Katalogun Türkçe metni buradan değil, “Katalog ve normlar” sayfasından değişir.",
+      "duplicate_test": "Başka bir test bu dilde aynı adı taşıyor; adlar ayırt edilebilmeli."
     },
     "section": {
       "common": "Ortak düğmeler ve sözcükler",
@@ -1717,7 +1719,19 @@
       "r_sportGroups": "Branş grupları",
       "r_interest": "İlgi düzeyleri",
       "r_units": "Birimler",
-      "r_comparison": "Karşılaştırma dosyaları (Excel/CSV)"
-    }
+      "r_comparison": "Karşılaştırma dosyaları (Excel/CSV)",
+      "c_test": "Test adları",
+      "c_shelf": "Kategori ve bataryalar",
+      "c_variable": "Değişkenler",
+      "c_label": "Protokol ara başlıkları",
+      "c_protocol": "Protokol",
+      "c_step": "Saha adımları",
+      "c_note": "Görsel açıklamaları",
+      "c_battery": "Batarya künyesi",
+      "c_visual": "Görsel üstündeki yazılar"
+    },
+    "areaCatalog": "Test kataloğu",
+    "catalogHint": "Test adları, protokoller ve görsellerin üstündeki yazılar. Türkçesi “Katalog ve normlar” sayfasından değişir; değişen satırın çevirisi eksik sayılır ve çevrilene kadar Türkçesi gösterilir. Kaynakça özgün dilinde kalır.",
+    "plainHint": "Düz metin yazın. Kalın yazı işareti ** varsa olduğu gibi bırakın."
   }
 }

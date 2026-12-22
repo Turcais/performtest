@@ -10,5 +10,6 @@
 !veri
 !packages/i18n/reports
 !packages/i18n/messages
+!packages/i18n/catalog
 **/__pycache__
 **/*.pyc

@@ -238,6 +238,7 @@ def closed_tests() -> frozenset[str]:
 def _swap(content: Content, release_id: int) -> None:
     global _applied, _closed
     from . import catalog as catalog_view
+    from . import catalog_text
 
     k, n = load("katalog_islemleri"), load("norm")
     scalars = _builtin_scalars()
@@ -252,6 +253,8 @@ def _swap(content: Content, release_id: int) -> None:
     n._COCUK_BATARYA_TESTLERI = frozenset(
         n._yaprak_testler(content.catalog["Çocuk ve Genç Fiziksel Uygunluk Bataryaları"]))
     catalog_view._all_items.cache_clear()
+    catalog_text.sources.cache_clear()
+    catalog_text.builtin.cache_clear()
     _applied, _closed = release_id, content.closed
 
 

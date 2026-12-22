@@ -6,6 +6,7 @@ import { BookOpenCheck, Image as ImageIcon, Library, Search, Users } from "lucid
 import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useDeferredValue, useState } from "react";
+import { useCatalogText } from "@/components/work/catalog-text";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { Input, Select } from "@/components/ui/input";
@@ -17,6 +18,7 @@ import { cn } from "@/lib/cn";
 export function CatalogScreen() {
   const t = useTranslations("catalog");
   const [q, setQ] = useState("");
+  const c = useCatalogText();
   const query = useDeferredValue(q.trim());
   // Sonuçlar ekranından "eksik nitelik" bağlantısı: /catalog?card=<kod>
   const initialCard = useSearchParams().get("card") ?? "";
@@ -26,8 +28,8 @@ export function CatalogScreen() {
   const cards = useQuery({ queryKey: ["catalog", "cards"], queryFn: () => api.catalog.cards(), staleTime: 5 * 60_000 });
   const categories = useQuery({ queryKey: ["catalog", "categories"], queryFn: () => api.catalog.categories(), staleTime: 5 * 60_000 });
   const tests = useQuery({
-    queryKey: ["catalog", "tests", query, card, category],
-    queryFn: () => api.catalog.tests({ q: query || undefined, card: card || undefined, category: category || undefined, limit: 1000 }),
+    queryKey: ["catalog", "tests", c.locale, query, card, category],
+    queryFn: () => api.catalog.tests({ q: query || undefined, card: card || undefined, category: category || undefined, limit: 1000, lang: c.locale }),
     placeholderData: keepPreviousData,
     staleTime: 5 * 60_000,
   });
@@ -44,14 +46,14 @@ export function CatalogScreen() {
           </label>
           <Select value={category} onChange={(e) => setCategory(e.target.value)} className="w-full sm:w-80" aria-label={t("category")}>
             <option value="">{t("allCategories")}</option>
-            {(categories.data ?? []).map((c) => <option key={c.name} value={c.name}>{c.name} ({c.count})</option>)}
+            {(categories.data ?? []).map((x) => <option key={x.name} value={x.name}>{c.name(x.name)} ({x.count})</option>)}
           </Select>
         </div>
         <div className="flex flex-wrap gap-2" role="group" aria-label={t("qualityFilter")}>
           <Chip active={card === ""} onClick={() => setCard("")}>{t("allQualities")}</Chip>
-          {(cards.data ?? []).map((c) => (
-            <Chip key={c.code} active={card === c.code} onClick={() => setCard(card === c.code ? "" : (c.code as CatalogCardCode))}>
-              {t(`card.${c.code as CatalogCardCode}`)} <span className="tabular text-muted">{c.count}</span>
+          {(cards.data ?? []).map((k) => (
+            <Chip key={k.code} active={card === k.code} onClick={() => setCard(card === k.code ? "" : (k.code as CatalogCardCode))}>
+              {t(`card.${k.code as CatalogCardCode}`)} <span className="tabular text-muted">{k.count}</span>
             </Chip>
           ))}
         </div>
@@ -96,6 +98,7 @@ export function NormBadge({ norm }: { norm: CatalogTest["norm"] }) {
 }
 
 function TestCard({ test: x }: { test: CatalogTest }) {
+  const c = useCatalogText();
   const t = useTranslations("catalog");
   return (
     <li>
@@ -104,10 +107,10 @@ function TestCard({ test: x }: { test: CatalogTest }) {
         className="flex h-full flex-col gap-3 rounded-xl border border-border bg-surface p-4 shadow-xs transition-colors hover:border-primary"
       >
         <div className="flex items-start justify-between gap-3">
-          <p className="font-semibold leading-snug">{x.name}</p>
+          <p className="font-semibold leading-snug">{c.name(x.name)}</p>
           {x.has_visual ? <ImageIcon className="size-4 shrink-0 text-subtle" aria-label={t("hasVisual")} /> : null}
         </div>
-        <p className="line-clamp-2 text-sm text-muted">{x.battery ?? x.branch ?? x.category}</p>
+        <p className="line-clamp-2 text-sm text-muted">{c.name(x.battery ?? x.branch ?? x.category)}</p>
         <div className="mt-auto flex flex-wrap gap-1.5">
           <Badge tone="primary">{t(`card.${x.card}`)}</Badge>
           <NormBadge norm={x.norm} />

@@ -55,8 +55,7 @@ def upload(c, data: bytes, locale="de", **kw):
                                        "locale": locale, **kw})
 
 
-@pytest.mark.parametrize("area", svc.AREAS)
-@pytest.mark.parametrize("locale", LOCALES)
+@pytest.mark.parametrize("area,locale", [(a, o) for o in LOCALES for a in svc.areas(o)])
 def test_builtin_texts_pass_their_own_check(area, locale):
     bad = {k: p for k, v in svc.builtin(area, locale).items() if (p := svc.check(area, k, locale, v))}
     assert bad == {}

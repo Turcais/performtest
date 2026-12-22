@@ -4,6 +4,7 @@ import type { CompareTest, ExportFormat, Locale } from "@performetre/api-client"
 import { Download, History, Search, Sheet } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useId, useMemo, useState, type ReactNode } from "react";
+import { useCatalogText } from "@/components/work/catalog-text";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Field } from "@/components/ui/field";
@@ -80,6 +81,7 @@ export function TestVariablePicker({ label, tests, test, variable, onChange }: {
   label: string; tests: CompareTest[]; test: string; variable: string; onChange: (test: string, variable: string) => void;
 }) {
   const t = useTranslations("comparison");
+  const c = useCatalogText();
   const current = tests.find((x) => x.test === test) ?? tests[0];
   const vars = current?.variables ?? [];
   return (
@@ -88,14 +90,14 @@ export function TestVariablePicker({ label, tests, test, variable, onChange }: {
         <Select value={current?.test ?? ""} disabled={!tests.length}
           onChange={(e) => onChange(e.target.value, tests.find((x) => x.test === e.target.value)?.variables[0]?.name ?? "")}>
           {!tests.length ? <option value="">—</option> : null}
-          {tests.map((x) => <option key={x.test} value={x.test}>{x.test}</option>)}
+          {tests.map((x) => <option key={x.test} value={x.test}>{c.name(x.test)}</option>)}
         </Select>
       </Field>
       <Field label={t("variable")}>
         <Select value={vars.some((v) => v.name === variable) ? variable : (vars[0]?.name ?? "")} disabled={!vars.length}
           onChange={(e) => onChange(current?.test ?? "", e.target.value)}>
           {!vars.length ? <option value="">—</option> : null}
-          {vars.map((v) => <option key={v.name} value={v.name}>{withUnit(v.name, v.unit)}</option>)}
+          {vars.map((v) => <option key={v.name} value={v.name}>{c.withUnit(v.name, v.unit)}</option>)}
         </Select>
       </Field>
     </div>
@@ -169,10 +171,6 @@ export function ExportButtons({ run }: { run: (format: ExportFormat, lang: Local
 
 /** Sonuç başlığı: "Test — Değişken (birim)". */
 export function ResultTitle({ test, variable, unit }: { test: string; variable: string; unit: string }) {
-  return <h3 className="text-base font-semibold">{test} — {withUnit(variable, unit)}</h3>;
-}
-
-/** "Deneme 1 (cm)" zaten birimi taşıyorsa birim yeniden eklenmez. */
-export function withUnit(name: string, unit: string) {
-  return unit && !name.includes(`(${unit})`) ? `${name} (${unit})` : name;
+  const c = useCatalogText();
+  return <h3 className="text-base font-semibold">{c.name(test)} — {c.withUnit(variable, unit)}</h3>;
 }

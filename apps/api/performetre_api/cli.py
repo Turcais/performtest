@@ -198,6 +198,7 @@ def main(argv: list[str] | None = None) -> int:
     p = sub.add_parser("reset-mfa")
     p.add_argument("--email", required=True)
     sub.add_parser("seed-dev")
+    sub.add_parser("catalog-texts", help="yerleşik katalogun Türkçe metinlerini packages/i18n/catalog/tr.json'a yazar")
     p = sub.add_parser("import-xlsx")
     p.add_argument("--path", required=True)
     p.add_argument("--club", required=True, help="hedef kulüp kodu (ör. arslan-sk)")
@@ -213,6 +214,12 @@ def main(argv: list[str] | None = None) -> int:
         return create_superadmin(args.email, args.name, None)
     if args.cmd == "reset-mfa":
         return reset_mfa(args.email)
+    if args.cmd == "catalog-texts":
+        from .engine.catalog_text import write_source_file
+
+        path, count, missing = write_source_file()
+        print(f"{path}: {count} metin; çevirisi eksik: " + ", ".join(f"{k} {n}" for k, n in missing.items()))
+        return 0
     if args.cmd == "import-xlsx":
         from .legacy.xlsx_source import read_folder
 

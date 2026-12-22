@@ -577,7 +577,7 @@ class TextOverride(Base):
     updated_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
     updated_at: Mapped[datetime] = _updated_at()
 
-    __table_args__ = (CheckConstraint("area IN ('messages', 'reports')", name="area"),
+    __table_args__ = (CheckConstraint("area IN ('messages', 'reports', 'catalog')", name="area"),
                       CheckConstraint("value IS NOT NULL OR reviewed IS NOT NULL", name="not_empty"))
 
 

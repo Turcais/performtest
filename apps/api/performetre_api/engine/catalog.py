@@ -2,8 +2,8 @@
 Test kataloğu (Faz 2): arama, nitelik süzgeci, protokol, test görseli ve sıra uyarısı.
 
 İçerik `veri/katalog.py` ve `olcut/katalog_islemleri.py`'den gelir (tek kaynak). Katalog metni (test adı,
-protokol, kaynak) bilimsel kaynağın dilindedir — Türkçe; arayüz metinleri ve nitelik adları kod olarak döner,
-web istemcisi kullanıcının diline çevirir.
+protokol) Türkçedir ve kimliktir; çevirisi `catalog_text` ile gösterirken uygulanır. Arayüz metinleri ve nitelik
+adları kod olarak döner, web istemcisi kullanıcının diline çevirir.
 
 Görseller sunucuda üretilir ve izin listesiyle temizlenir: yalnız bilinen SVG öğeleri ve öznitelikleri kalır,
 bağlantı, betik, olay özniteliği ve `url(...)` geçemez. Kendi ürettiğimiz içerik olsa da tarayıcıya satır içi
@@ -12,11 +12,13 @@ konduğu için temizlik zorunludur (derinlemesine savunma).
 from __future__ import annotations
 
 import re
+import unicodedata
 import xml.etree.ElementTree as ET
 from functools import lru_cache
 from typing import Any
 
 from . import load
+from .catalog_text import Translator
 from .overlay import closed_tests
 
 # Eski nitelik adı → kararlı kod (çeviri anahtarı).
@@ -116,10 +118,11 @@ def bulk_entry_tests() -> dict[str, dict[str, Any]]:
 
 
 def search(q: str = "", card: str | None = None, category: str | None = None, limit: int = 300,
-           include_closed: bool = False) -> list[dict]:
-    """Eski "Test ara" sıralaması (Türkçe karakter ve ek duyarsız) + nitelik/kategori süzgeci."""
+           include_closed: bool = False, translator: Translator | None = None) -> list[dict]:
+    """Eski "Test ara" sıralaması (Türkçe karakter ve ek duyarsız) + nitelik/kategori süzgeci. Başka dilde önce o
+    dildeki adı (sonra rafı) eşleşenler, sonra Türkçe aramanın buldukları."""
     by_name = {i["name"]: i for i in _all_items() if include_closed or not i["closed"]}
-    names: list[str] = []
+    names: list[str] = _translated_matches(q, by_name, translator) if translator and q.strip() else []
     for t in _k().test_ara(q or ""):
         n = _canonical(t["ad"])
         if n in by_name and n not in names:
@@ -127,6 +130,27 @@ def search(q: str = "", card: str | None = None, category: str | None = None, li
     out = [by_name[n] for n in names
            if (not card or by_name[n]["card"] == card) and (not category or by_name[n]["category"] == category)]
     return out[:limit]
+
+
+def fold(s: str) -> str:
+    """Büyük/küçük harf ve aksan duyarsız arama metni; Türkçe ı/İ dahil."""
+    s = unicodedata.normalize("NFD", s.replace("İ", "i").replace("I", "i").replace("ı", "i").casefold())
+    return "".join(c for c in s if not unicodedata.combining(c))
+
+
+def _translated_matches(q: str, items: dict[str, dict], translator: Translator) -> list[str]:
+    words = fold(q).split()
+    by_name, by_shelf = [], []
+    for name, i in items.items():
+        title = translator.text(name)
+        if title == name:
+            continue
+        shelf = " ".join(translator.text(x) for x in (i["battery"], i["category"], i["branch"]) if x)
+        if all(w in fold(title) for w in words):
+            by_name.append(name)
+        elif all(w in fold(f"{title} {shelf}") for w in words):
+            by_shelf.append(name)
+    return by_name + by_shelf
 
 
 def categories() -> list[dict[str, Any]]:
@@ -257,17 +281,78 @@ def sanitize_svg(markup: str) -> str:
     return ET.tostring(root, encoding="unicode", short_empty_elements=True)
 
 
+def scene(name: str) -> Any | None:
+    g = load("gorseller.sahneler")
+    canon = _canonical(name)
+    return g.tg_sahne(canon) if canon in g.TEST_GORSELLERI else None
+
+
 @lru_cache(maxsize=48)
 def visual(name: str) -> dict[str, Any] | None:
     """Hareketli ve durağan (hareket azaltma tercihi, "Durdur") SVG. Görseli olmayan test: None."""
     g = load("gorseller.sahneler")
     canon = _canonical(name)
-    if canon not in g.TEST_GORSELLERI:
+    scene_ = scene(name)
+    if scene_ is None:
         return None
-    scene = g.tg_sahne(canon)
     return {
         "name": canon,
-        "animated": sanitize_svg(scene.svg(True, canon, "tg-svg")),
-        "static": sanitize_svg(scene.svg(False, canon, "tg-svg")),
+        "animated": sanitize_svg(scene_.svg(True, canon, "tg-svg")),
+        "static": sanitize_svg(scene_.svg(False, canon, "tg-svg")),
         "note": g.TEST_GORSELLERI[canon][1],
     }
+
+
+# Harf genişliği / yazı boyu (Source Sans ortalaması; geniş yazılarda Kiril payı).
+_EM = {"ru": 0.56, "de": 0.53, "ar": 0.5}
+_MIN_FONT = 6.0
+
+
+def _width(s: str, size: float, bold: bool, locale: str) -> float:
+    return len(s) * size * (_EM.get(locale, 0.5) + (0.03 if bold else 0))
+
+
+def localize_svg(markup: str, translator: Translator) -> str:
+    """Görselin üstündeki yazıları çevirir. Uzayan yazı, çizimin kenarına ya da yanındaki yazıya taşmasın diye
+    küçültülür. Yön her dilde soldan sağa: `text-anchor` sağdan sola sayfada ters dönmesin."""
+    root = ET.fromstring(markup)
+    root.set("direction", "ltr")
+    if label := root.get("aria-label"):
+        root.set("aria-label", translator.text(label))
+    right_edge = float((root.get("viewBox") or "0 0 260 140").split()[2])
+    boxes = []
+    for el in root.iter():
+        if el.tag == f"{{{SVG_NS}}}title" and el.text:
+            el.text = translator.text(el.text)
+        if el.tag != f"{{{SVG_NS}}}text" or not el.text:
+            continue
+        x, y, size = float(el.get("x", 0)), float(el.get("y", 0)), float(el.get("font-size", 9))
+        bold, anchor = el.get("font-weight") is not None, el.get("text-anchor", "start")
+        w = _width(el.text, size, bold, "tr")
+        left = x - {"middle": w / 2, "end": w}.get(anchor, 0.0)
+        boxes.append((el, x, y, size, bold, anchor, left, left + w))
+    for el, x, y, size, bold, anchor, left, right in boxes:
+        text = translator.text(el.text or "")
+        if text == el.text:
+            continue
+        lo, hi = 3.0, right_edge - 3.0
+        for other, _, oy, _, _, _, ol, or_ in boxes:
+            if other is not el and abs(oy - y) < size * 0.8:
+                if or_ <= left:
+                    lo = max(lo, (or_ + left) / 2)
+                elif ol >= right:
+                    hi = min(hi, (ol + right) / 2)
+        room = {"middle": 2 * min(x - lo, hi - x), "end": x - lo}.get(anchor, hi - x)
+        need = _width(text, size, bold, translator.locale)
+        el.text = text
+        if need > room > 0:
+            el.set("font-size", f"{max(_MIN_FONT, size * room / need):.1f}")
+    return ET.tostring(root, encoding="unicode", short_empty_elements=True)
+
+
+def localized_visual(name: str, translator: Translator) -> dict[str, Any] | None:
+    v = visual(name)
+    if v is None or translator.locale == "tr":
+        return v
+    return {**v, "animated": localize_svg(v["animated"], translator), "static": localize_svg(v["static"], translator),
+            "note": translator.text(v["note"])}

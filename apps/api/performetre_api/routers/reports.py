@@ -144,7 +144,7 @@ def parent_report(
     else:
         v = _club_scope_report_data(principal, athlete)
     stem = Messages(locale).t("parent.fileStem")
-    out = report_response(stamped(parent_report_html(v, locale), locale), locale, format,
+    out = report_response(stamped(parent_report_html(v, locale, translator=text_service.catalog_translator(db, locale)), locale), locale, format,
                           (stem, athlete.first_name, athlete.last_name))
     if format == "pdf":
         _record_pdf(db, request, principal, "parent", locale, athlete.club_id, athlete.id)

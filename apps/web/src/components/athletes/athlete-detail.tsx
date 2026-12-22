@@ -5,6 +5,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Archive, ArchiveRestore, ArrowLeft, BarChart3, ClipboardList, Pencil } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
+import { useCatalogText } from "@/components/work/catalog-text";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -136,6 +137,7 @@ export function MeasurementsCard({ athleteId }: { athleteId: string }) {
   const t = useTranslations("athletes");
   const f = useFormatter();
   const num = useMeasureFormat();
+  const c = useCatalogText();
   const results = useQuery({ queryKey: ["athlete-results", athleteId], queryFn: () => api.athletes.results(athleteId) });
   const rows = useMemo(
     () => [...(results.data ?? [])].sort((x, y) => y.measured_on.localeCompare(x.measured_on) || x.test_name.localeCompare(y.test_name)),
@@ -164,11 +166,11 @@ export function MeasurementsCard({ athleteId }: { athleteId: string }) {
             {rows.map((r: AthleteResult) => (
               <TR key={r.id}>
                 <TD className="whitespace-nowrap tabular">{f.dateTime(new Date(`${r.measured_on}T00:00:00`), { dateStyle: "medium" })}</TD>
-                <TD className="font-medium">{r.test_name}</TD>
+                <TD className="font-medium">{c.name(r.test_name)}</TD>
                 <TD>
                   <ul className="flex flex-col gap-0.5 text-sm">
                     {Object.entries(r.measures).map(([k, v]) => (
-                      <li key={k}><span className="text-muted">{k}:</span> <span className="tabular">{num(v)}</span></li>
+                      <li key={k}><span className="text-muted">{c.name(k)}:</span> <span className="tabular">{num(v)}</span></li>
                     ))}
                   </ul>
                 </TD>

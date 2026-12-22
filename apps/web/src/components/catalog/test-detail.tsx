@@ -6,6 +6,7 @@ import { ArrowLeft, Library, Pause, Play } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
 import { Fragment, useEffect, useState, type ReactNode } from "react";
+import { useCatalogText } from "@/components/work/catalog-text";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -16,7 +17,7 @@ import { api } from "@/lib/api-browser";
 import { NormBadge } from "./catalog-screen";
 
 /**
- * Katalog metni (Türkçe, bilimsel kaynak dili) için küçük, GÜVENLİ biçimlendirici: yalnız **kalın**,
+ * Katalog metni (protokol, adımlar) için küçük, GÜVENLİ biçimlendirici: yalnız **kalın**,
  * boş satırla paragraf, "1." / "-" ile başlayan satırlarla liste. HTML yorumlanmaz (React metin düğümleri).
  */
 function inline(s: string): ReactNode[] {
@@ -43,10 +44,11 @@ export function RichText({ text }: { text: string }) {
 
 export function TestDetailScreen() {
   const t = useTranslations("catalog");
+  const { locale } = useCatalogText();
   const name = useSearchParams().get("name") ?? "";
   const detail = useQuery({
-    queryKey: ["catalog", "test", name],
-    queryFn: () => api.catalog.test(name),
+    queryKey: ["catalog", "test", locale, name],
+    queryFn: () => api.catalog.test(name, locale),
     enabled: !!name,
     staleTime: 5 * 60_000,
     retry: false,
@@ -68,12 +70,13 @@ export function TestDetailScreen() {
 }
 
 function Detail({ d }: { d: CatalogDetail }) {
+  const c = useCatalogText();
   const t = useTranslations("catalog");
   return (
     <>
       <PageHeader
-        eyebrow={d.category}
-        title={d.name}
+        eyebrow={c.name(d.category)}
+        title={c.name(d.name)}
         description={
           <span className="flex flex-wrap gap-1.5 pt-1">
             <Badge tone="primary">{t(`card.${d.card}`)}</Badge>
@@ -101,7 +104,7 @@ function Detail({ d }: { d: CatalogDetail }) {
           {d.source ? (
             <Card>
               <CardHeader><CardTitle>{t("source")}</CardTitle></CardHeader>
-              <CardContent><RichText text={d.source.split("\n").join("\n\n")} /></CardContent>
+              <CardContent dir="ltr">{/* künye özgün dilinde kalır */}<RichText text={d.source.split("\n").join("\n\n")} /></CardContent>
             </Card>
           ) : null}
         </div>
@@ -115,13 +118,13 @@ function Detail({ d }: { d: CatalogDetail }) {
           <Card>
             <CardHeader><CardTitle>{t("variables")}</CardTitle></CardHeader>
             <CardContent>
-              <ul className="flex flex-col gap-1.5 text-sm">{d.variables.map((v) => <li key={v}>{v}</li>)}</ul>
+              <ul className="flex flex-col gap-1.5 text-sm">{d.variables.map((v) => <li key={v}>{c.name(v)}</li>)}</ul>
               {!d.bulk_entry ? <p className="mt-3 text-xs text-muted">{t("notBulk")}</p> : null}
             </CardContent>
           </Card>
           {Object.keys(d.battery_info).length ? (
             <Card>
-              <CardHeader><CardTitle>{d.battery ?? t("battery")}</CardTitle></CardHeader>
+              <CardHeader><CardTitle>{d.battery ? c.name(d.battery) : t("battery")}</CardTitle></CardHeader>
               <CardContent>
                 <dl className="flex flex-col gap-3 text-sm">
                   {Object.entries(d.battery_info).map(([k, v]) => (
@@ -139,7 +142,7 @@ function Detail({ d }: { d: CatalogDetail }) {
               <CardHeader><CardTitle>{t("shelves")}</CardTitle></CardHeader>
               <CardContent>
                 <ul className="flex flex-col gap-2 text-sm">
-                  {d.shelves.map((s, i) => <li key={i}>{[s.category, s.battery ?? s.branch].filter(Boolean).join(" · ")}</li>)}
+                  {d.shelves.map((s, i) => <li key={i}>{[s.category, s.battery ?? s.branch].flatMap((x) => (x ? [c.name(x)] : [])).join(" · ")}</li>)}
                 </ul>
               </CardContent>
             </Card>
@@ -157,7 +160,8 @@ function Detail({ d }: { d: CatalogDetail }) {
  */
 function Visual({ name, note }: { name: string; note?: string | null }) {
   const t = useTranslations("catalog");
-  const visual = useQuery({ queryKey: ["catalog", "visual", name], queryFn: () => api.catalog.visual(name), staleTime: Infinity, retry: false });
+  const c = useCatalogText();
+  const visual = useQuery({ queryKey: ["catalog", "visual", c.locale, name], queryFn: () => api.catalog.visual(name, c.locale), staleTime: 5 * 60_000, retry: false });
   const [reduced, setReduced] = useState(false);
   const [paused, setPaused] = useState(false);
   useEffect(() => {
@@ -175,7 +179,7 @@ function Visual({ name, note }: { name: string; note?: string | null }) {
     <figure className="flex flex-col gap-3">
       <div
         role="img"
-        aria-label={t("visualAlt", { name })}
+        aria-label={t("visualAlt", { name: c.name(name) })}
         className="overflow-hidden rounded-lg border border-border bg-[var(--tg-yuzey)] [&_svg]:h-auto [&_svg]:w-full"
         dangerouslySetInnerHTML={{ __html: markup }}
       />

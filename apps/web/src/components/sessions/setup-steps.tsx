@@ -5,6 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 import { ArrowDown, ArrowUp, Check, Info, Plus, Search, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useDeferredValue, useMemo, useState } from "react";
+import { useCatalogText } from "@/components/work/catalog-text";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -22,11 +23,12 @@ const fold = (s: string) => s.toLocaleLowerCase("tr").normalize("NFD").replace(/
 
 export function TestsStep({ payload, update, tests }: { payload: Payload; update: Update; tests: Record<string, CatalogTest> }) {
   const t = useTranslations();
+  const c = useCatalogText();
   const [q, setQ] = useState("");
   const query = fold(useDeferredValue(q.trim()));
   const available = useMemo(
-    () => Object.values(tests).filter((x) => x.bulk_entry && !x.closed && !payload.tests.includes(x.name) && (!query || fold(`${x.name} ${x.category} ${x.battery ?? ""}`).includes(query))),
-    [payload.tests, query, tests],
+    () => Object.values(tests).filter((x) => x.bulk_entry && !x.closed && !payload.tests.includes(x.name) && (!query || fold([x.name, x.category, x.battery ?? ""].flatMap((s) => [s, c.name(s)]).join(" ")).includes(query))),
+    [payload.tests, query, tests, c],
   );
   const order = useQuery({
     queryKey: ["catalog", "order", payload.tests],
@@ -54,10 +56,10 @@ export function TestsStep({ payload, update, tests }: { payload: Payload; update
             {payload.tests.map((name, i) => (
               <li key={name} className="flex items-center gap-2 rounded-lg border border-border bg-surface p-2 ps-3">
                 <span className="w-6 text-sm tabular text-muted">{i + 1}.</span>
-                <span className="min-w-0 flex-1 text-sm font-medium">{name}</span>
-                <Button variant="ghost" size="icon" disabled={i === 0} onClick={() => move(i, -1)} aria-label={t("sessions.moveUp", { name })}><ArrowUp aria-hidden="true" /></Button>
-                <Button variant="ghost" size="icon" disabled={i === payload.tests.length - 1} onClick={() => move(i, 1)} aria-label={t("sessions.moveDown", { name })}><ArrowDown aria-hidden="true" /></Button>
-                <Button variant="ghost" size="icon" onClick={() => update((p) => prune({ ...p, tests: p.tests.filter((x) => x !== name) }))} aria-label={t("sessions.removeTest", { name })}><X aria-hidden="true" /></Button>
+                <span className="min-w-0 flex-1 text-sm font-medium">{c.name(name)}</span>
+                <Button variant="ghost" size="icon" disabled={i === 0} onClick={() => move(i, -1)} aria-label={t("sessions.moveUp", { name: c.name(name) })}><ArrowUp aria-hidden="true" /></Button>
+                <Button variant="ghost" size="icon" disabled={i === payload.tests.length - 1} onClick={() => move(i, 1)} aria-label={t("sessions.moveDown", { name: c.name(name) })}><ArrowDown aria-hidden="true" /></Button>
+                <Button variant="ghost" size="icon" onClick={() => update((p) => prune({ ...p, tests: p.tests.filter((x) => x !== name) }))} aria-label={t("sessions.removeTest", { name: c.name(name) })}><X aria-hidden="true" /></Button>
               </li>
             ))}
           </ol>
@@ -68,7 +70,7 @@ export function TestsStep({ payload, update, tests }: { payload: Payload; update
                 {order.data.map((w, i) => (
                   <li key={i}>
                     {t("sessions.orderWarning", {
-                      earlier: w.earlier, later: w.later,
+                      earlier: c.name(w.earlier), later: c.name(w.later),
                       earlierComponent: t(`catalog.component.${w.earlier_component as "power"}`),
                       laterComponent: t(`catalog.component.${w.later_component as "power"}`),
                     })}
@@ -102,8 +104,8 @@ export function TestsStep({ payload, update, tests }: { payload: Payload; update
                 >
                   <Plus className="size-4 shrink-0 text-primary" aria-hidden="true" />
                   <span className="min-w-0 flex-1">
-                    <span className="block font-medium">{x.name}</span>
-                    <span className="block truncate text-muted">{x.battery ?? x.branch ?? x.category}</span>
+                    <span className="block font-medium">{c.name(x.name)}</span>
+                    <span className="block truncate text-muted">{c.name(x.battery ?? x.branch ?? x.category)}</span>
                   </span>
                   <Badge>{t(`catalog.card.${x.card}`)}</Badge>
                 </button>

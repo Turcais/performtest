@@ -5,6 +5,8 @@ Arayüz ve rapor metinleri (Faz 4d): depodaki çeviri dosyaları + veritabanınd
   kaydedilince hemen geçerli olur. Her değişiklik `text_revisions`'a eklenir (yalnız ekleme) ve geri alınabilir.
 - Kod, metnin yer tutucularına güvenir: düzeltme YERLEŞİK Türkçe kaynakla aynı yer tutucu ve etiketleri taşımalı.
   Aynı denetim okurken de yapılır; uygulama güncellenip yer tutucular değişirse eski düzeltme yok sayılır, sayfa bozulmaz.
+- `catalog` alanı (test adları, protokoller; `engine/catalog_text.py`) düz metindir, ICU iletisi değildir. Türkçesi
+  buradan değil katalog editöründen düzeltilir; anahtar Türkçe metne bağlıdır. Bu alanı okuyan uç `EngineRoute` olmalı.
 - Durum: `reviewed` sütunu, bir insanın baktığı "kaynak + çeviri" çiftinin parmak izidir. İkisinden biri sonradan
   değişirse durum kendiliğinden "yeniden bakılmalı" olur.
 """
@@ -16,7 +18,7 @@ import logging
 import re
 import uuid
 from collections import Counter
-from collections.abc import Iterable
+from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 from functools import cache
 from typing import Any
@@ -26,6 +28,7 @@ from sqlalchemy import delete, func, insert, select, text
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.orm import Session
 
+from .engine import catalog_text, overlay
 from .errors import ApiError, conflict, not_found
 from .models import TextOverride, TextRevision
 from .reports import icu
@@ -34,7 +37,7 @@ from .reports.messages import DEFAULT_LOCALE, LOCALES
 
 log = logging.getLogger("performetre.texts")
 
-AREAS = ("messages", "reports")
+AREAS = ("messages", "reports", "catalog")
 STATUSES = ("missing", "unreviewed", "outdated", "reviewed")
 MAX_LENGTH = 2_000
 _WRITE_LOCK = 0x7065_7274  # pg_advisory_xact_lock: yazanlar sırayla (revizyon numarası işlem sırasıyla aynı kalsın)
@@ -46,8 +49,17 @@ Problem = dict[str, Any]
 # ── Yerleşik metinler ──────────────────────────────────────────────────────
 
 
+def builtin(area: str, locale: str) -> Mapping[str, str]:
+    return catalog_text.builtin(locale) if area == "catalog" else _static(area, locale)
+
+
+def areas(locale: str) -> tuple[str, ...]:
+    """Bu dilde düzenlenebilen alanlar: katalogun Türkçesi katalog editöründedir."""
+    return tuple(a for a in AREAS if locale != DEFAULT_LOCALE or a != "catalog")
+
+
 @cache
-def builtin(area: str, locale: str) -> dict[str, str]:
+def _static(area: str, locale: str) -> dict[str, str]:
     if area == "reports":
         return report_messages.catalog(locale)
     path = report_messages.messages_root().parent / "messages" / f"{locale}.json"
@@ -119,6 +131,8 @@ def _contract(area: str, key: str) -> _Shape:
 
 def normalize(area: str, key: str, value: str) -> str:
     """Baştaki/sondaki boşluk yalnız yerleşik metinde de varsa korunur (ör. liste ayırıcısı ", ")."""
+    if area == "catalog":
+        return re.sub(r"[ \t\r\n]+", " ", value).strip()
     value = value.replace("\r\n", "\n")
     source = builtin(area, DEFAULT_LOCALE)[key]
     return value if source != source.strip() else value.strip()
@@ -133,6 +147,10 @@ def check(area: str, key: str, locale: str, value: str) -> list[Problem]:
         return [{"code": "too_long", "count": MAX_LENGTH}]
     if _CONTROL.search(value):
         return [{"code": "control_char"}]
+    if area == "catalog":
+        if locale == DEFAULT_LOCALE:
+            return [{"code": "catalog_source"}]
+        return [] if value.count("**") == source.count("**") else [{"code": "tags", "names": ["**"]}]
     out: list[Problem] = []
     # İletideki işaretleme rapor HTML'ine olduğu gibi girer: yalnız kaynaktaki etiketler, özniteliksiz.
     if Counter(m.group(0) for m in _TAG.finditer(value)) != Counter(m.group(0) for m in _TAG.finditer(source)) \
@@ -185,6 +203,9 @@ _UNIQUE_GROUPS = ("comparison.columns.", "comparison.sheets.")
 
 
 def check_unique(area: str, key: str, value: str, effective: dict[str, str]) -> list[Problem]:
+    if area == "catalog":  # iki test aynı adla görünürse seçilen test ayırt edilemez
+        return [{"code": "duplicate_test"}] if key.startswith("test.") and any(
+            k != key and k.startswith("test.") and v.casefold() == value.casefold() for k, v in effective.items()) else []
     if area != "reports":
         return []
     for prefix in _UNIQUE_GROUPS:
@@ -364,18 +385,18 @@ def _selected(book: Book, only_open: bool) -> list[str]:
 
 
 def export_xliff(books: list[Book], only_open: bool) -> bytes:
-    ET.register_namespace("", _XLIFF)
-    root = ET.Element(f"{{{_XLIFF}}}xliff", version="1.2")
+    # Ad alanı elle: ET.register_namespace süreç genelidir ve katalog görsellerinin (SVG) çıktısını bozardı.
+    root = ET.Element("xliff", {"xmlns": _XLIFF, "version": "1.2"})
     for book in books:
-        file = ET.SubElement(root, f"{{{_XLIFF}}}file", {
+        file = ET.SubElement(root, "file", {
             "original": book.area, "datatype": "plaintext", "source-language": DEFAULT_LOCALE,
             "target-language": book.locale})
-        body = ET.SubElement(file, f"{{{_XLIFF}}}body")
+        body = ET.SubElement(file, "body")
         for key in _selected(book, only_open):
-            unit = ET.SubElement(body, f"{{{_XLIFF}}}trans-unit", {
+            unit = ET.SubElement(body, "trans-unit", {
                 "id": key, "resname": key, "{http://www.w3.org/XML/1998/namespace}space": "preserve"})
-            ET.SubElement(unit, f"{{{_XLIFF}}}source").text = book.source[key]
-            target = ET.SubElement(unit, f"{{{_XLIFF}}}target", state=_TARGET_STATE[book.status(key)])
+            ET.SubElement(unit, "source").text = book.source[key]
+            target = ET.SubElement(unit, "target", state=_TARGET_STATE[book.status(key)])
             target.text = book.values.get(key, "")
     return ET.tostring(root, encoding="utf-8", xml_declaration=True)
 
@@ -506,6 +527,23 @@ def import_units(db: Session, locale: str, units: list[Unit], reviewed: bool, us
             "unchanged": unchanged, "unknown": unknown, "source_changed": stale, "problems": problems}
 
 
+# ── Katalog çevirisi ───────────────────────────────────────────────────────
+
+_translators: dict[str, tuple[tuple[int, str], catalog_text.Translator]] = {}
+
+
+def catalog_translator(db: Session, locale: str) -> catalog_text.Translator:
+    """Yerleşik çeviri + düzeltmeler. Yalnız `EngineRoute` içinden (katalog içeriği hesap boyunca sabit)."""
+    if locale == DEFAULT_LOCALE:
+        return catalog_text.TURKISH
+    stamp = (revision(db), overlay.version_label())
+    cached = _translators.get(locale)
+    if cached is None or cached[0] != stamp:
+        values = {**builtin("catalog", locale), **usable_overrides(db, "catalog", locale).get(locale, {})}
+        cached = _translators[locale] = (stamp, catalog_text.Translator(locale, values))
+    return cached[1]
+
+
 # ── Rapor metinleri: süreç içindeki görünüm ────────────────────────────────
 
 _applied = 0
@@ -525,4 +563,5 @@ def reset() -> None:
     """Testler: her test boş veritabanıyla başlar."""
     global _applied
     report_messages.set_overrides({})
+    _translators.clear()
     _applied = 0

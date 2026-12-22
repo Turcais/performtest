@@ -8,7 +8,6 @@ from __future__ import annotations
 
 import base64
 import binascii
-import unicodedata
 from typing import Annotated, Any, Literal
 
 from fastapi import APIRouter, Query, Request, Response
@@ -17,6 +16,8 @@ from sqlalchemy import select
 from .. import audit
 from .. import text_service as svc
 from ..auth import DB, Principal, SuperAdmin
+from ..engine.catalog import fold as _fold
+from ..engine.overlay import EngineRoute
 from ..errors import ApiError, conflict
 from ..models import TextRevision, User
 from ..reports import icu
@@ -27,6 +28,8 @@ from ..schemas import (
 )
 
 router = APIRouter(prefix="/api/v1", tags=["texts"])
+# Katalog metinlerinin anahtarları yürürlükteki katalogdan gelir: editör uçları EngineRoute.
+admin_router = APIRouter(prefix="/api/v1", tags=["texts"], route_class=EngineRoute)
 
 StatusFilter = Literal["missing", "unreviewed", "outdated", "reviewed", "edited", "open"]
 
@@ -36,12 +39,12 @@ def public_texts(locale: Locale, db: DB) -> dict:
     return {"revision": svc.revision(db), "messages": svc.usable_overrides(db, "messages", locale).get(locale, {})}
 
 
-@router.get("/admin/texts/overview", response_model=TextOverviewOut)
+@admin_router.get("/admin/texts/overview", response_model=TextOverviewOut)
 def overview(_: SuperAdmin, db: DB) -> dict:
     rows = []
     for locale in LOCALES:
         row = {"locale": locale, "total": 0, "edited": 0, **dict.fromkeys(svc.STATUSES, 0)}
-        for area in svc.AREAS:
+        for area in svc.areas(locale):
             book = svc.Book(db, area, locale)
             row["total"] += len(book.source)
             row["edited"] += len(book.overrides)
@@ -53,13 +56,7 @@ def overview(_: SuperAdmin, db: DB) -> dict:
     return {"locales": rows, "sections": {a: svc.sections(a) for a in svc.AREAS}}
 
 
-def _fold(s: str) -> str:
-    """Büyük/küçük harf ve aksan duyarsız arama; Türkçe ı/İ dahil."""
-    s = unicodedata.normalize("NFD", s.replace("İ", "i").replace("I", "i").replace("ı", "i").casefold())
-    return "".join(c for c in s if not unicodedata.combining(c))
-
-
-@router.get("/admin/texts", response_model=TextListOut)
+@admin_router.get("/admin/texts", response_model=TextListOut)
 def list_texts(
     _: SuperAdmin, db: DB, area: TextArea, locale: Locale,
     section: Annotated[str, Query(max_length=60)] = "",
@@ -99,7 +96,7 @@ def _entry(db: DB, area: str, key: str, locale: str) -> dict[str, Any]:
         .order_by(TextRevision.id.desc()).limit(20)).all()
     return {
         **svc.Book(db, area, locale).item(key),
-        "placeholders": sorted(icu.arguments(svc.builtin(area, DEFAULT_LOCALE)[key])),
+        "placeholders": [] if area == "catalog" else sorted(icu.arguments(svc.builtin(area, DEFAULT_LOCALE)[key])),
         "others": {o: v for o in LOCALES if o not in (locale, DEFAULT_LOCALE)
                    and (v := svc.Book(db, area, o).values.get(key)) is not None},
         "history": [{"id": r.id, "action": r.action, "old_value": r.old_value, "new_value": r.new_value,
@@ -107,7 +104,7 @@ def _entry(db: DB, area: str, key: str, locale: str) -> dict[str, Any]:
     }
 
 
-@router.get("/admin/texts/entry", response_model=TextEntryOut)
+@admin_router.get("/admin/texts/entry", response_model=TextEntryOut)
 def get_entry(_: SuperAdmin, db: DB, area: TextArea, key: Annotated[TextKey, Query()], locale: Locale) -> dict:
     return _entry(db, area, key, locale)
 
@@ -117,7 +114,7 @@ def _audit(db: DB, request: Request, admin: Principal, action: str, target: str,
                  target_id=target[:80], details=details)
 
 
-@router.put("/admin/texts/entry", response_model=TextEntryOut)
+@admin_router.put("/admin/texts/entry", response_model=TextEntryOut)
 def save_entry(body: TextSaveIn, request: Request, admin: SuperAdmin, db: DB) -> dict:
     """Tek metni kaydeder (hemen yayında). `value: null` yerleşik metne döndürür."""
     if svc.save(db, body.area, body.key, body.locale, body.value, body.reviewed, body.fingerprint, admin.id):
@@ -127,7 +124,7 @@ def save_entry(body: TextSaveIn, request: Request, admin: SuperAdmin, db: DB) ->
     return _entry(db, body.area, body.key, body.locale)
 
 
-@router.post("/admin/texts/review", response_model=TextReviewOut)
+@admin_router.post("/admin/texts/review", response_model=TextReviewOut)
 def review(body: TextReviewIn, request: Request, admin: SuperAdmin, db: DB) -> dict:
     """Görülen metinleri değiştirmeden "gözden geçirildi" sayar; bu arada değişen atlanır."""
     done, skipped = svc.mark_reviewed(db, body.area, body.locale, {i.key: i.fingerprint for i in body.items}, admin.id)
@@ -137,13 +134,13 @@ def review(body: TextReviewIn, request: Request, admin: SuperAdmin, db: DB) -> d
     return {"reviewed": done, "skipped": skipped}
 
 
-@router.get("/admin/texts/export", response_class=Response)
+@admin_router.get("/admin/texts/export", response_class=Response)
 def export(_: SuperAdmin, db: DB, locale: Locale, format: Literal["xliff", "json"] = "xliff",
            only_open: bool = False) -> Response:
-    """Bütün metinler (arayüz + rapor) tek dosyada; çevirmene gönderilip geri alınabilir."""
+    """Bütün metinler (arayüz + rapor + katalog) tek dosyada; çevirmene gönderilip geri alınabilir."""
     if locale == DEFAULT_LOCALE and format == "xliff":
         raise ApiError(422, "texts.no_source_xliff", "Source language has no translation file")
-    books = [svc.Book(db, area, locale) for area in svc.AREAS]
+    books = [svc.Book(db, area, locale) for area in svc.areas(locale)]
     data, media, ext = ((svc.export_xliff(books, only_open), "application/xliff+xml", "xlf") if format == "xliff"
                         else (svc.export_json(books, only_open), "application/json", "json"))
     return Response(data, media_type=media, headers={
@@ -151,7 +148,7 @@ def export(_: SuperAdmin, db: DB, locale: Locale, format: Literal["xliff", "json
         "X-Content-Type-Options": "nosniff"})
 
 
-@router.post("/admin/texts/import", response_model=TextImportOut)
+@admin_router.post("/admin/texts/import", response_model=TextImportOut)
 def import_file(body: TextImportIn, request: Request, admin: SuperAdmin, db: DB) -> dict:
     """Önce önizleme (`apply_revision` yok), sonra aynı dosyayla uygulama. Arada metinler değiştiyse 409."""
     try:

@@ -1594,7 +1594,7 @@
   },
   "textsAdmin": {
     "pageTitle": "Texts and translations",
-    "subtitle": "Correct the interface and parent report texts in 7 languages. A saved text goes live at once.",
+    "subtitle": "Correct the texts of the interface, the parent report and the test catalogue in 7 languages. A saved text goes live at once.",
     "export": "Export",
     "import": "Import",
     "progress": "{done} / {total} reviewed",
@@ -1656,8 +1656,8 @@
     "ignored": "This correction no longer fits after an app update and is not shown. The built-in text is used instead of:",
     "outdatedHint": "The Turkish source or the translation changed after this was reviewed. Please check it again.",
     "exportTitle": "Export translations · {language}",
-    "exportHint": "Interface and report texts download as one file. You can send it to a translator and upload it again.",
-    "exportSource": "Turkish is the source language, so it downloads as JSON.",
+    "exportHint": "Interface, report and catalogue texts download as one file. You can send it to a translator and upload it again.",
+    "exportSource": "Turkish is the source language, so it downloads as JSON; catalogue texts are not in this file.",
     "format": "File format",
     "formatHint": "Translation tools (Trados, memoQ, Crowdin) open XLIFF.",
     "onlyOpen": "Only texts not yet reviewed",
@@ -1691,7 +1691,9 @@
       "plural_unknown": "Unknown plural form: {names}",
       "sheet_name": "An Excel sheet name can have at most 31 characters and no [ ] : * ? /.",
       "duplicate_name": "Another column or sheet in the same table has this name.",
-      "inline": "It contains inline tags added by the translation tool; save it as plain text."
+      "inline": "It contains inline tags added by the translation tool; save it as plain text.",
+      "catalog_source": "The Turkish catalogue text is changed on the “Catalogue and norms” page, not here.",
+      "duplicate_test": "Another test already has this name in this language; names must be distinguishable."
     },
     "section": {
       "common": "Common buttons and words",
@@ -1717,7 +1719,19 @@
       "r_sportGroups": "Sport groups",
       "r_interest": "Interest levels",
       "r_units": "Units",
-      "r_comparison": "Comparison files (Excel/CSV)"
-    }
+      "r_comparison": "Comparison files (Excel/CSV)",
+      "c_test": "Test names",
+      "c_shelf": "Categories and batteries",
+      "c_variable": "Variables",
+      "c_label": "Protocol subheadings",
+      "c_protocol": "Protocol",
+      "c_step": "Field steps",
+      "c_note": "Notes on the drawings",
+      "c_battery": "Battery details",
+      "c_visual": "Labels on the drawings"
+    },
+    "areaCatalog": "Test catalogue",
+    "catalogHint": "Test names, protocols and the labels on the drawings. The Turkish text is changed on the “Catalogue and norms” page; the translation of a changed line then counts as missing and Turkish is shown until it is translated. References stay in their original language.",
+    "plainHint": "Write plain text. If there is a bold mark **, leave it as it is."
   }
 }

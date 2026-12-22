@@ -77,7 +77,7 @@ function Editor({ e, locale, onClose, onNext }: { e: TextEntry; locale: Locale; 
       {e.status === "outdated" ? <Notice tone="warning">{t("outdatedHint")}</Notice> : null}
       {isSource ? <Notice tone="info">{t("sourceHint")}</Notice> : <Quote label={t("sourceText")} locale="tr" text={e.source} />}
 
-      <Field label={isSource ? t("text") : t("translation")} hint={t("textHint")} required>
+      <Field label={isSource ? t("text") : t("translation")} hint={t(e.area === "catalog" ? "plainHint" : "textHint")} required>
         <Textarea rows={Math.min(12, Math.max(3, Math.ceil(value.length / 70)))} maxLength={2000} value={value} autoFocus {...langProps(locale)}
           onChange={(ev) => { setValue(ev.target.value); if (save.isError) save.reset(); }} />
       </Field>

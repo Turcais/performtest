@@ -20,7 +20,7 @@ export function useSectionName() {
   return useCallback(
     (area: Area, section: string) => {
       if (area === "messages" && FROM_NAV.has(section)) return t(`nav.${section}` as "nav.users");
-      const key = `textsAdmin.section.${area === "reports" ? `r_${section}` : section}` as "textsAdmin.section.common";
+      const key = `textsAdmin.section.${area === "reports" ? `r_${section}` : area === "catalog" ? `c_${section}` : section}` as "textsAdmin.section.common";
       return t.has(key) ? t(key) : section;
     },
     [t],
@@ -70,6 +70,7 @@ export function useTextsChanged() {
   const router = useRouter();
   return useCallback(async () => {
     router.refresh();
+    void qc.invalidateQueries({ queryKey: ["catalog"] }); // test adları ve protokoller de düzeltilmiş olabilir
     await qc.invalidateQueries({ queryKey: ["admin", "texts"] });
   }, [qc, router]);
 }

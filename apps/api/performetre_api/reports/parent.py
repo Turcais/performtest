@@ -18,6 +18,7 @@ from functools import cache
 from typing import Any
 
 from ..engine import load
+from ..engine.catalog_text import TURKISH, Translator
 from .messages import Messages, catalog
 
 # Performetre işareti (apps/web/public/favicon.svg ile aynı çizim; renkler packages/tokens marka renkleri)
@@ -68,11 +69,12 @@ def rtl_css(css: str) -> str:
 
 
 class ParentReport:
-    def __init__(self, v: dict, locale: str, brand_html: str | None = None):
+    def __init__(self, v: dict, locale: str, brand_html: str | None = None, translator: Translator = TURKISH):
         self.v = v
         self.m = Messages(locale)
         self.E = _engine()
         self.brand_html = brand_html
+        self.c = translator.text  # test ve değişken adları
         b = v.get("bilgi") or {}
         self.adult = bool(self.E.A.yetiskin_mi(b))
         self.sep = self.m.t("list.separator")
@@ -128,11 +130,23 @@ class ParentReport:
                         low=self.range_num(low, birim), high=self.range_num(high, birim),
                         unit=self.unit(birim)).replace("  ", " ").replace(" .", ".")
 
+    def title(self, test: str, variable: str) -> str:
+        """Eski test_degisken_etiketi: değişken adı test adında geçiyorsa yalnız test."""
+        whole = self.E.R.test_degisken_etiketi(test, variable)
+        return self.c(test) if whole == str(test) else f"{self.c(test)} — {self.c(variable)}"
+
+    def item_name(self, variable: str) -> str:
+        """Cümle içindeki değişken adı: birimsiz, küçük harfle (Almancada ad büyük harfle kalır)."""
+        name = re.sub(r"\s*\([^()]*\)\s*$", "", self.c(variable)).strip()
+        if self.m.locale == "tr":
+            return name.translate(self.E.O._TR_KUCULT)
+        return name if self.m.locale == "de" or name[1:2].isupper() else name[:1].lower() + name[1:]
+
     def short_name(self, test_key: str, ad: str) -> str:
         """Veli kutusundaki kısa ad (eski veli_test_ozeti: kısa ad + "(en iyi deneme)" vb.)."""
         base = self.E.R.VELI_TEST_GRUBU.get(test_key, (None, ad))[1]
         tkey = _reverse("tests").get(base)
-        name = self.m.t(f"tests.{tkey}") if tkey else base
+        name = self.m.t(f"tests.{tkey}") if tkey else self.c(base)
         rest = ad[len(base):] if ad.startswith(base) else ""
         if rest:
             skey = _reverse("parent.suffix").get(rest.strip()[1:-1])
@@ -336,7 +350,7 @@ class ParentReport:
         nok = [(30 + x * 200, 92 - (y - en) / ar * 56) for x, y in zip(R._tarih_konumlari(o["olcumler"]), ys)]
         goster = R._etiket_secimi([a for a, _ in nok])
         p = [f'<svg viewBox="0 0 {gen} {yuk}" width="{gen}" height="{yuk}" role="img" '
-             f'aria-label="{_e(self.t("parent.chartLabel", test=o["test"]))}" style="max-width:100%;height:auto">',
+             f'aria-label="{_e(self.t("parent.chartLabel", test=self.c(o["test"])))}" style="max-width:100%;height:auto">',
              f'<line x1="20" y1="100" x2="{gen - 20}" y2="100" stroke="{renk["cizgi"]}" stroke-width="1"/>',
              f'<polyline points="{" ".join(f"{a:.1f},{b:.1f}" for a, b in nok)}" fill="none" stroke="{renk["ana"]}" '
              f'stroke-width="2.5"/>']
@@ -361,7 +375,7 @@ class ParentReport:
             rows.append(f'<tr><td>{_e(m.date(t))}</td><td class="sayi">{_e(m.num(y))}{(" " + _e(u)) if u else ""}'
                         f'{mark}</td></tr>')
         return (f'<div class="gelisim-kart" style="border:1px solid {renk["cizgi"]};border-radius:10px;padding:12px 14px;'
-                f'margin:10px 0"><h3 style="margin:0 0 8px">{_e(o["test"])} — {_e(o["degisken"])}</h3>'
+                f'margin:10px 0"><h3 style="margin:0 0 8px">{_e(self.c(o["test"]))} — {_e(self.c(o["degisken"]))}</h3>'
                 f'<div style="display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start">'
                 f'<table style="flex:1 1 200px;min-width:200px;font-size:14px"><tr><th>{_e(self.t("parent.colDate"))}</th>'
                 f'<th>{_e(self.t("parent.colResult"))}</th></tr>'
@@ -375,19 +389,19 @@ class ParentReport:
         return (f'<h3>{_e(self.t("parent.firstMeasuredTitle"))}</h3><table class="ilk-olcum" style="font-size:14px">'
                 f'<tr><th>{_e(self.t("parent.colTest"))}</th><th>{_e(self.t("parent.colResult"))}</th>'
                 f'<th>{_e(self.t("parent.colDate"))}</th></tr>'
-                + "".join(f'<tr><td>{_e(R.test_degisken_etiketi(o["test"], o["degisken"]))}</td><td class="sayi">'
+                + "".join(f'<tr><td>{_e(self.title(o["test"], o["degisken"]))}</td><td class="sayi">'
                           f'{_e(m.num(o["olcumler"][0][1]))}{(" " + _e(self.unit(o["birim"]))) if o["birim"] else ""}</td>'
                           f'<td>{_e(m.date(o["olcumler"][0][0]))}</td></tr>' for o in sat) + "</table>")
 
     def composite_line(self, s: dict) -> str:
-        R, O = self.E.R, self.E.O
+        R = self.E.R
         if s["test"] in R.VELI_BILESIK_OZET:
             return self.t("parent.compositeNordic")
-        names = [re.sub(r"\s*\([^()]*\)\s*$", "", str(d)).strip().translate(O._TR_KUCULT)
+        names = [self.item_name(str(d))
                  for d in s["degiskenler"] if not str(d).startswith("Rölatif")]
         if 2 <= len(names) <= 3:
-            return self.t("parent.compositeList", test=s["test"], items=self.join(names[:-1]), last=names[-1])
-        return self.t("parent.compositeCount", test=s["test"], count=len(names))
+            return self.t("parent.compositeList", test=self.c(s["test"]), items=self.join(names[:-1]), last=names[-1])
+        return self.t("parent.compositeCount", test=self.c(s["test"]), count=len(names))
 
     def development(self, haric) -> list[str]:
         R = self.E.R
@@ -424,7 +438,7 @@ class ParentReport:
             text = (self.range_sentence(k.get("cinsiyet"), k["p10"], k["p90"], k["birim"])
                     + " " + self.t(f"parent.placeSentence.{yer}", name=ad)
                     + (f" {self.t('parent.checkValueTitle')} {self.t('parent.checkValue')}" if yer.endswith("_cok") else ""))
-            p.append(f'<div class="veli-konum"><h3>{_e(R.test_degisken_etiketi(k["test"], k["degisken"]))}</h3>'
+            p.append(f'<div class="veli-konum"><h3>{_e(self.title(k["test"], k["degisken"]))}</h3>'
                      f'<p>{_e(text)}</p>{self.strip_svg(k, renk)}'
                      f'<p>{_e(self.t("parent.outsideNote"))}</p>'
                      f'<p class="kucuk">{_e(self.t("parent.peersBasis", n=k["n"]))}</p></div>')
@@ -487,6 +501,7 @@ def rebrand(html: str) -> str:
     return html.replace(load("tema").kimlik_html(), brand_html("tr"), 1)
 
 
-def parent_report_html(v: dict, locale: str = "tr", brand_html: str | None = None) -> str:
+def parent_report_html(v: dict, locale: str = "tr", brand_html: str | None = None,
+                       translator: Translator = TURKISH) -> str:
     """`v`: motorun rapor verisi (`analiz.rapor_verisi` / engine.service.report_data)."""
-    return ParentReport(v, locale, brand_html).render()
+    return ParentReport(v, locale, brand_html, translator).render()

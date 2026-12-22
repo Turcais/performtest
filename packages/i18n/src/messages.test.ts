@@ -12,6 +12,20 @@ type Tree = { [k: string]: string | Tree };
 /** messages/: web arayüzü; reports/: sunucuda üretilen raporlar (API okur, web paketine girmez). */
 const TREES = ["messages", "reports"] as const;
 
+/** catalog/: test adları ve protokoller (düz metin, ICU değil; anahtar Türkçe metnin özeti). */
+test("katalog çevirisi her dilde eksiksiz ve kalın işaretleri aynı", () => {
+  const read = (l: string) => flatten(JSON.parse(readFileSync(new URL(`../catalog/${l}.json`, import.meta.url), "utf8")));
+  const source = read(defaultLocale);
+  for (const l of locales) {
+    const got = read(l);
+    assert.deepEqual([...got.keys()].sort(), [...source.keys()].sort(), l);
+    for (const [k, v] of got) {
+      assert.ok(v.trim(), `${l} ${k}`);
+      assert.equal(v.split("**").length, source.get(k)!.split("**").length, `${l} ${k}`);
+    }
+  }
+});
+
 function load(locale: string, tree: (typeof TREES)[number] = "messages"): Tree {
   return JSON.parse(readFileSync(new URL(`../${tree}/${locale}.json`, import.meta.url), "utf8"));
 }

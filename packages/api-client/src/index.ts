@@ -395,12 +395,14 @@ export function createApiClient(opts: ClientOptions) {
         request<ImportCommit>("POST", `/api/v1/clubs/${enc(clubId)}/athletes/import/commit`, { body }),
     },
     catalog: {
-      tests: (query: { q?: string; card?: CatalogCardCode; category?: string; limit?: number; include_closed?: boolean } = {}) =>
+      tests: (query: { q?: string; card?: CatalogCardCode; category?: string; limit?: number; include_closed?: boolean; lang?: Locale } = {}) =>
         request<CatalogTest[]>("GET", "/api/v1/catalog/tests", { query }),
       categories: () => request<CatalogCategory[]>("GET", "/api/v1/catalog/categories"),
       cards: () => request<CatalogCard[]>("GET", "/api/v1/catalog/cards"),
-      test: (name: string) => request<CatalogDetail>("GET", "/api/v1/catalog/test", { query: { name } }),
-      visual: (name: string) => request<CatalogVisual>("GET", "/api/v1/catalog/visual", { query: { name } }),
+      /** Test, raf ve değişken adları Türkçe kimliktir; ekranda bu sözlükle çevrilir. */
+      labels: (lang: Locale) => request<S["CatalogLabelsOut"]>("GET", "/api/v1/catalog/labels", { query: { lang } }),
+      test: (name: string, lang: Locale) => request<CatalogDetail>("GET", "/api/v1/catalog/test", { query: { name, lang } }),
+      visual: (name: string, lang: Locale) => request<CatalogVisual>("GET", "/api/v1/catalog/visual", { query: { name, lang } }),
       orderWarnings: (tests: string[]) => request<OrderWarning[]>("POST", "/api/v1/catalog/order-warnings", { body: { tests } }),
     },
     sessions: {

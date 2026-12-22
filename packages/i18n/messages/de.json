@@ -1594,7 +1594,7 @@
   },
   "textsAdmin": {
     "pageTitle": "Texte und Übersetzungen",
-    "subtitle": "Korrigieren Sie die Texte der Oberfläche und des Elternberichts in 7 Sprachen. Gespeicherte Texte gelten sofort.",
+    "subtitle": "Korrigieren Sie die Texte der Oberfläche, des Elternberichts und des Testkatalogs in 7 Sprachen. Gespeicherte Texte sind sofort live.",
     "export": "Exportieren",
     "import": "Importieren",
     "progress": "{done} / {total} geprüft",
@@ -1656,8 +1656,8 @@
     "ignored": "Diese Korrektur passt nach einem App-Update nicht mehr und wird nicht angezeigt. Der mitgelieferte Text ersetzt:",
     "outdatedHint": "Nach der Prüfung hat sich der türkische Text oder die Übersetzung geändert. Bitte erneut prüfen.",
     "exportTitle": "Übersetzungen exportieren · {language}",
-    "exportHint": "Texte der Oberfläche und Berichte in einer Datei. Sie können sie übersetzen lassen und wieder hochladen.",
-    "exportSource": "Türkisch ist die Ausgangssprache und wird als JSON heruntergeladen.",
+    "exportHint": "Texte der Oberfläche, Berichte und des Katalogs in einer Datei. Sie können sie übersetzen lassen und wieder hochladen.",
+    "exportSource": "Türkisch ist die Ausgangssprache und wird als JSON geladen; Katalogtexte sind nicht enthalten.",
     "format": "Dateiformat",
     "formatHint": "Übersetzungsprogramme (Trados, memoQ, Crowdin) öffnen XLIFF.",
     "onlyOpen": "Nur noch nicht geprüfte Texte",
@@ -1691,7 +1691,9 @@
       "plural_unknown": "Unbekannte Pluralform: {names}",
       "sheet_name": "Ein Excel-Blattname darf höchstens 31 Zeichen und kein [ ] : * ? / enthalten.",
       "duplicate_name": "Eine andere Spalte oder ein anderes Blatt heißt bereits so.",
-      "inline": "Enthält vom Übersetzungsprogramm eingefügte Tags; als reinen Text speichern."
+      "inline": "Enthält vom Übersetzungsprogramm eingefügte Tags; als reinen Text speichern.",
+      "catalog_source": "Der türkische Katalogtext wird auf der Seite „Katalog und Normen“ geändert, nicht hier.",
+      "duplicate_test": "Ein anderer Test trägt in dieser Sprache schon diesen Namen; Namen müssen unterscheidbar sein."
     },
     "section": {
       "common": "Allgemeine Schaltflächen und Wörter",
@@ -1717,7 +1719,19 @@
       "r_sportGroups": "Sportartgruppen",
       "r_interest": "Interessensstufen",
       "r_units": "Einheiten",
-      "r_comparison": "Vergleichsdateien (Excel/CSV)"
-    }
+      "r_comparison": "Vergleichsdateien (Excel/CSV)",
+      "c_test": "Testnamen",
+      "c_shelf": "Kategorien und Testbatterien",
+      "c_variable": "Variablen",
+      "c_label": "Zwischentitel der Protokolle",
+      "c_protocol": "Protokoll",
+      "c_step": "Schritte im Feld",
+      "c_note": "Hinweise zu den Zeichnungen",
+      "c_battery": "Angaben zur Testbatterie",
+      "c_visual": "Beschriftungen der Zeichnungen"
+    },
+    "areaCatalog": "Testkatalog",
+    "catalogHint": "Testnamen, Protokolle und Beschriftungen der Zeichnungen. Der türkische Text wird auf der Seite „Katalog und Normen“ geändert; die Übersetzung einer geänderten Zeile gilt dann als fehlend, und bis zur Übersetzung erscheint Türkisch. Quellenangaben bleiben in der Originalsprache.",
+    "plainHint": "Schreiben Sie reinen Text. Ein Fettdruck-Zeichen ** bleibt unverändert stehen."
   }
 }

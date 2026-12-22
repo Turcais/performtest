@@ -4,6 +4,7 @@ import type { Athlete, CatalogTest, NoteTag, PlausibilityWarning } from "@perfor
 import { ArrowLeft, ArrowRight, ChevronDown, CircleCheck, CircleDot, CircleMinus, Circle, Flag, RotateCcw, SkipForward, TimerReset, TriangleAlert } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useCatalogText } from "@/components/work/catalog-text";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -93,6 +94,7 @@ function NoteEditor({ payload, update, cell }: { payload: Payload; update: Updat
 
 /** Sıradaki kipi (eski 38b): ekranda tek sporcu, tek test; büyük alanlar; karşılaştırma gösterilmez. */
 export function NextMode({ payload, update, tests, athletes, measuredOn, onFinish }: Ctx & { onFinish: () => void }) {
+  const c = useCatalogText();
   const t = useTranslations();
   const num = useMeasureFormat();
   const warnText = useWarningText();
@@ -215,7 +217,7 @@ export function NextMode({ payload, update, tests, athletes, measuredOn, onFinis
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-[16rem_minmax(0,1fr)]">
       <aside className="flex flex-col gap-3" aria-label={t("sessions.orderLabel")}>
         <p className="text-sm font-semibold">{t("sessions.testOf", { index: testIndex + 1, total: payload.tests.length })}</p>
-        <p className="text-sm">{cell.test}</p>
+        <p className="text-sm">{c.name(cell.test)}</p>
         <div role="progressbar" aria-valuemin={0} aria-valuemax={payload.athletes.length} aria-valuenow={doneHere}
           aria-label={t("sessions.progress", { done: doneHere, total: payload.athletes.length })}
           className="h-2 overflow-hidden rounded-full bg-sunken">
@@ -241,7 +243,7 @@ export function NextMode({ payload, update, tests, athletes, measuredOn, onFinis
               const bad = Number.isNaN(parseEntry(values[v]));
               return (
                 <label key={v} className="flex flex-col gap-1.5">
-                  <span className="text-sm font-medium">{v}</span>
+                  <span className="text-sm font-medium">{c.name(v)}</span>
                   <input
                     ref={i === 0 ? firstInput : undefined}
                     inputMode="decimal"
@@ -260,12 +262,12 @@ export function NextMode({ payload, update, tests, athletes, measuredOn, onFinis
           </div>
           {choice.map((v) => (
             <fieldset key={v} className="flex flex-col gap-1.5">
-              <legend className="pb-1 text-sm font-medium">{v}</legend>
+              <legend className="pb-1 text-sm font-medium">{c.name(v)}</legend>
               <div className="flex flex-wrap gap-2">
                 {textOptions(v)!.map((o) => (
                   <button key={o} type="button" aria-pressed={values[v] === o} onClick={() => setValue(v, values[v] === o ? "" : o)}
                     className={cn("min-h-12 min-w-20 rounded-lg border px-4 text-base font-medium", values[v] === o ? "border-primary bg-primary-soft text-on-primary-soft" : "border-border bg-surface hover:bg-sunken")}>
-                    {o}
+                    {c.option(v, textOptions(v)!, o)}
                   </button>
                 ))}
               </div>
@@ -327,6 +329,7 @@ function toApiValues(values: Record<string, string>, variables: string[]): Recor
 
 /** Tablo kipi (eski 38b): bütün sporcular satır, test değişkenleri sütun; bilgisayarda hızlı giriş. */
 export function TableMode({ payload, update, tests, athletes }: Ctx) {
+  const cat = useCatalogText();
   const t = useTranslations("sessions");
   const [active, setActive] = useState(payload.tests[0] ?? "");
   const test = payload.tests.includes(active) ? active : (payload.tests[0] ?? "");
@@ -349,7 +352,7 @@ export function TableMode({ payload, update, tests, athletes }: Ctx) {
         {payload.tests.map((name, i) => (
           <button key={name} type="button" role="tab" aria-selected={name === test} onClick={() => setActive(name)}
             className={cn("min-h-11 rounded-full border px-4 text-sm", name === test ? "border-primary bg-primary-soft font-semibold text-on-primary-soft" : "border-border bg-surface hover:bg-sunken")}>
-            <span className="tabular">{i + 1}.</span> {name}
+            <span className="tabular">{i + 1}.</span> {cat.name(name)}
           </button>
         ))}
       </div>
@@ -358,7 +361,7 @@ export function TableMode({ payload, update, tests, athletes }: Ctx) {
           <thead className="border-b border-border bg-sunken/60">
             <tr>
               <th scope="col" className="h-11 px-4 text-start text-xs font-medium text-muted">{t("athlete")}</th>
-              {variables.map((v) => <th key={v} scope="col" className="h-11 min-w-32 px-2 text-start text-xs font-medium text-muted">{v}</th>)}
+              {variables.map((v) => <th key={v} scope="col" className="h-11 min-w-32 px-2 text-start text-xs font-medium text-muted">{cat.name(v)}</th>)}
               <th scope="col" className="h-11 px-2 text-start text-xs font-medium text-muted">{t("absent")}</th>
               <th scope="col" className="h-11 min-w-40 px-2 pe-4 text-start text-xs font-medium text-muted">{t("note")}</th>
             </tr>
@@ -379,14 +382,14 @@ export function TableMode({ payload, update, tests, athletes }: Ctx) {
                     return (
                       <td key={v} className="px-2 py-1.5">
                         {opts ? (
-                          <select value={vals[v] ?? ""} onChange={(e) => setCell(id, v, e.target.value)} aria-label={`${name} · ${v}`}
+                          <select value={vals[v] ?? ""} onChange={(e) => setCell(id, v, e.target.value)} aria-label={`${name} · ${cat.name(v)}`}
                             className="h-11 w-full rounded-md border border-border bg-surface px-2">
                             <option value="" />
-                            {opts.map((o) => <option key={o} value={o}>{o}</option>)}
+                            {opts.map((o) => <option key={o} value={o}>{cat.option(v, opts, o)}</option>)}
                           </select>
                         ) : (
                           <Input inputMode="decimal" value={vals[v] ?? ""} onChange={(e) => setCell(id, v, e.target.value)}
-                            aria-label={`${name} · ${v}`} aria-invalid={bad || undefined} className="tabular" disabled={absent} />
+                            aria-label={`${name} · ${cat.name(v)}`} aria-invalid={bad || undefined} className="tabular" disabled={absent} />
                         )}
                       </td>
                     );

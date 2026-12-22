@@ -84,7 +84,7 @@ export function TextsScreen() {
         {locales.map((l) => {
           const r = overview.data?.locales.find((x) => x.locale === l);
           return (
-            <button key={l} type="button" role="radio" aria-checked={locale === l} onClick={() => reset(setLocale)(l)}
+            <button key={l} type="button" role="radio" aria-checked={locale === l} onClick={() => { if (l === "tr" && area === "catalog") { setArea("messages"); setSection(""); } reset(setLocale)(l); }}
               className={cn("flex min-h-16 flex-col items-start justify-center gap-0.5 rounded-xl border px-4 py-2.5 text-start text-sm",
                 locale === l ? "border-primary bg-primary-soft text-on-primary-soft ring-1 ring-primary" : "border-border bg-surface hover:border-border-strong")}>
               <span className="font-semibold" lang={l}>{localeInfo[l].nativeName}</span>
@@ -109,6 +109,7 @@ export function TextsScreen() {
           <Select value={area} aria-label={t("area")} onChange={(e) => { setSection(""); reset(setArea)(e.target.value as Area); }}>
             <option value="messages">{t("areaMessages")}</option>
             <option value="reports">{t("areaReports")}</option>
+            {isSource ? null : <option value="catalog">{t("areaCatalog")}</option>}
           </Select>
           <Select value={section} aria-label={t("sectionLabel")} onChange={(e) => reset(setSection)(e.target.value)}>
             <option value="">{t("allSections")}</option>
@@ -119,7 +120,7 @@ export function TextsScreen() {
             {STATUSES.filter((s) => !isSource || s === "edited").map((s) => <option key={s} value={s}>{t(`status.${s}`)}</option>)}
           </Select>
         </div>
-        {area === "reports" ? <p className="border-b border-border px-4 py-3 text-sm text-muted sm:px-6">{t("reportsHint")}</p> : null}
+        {area === "messages" ? null : <p className="border-b border-border px-4 py-3 text-sm text-muted sm:px-6">{t(area === "reports" ? "reportsHint" : "catalogHint")}</p>}
 
         {list.isLoading ? <div className="flex flex-col gap-3 p-6">{Array.from({ length: 6 }, (_, i) => <Skeleton key={i} className="h-16" />)}</div>
           : list.isError ? <div className="p-6"><Notice tone="danger">{t("loadFailed")}</Notice></div>

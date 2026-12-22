@@ -6,6 +6,7 @@ import { ArrowRight, ArrowRightLeft, FilePen, History, Pencil, RotateCcw, Trash2
 import { useFormatter, useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
 import { useMemo, useState } from "react";
+import { useCatalogText } from "@/components/work/catalog-text";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -56,6 +57,7 @@ function Corrections({ club }: { club: WorkClub }) {
 }
 
 function Records({ club }: { club: WorkClub }) {
+  const c = useCatalogText();
   const t = useTranslations();
   const day = useDay();
   const num = useMeasureFormat();
@@ -158,12 +160,12 @@ function Records({ club }: { club: WorkClub }) {
                 <TR key={r.id}>
                   <TD className="font-medium">{r.athlete_name}</TD>
                   <TD>
-                    {r.test_name}
+                    {c.name(r.test_name)}
                     {r.deleted_at ? <Badge tone="danger" className="ms-2"><Trash2 aria-hidden="true" />{t("corrections.deletedBadge")}</Badge> : null}
                   </TD>
                   <TD>
                     <ul className="flex flex-col gap-0.5 text-sm">
-                      {Object.entries(r.measures).map(([k, v]) => <li key={k}><span className="text-muted">{k}:</span> <span className="tabular">{num(v)}</span></li>)}
+                      {Object.entries(r.measures).map(([k, v]) => <li key={k}><span className="text-muted">{c.name(k)}:</span> <span className="tabular">{num(v)}</span></li>)}
                     </ul>
                   </TD>
                   <TD className="hidden whitespace-nowrap tabular text-muted md:table-cell">{day(r.measured_on)}</TD>
@@ -175,11 +177,11 @@ function Records({ club }: { club: WorkClub }) {
                         </Button>
                       ) : (
                         <>
-                          <Button variant="ghost" size="icon" aria-label={`${t("corrections.correct")}: ${r.athlete_name} · ${r.test_name}`} title={t("corrections.correct")}
+                          <Button variant="ghost" size="icon" aria-label={`${t("corrections.correct")}: ${r.athlete_name} · ${c.name(r.test_name)}`} title={t("corrections.correct")}
                             disabled={!r.entered_variables.length} onClick={() => setAction({ kind: "correct", row: r })}><Pencil aria-hidden="true" /></Button>
-                          <Button variant="ghost" size="icon" aria-label={`${t("corrections.move")}: ${r.athlete_name} · ${r.test_name}`} title={t("corrections.move")}
+                          <Button variant="ghost" size="icon" aria-label={`${t("corrections.move")}: ${r.athlete_name} · ${c.name(r.test_name)}`} title={t("corrections.move")}
                             onClick={() => setAction({ kind: "move", rows: [r] })}><ArrowRightLeft aria-hidden="true" /></Button>
-                          <Button variant="ghost" size="icon" aria-label={`${t("corrections.delete")}: ${r.athlete_name} · ${r.test_name}`} title={t("corrections.delete")}
+                          <Button variant="ghost" size="icon" aria-label={`${t("corrections.delete")}: ${r.athlete_name} · ${c.name(r.test_name)}`} title={t("corrections.delete")}
                             onClick={() => setAction({ kind: "delete", rows: [r] })}><Trash2 aria-hidden="true" /></Button>
                         </>
                       )}
@@ -201,9 +203,10 @@ function Records({ club }: { club: WorkClub }) {
 
 /** Eski/yeni tablosu: değişken, "Test Yaşı", "Sporcu" ({id, name}) ya da "Silindi". */
 function ChangesTable({ previews }: { previews: CorrectionPreview[] }) {
+  const cat = useCatalogText();
   const t = useTranslations("corrections");
   const num = useMeasureFormat();
-  const field = (f: string) => (f === "Sporcu" ? t("fieldAthlete") : f === "Test Yaşı" ? t("fieldAge") : f === "Silindi" ? t("fieldDeleted") : f);
+  const field = (f: string) => (f === "Sporcu" ? t("fieldAthlete") : f === "Test Yaşı" ? t("fieldAge") : f === "Silindi" ? t("fieldDeleted") : cat.name(f));
   const changes = previews.flatMap((p) => p.changes);
   if (!changes.length) return <p className="text-sm text-muted">{t("noChange")}</p>;
   return (
@@ -234,6 +237,7 @@ function useCorrectionError() {
 }
 
 function CorrectDialog({ row, onClose, onDone }: { row: CorrectionResult; onClose: () => void; onDone: () => void }) {
+  const c = useCatalogText();
   const t = useTranslations();
   const fail = useCorrectionError();
   const num = useMeasureFormat();
@@ -275,13 +279,13 @@ function CorrectDialog({ row, onClose, onDone }: { row: CorrectionResult; onClos
 
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
-      <DialogContent title={t("corrections.correctTitle")} description={`${row.athlete_name} · ${row.test_name}`} closeLabel={t("common.close")} className="max-w-xl">
+      <DialogContent title={t("corrections.correctTitle")} description={`${row.athlete_name} · ${c.name(row.test_name)}`} closeLabel={t("common.close")} className="max-w-xl">
         <div className="flex flex-col gap-4">
           {!preview ? (
             <>
               <Field label={t("corrections.variable")}>
                 <Select value={variable} onChange={(e) => { setVariable(e.target.value); const v = row.measures[e.target.value]; setValue(v == null ? "" : String(v)); }}>
-                  {row.entered_variables.map((v) => <option key={v} value={v}>{v} ({num(row.measures[v])})</option>)}
+                  {row.entered_variables.map((v) => <option key={v} value={v}>{c.name(v)} ({num(row.measures[v])})</option>)}
                 </Select>
               </Field>
               <Field label={t("corrections.newValue")} hint={t("corrections.newValueHint")}>
@@ -400,6 +404,7 @@ function MoveDialog({ club, rows, onClose, onDone }: { club: WorkClub; rows: Cor
 }
 
 function DeleteDialog({ rows, onClose, onDone }: { rows: CorrectionResult[]; onClose: () => void; onDone: () => void }) {
+  const c = useCatalogText();
   const t = useTranslations();
   const fail = useCorrectionError();
   const day = useDay();
@@ -429,7 +434,7 @@ function DeleteDialog({ rows, onClose, onDone }: { rows: CorrectionResult[]; onC
           <ul className="max-h-56 overflow-y-auto rounded-lg border border-border text-sm">
             {rows.slice(0, 200).map((r) => (
               <li key={r.id} className="flex justify-between gap-3 border-b border-border px-3 py-2 last:border-0">
-                <span>{r.athlete_name} · {r.test_name}</span>
+                <span>{r.athlete_name} · {c.name(r.test_name)}</span>
                 <span className="tabular text-muted">{day(r.measured_on)}</span>
               </li>
             ))}
@@ -451,6 +456,7 @@ function DeleteDialog({ rows, onClose, onDone }: { rows: CorrectionResult[]; onC
 const ACTIONS = new Set(["correct", "move", "delete", "restore", "import"]);
 
 function ChangeLog({ club }: { club: WorkClub }) {
+  const c = useCatalogText();
   const t = useTranslations();
   const f = useFormatter();
   const num = useMeasureFormat();
@@ -464,7 +470,7 @@ function ChangeLog({ club }: { club: WorkClub }) {
   // "Silindi" alanında silme zamanı saklanır: kullanıcının dilinde tarih-saat olarak yazılır.
   const value = (name: string, v: unknown) =>
     name === "Silindi" && typeof v === "string" && v ? f.dateTime(new Date(v), { dateStyle: "short", timeStyle: "short" }) : num(v);
-  const field = (x: string) => (x === "Sporcu" ? t("corrections.fieldAthlete") : x === "Test Yaşı" ? t("corrections.fieldAge") : x === "Silindi" ? t("corrections.fieldDeleted") : x);
+  const field = (x: string) => (x === "Sporcu" ? t("corrections.fieldAthlete") : x === "Test Yaşı" ? t("corrections.fieldAge") : x === "Silindi" ? t("corrections.fieldDeleted") : c.name(x));
   if (log.isLoading) return <Skeleton className="h-64" />;
   if (!entries.length) return <Card><EmptyState icon={<History />} title={t("corrections.logEmpty")} /></Card>;
   return (
@@ -488,7 +494,7 @@ function ChangeLog({ club }: { club: WorkClub }) {
               <TD><Badge>{ACTIONS.has(e.action) ? t(`corrections.actions.${e.action as "correct"}`) : e.action}</Badge></TD>
               <TD>
                 <span className="block font-medium">{e.athlete_name ?? "—"}</span>
-                {e.test_name ? <span className="block text-sm text-muted">{e.test_name}</span> : null}
+                {e.test_name ? <span className="block text-sm text-muted">{c.name(e.test_name)}</span> : null}
               </TD>
               <TD className="font-medium">{e.field ? field(e.field) : "—"}</TD>
               <TD className="tabular">{e.field ? <>{value(e.field, e.old_value)} <Arrow /> <strong>{value(e.field, e.new_value)}</strong></> : "—"}</TD>

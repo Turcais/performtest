@@ -803,7 +803,7 @@ export interface paths {
         };
         /**
          * Export
-         * @description Bütün metinler (arayüz + rapor) tek dosyada; çevirmene gönderilip geri alınabilir.
+         * @description Bütün metinler (arayüz + rapor + katalog) tek dosyada; çevirmene gönderilip geri alınabilir.
          */
         get: operations["export_api_v1_admin_texts_export_get"];
         put?: never;
@@ -1222,8 +1222,29 @@ export interface paths {
         /**
          * Search Tests
          * @description Ad + eş anlamlı etiket araması (Türkçe karakter ve ek duyarsız), eski sıralamayla; nitelik/kategori süzgeci.
+         *     `lang` verilirse o dildeki adlarda da aranır.
          */
         get: operations["search_tests_api_v1_catalog_tests_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/catalog/labels": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Labels
+         * @description Birimlerin ve test, raf ve değişken adlarının sözlüğü; çevirisi olmayan ad yoktur (Türkçesi gösterilir).
+         */
+        get: operations["labels_api_v1_catalog_labels_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2673,6 +2694,20 @@ export interface components {
             errors: components["schemas"]["CatalogProblemOut"][];
             /** Warnings */
             warnings: components["schemas"]["CatalogProblemOut"][];
+        };
+        /**
+         * CatalogLabelsOut
+         * @description Türkçe ad → istenen dildeki karşılığı (test, raf, değişken). Kayıtlarda ve isteklerde hep Türkçe ad kullanılır.
+         */
+        CatalogLabelsOut: {
+            /** Labels */
+            labels: {
+                [key: string]: string;
+            };
+            /** Units */
+            units: {
+                [key: string]: string;
+            };
         };
         /**
          * CatalogProblemOut
@@ -4592,7 +4627,7 @@ export interface components {
              * Area
              * @enum {string}
              */
-            area: "messages" | "reports";
+            area: "messages" | "reports" | "catalog";
             /** Key */
             key: string;
             /** Source */
@@ -4627,7 +4662,7 @@ export interface components {
              * Area
              * @enum {string}
              */
-            area: "messages" | "reports";
+            area: "messages" | "reports" | "catalog";
             /** Key */
             key: string;
             /** Old */
@@ -4681,7 +4716,7 @@ export interface components {
              * Area
              * @enum {string}
              */
-            area: "messages" | "reports";
+            area: "messages" | "reports" | "catalog";
             /** Key */
             key: string;
             /** Source */
@@ -4743,7 +4778,7 @@ export interface components {
             /** Code */
             code: string;
             /** Area */
-            area?: ("messages" | "reports") | null;
+            area?: ("messages" | "reports" | "catalog") | null;
             /** Key */
             key?: string | null;
             /**
@@ -4760,7 +4795,7 @@ export interface components {
              * Area
              * @enum {string}
              */
-            area: "messages" | "reports";
+            area: "messages" | "reports" | "catalog";
             /**
              * Locale
              * @enum {string}
@@ -4812,7 +4847,7 @@ export interface components {
              * Area
              * @enum {string}
              */
-            area: "messages" | "reports";
+            area: "messages" | "reports" | "catalog";
             /** Key */
             key: string;
             /**
@@ -6308,7 +6343,7 @@ export interface operations {
     list_texts_api_v1_admin_texts_get: {
         parameters: {
             query: {
-                area: "messages" | "reports";
+                area: "messages" | "reports" | "catalog";
                 locale: "tr" | "en" | "de" | "fr" | "es" | "ru" | "ar";
                 section?: string;
                 status?: ("missing" | "unreviewed" | "outdated" | "reviewed" | "edited" | "open") | null;
@@ -6345,7 +6380,7 @@ export interface operations {
     get_entry_api_v1_admin_texts_entry_get: {
         parameters: {
             query: {
-                area: "messages" | "reports";
+                area: "messages" | "reports" | "catalog";
                 key: string;
                 locale: "tr" | "en" | "de" | "fr" | "es" | "ru" | "ar";
             };
@@ -7268,6 +7303,7 @@ export interface operations {
                 limit?: number;
                 /** @description Kullanıma kapatılmış testler de (eski taslak ve kayıtlar için) */
                 include_closed?: boolean;
+                lang?: "tr" | "en" | "de" | "fr" | "es" | "ru" | "ar";
             };
             header?: never;
             path?: never;
@@ -7282,6 +7318,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CatalogTestOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    labels_api_v1_catalog_labels_get: {
+        parameters: {
+            query: {
+                lang: "tr" | "en" | "de" | "fr" | "es" | "ru" | "ar";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CatalogLabelsOut"];
                 };
             };
             /** @description Validation Error */
@@ -7339,6 +7406,7 @@ export interface operations {
         parameters: {
             query: {
                 name: string;
+                lang?: "tr" | "en" | "de" | "fr" | "es" | "ru" | "ar";
             };
             header?: never;
             path?: never;
@@ -7370,6 +7438,7 @@ export interface operations {
         parameters: {
             query: {
                 name: string;
+                lang?: "tr" | "en" | "de" | "fr" | "es" | "ru" | "ar";
             };
             header?: never;
             path?: never;

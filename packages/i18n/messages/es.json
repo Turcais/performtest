@@ -1594,7 +1594,7 @@
   },
   "textsAdmin": {
     "pageTitle": "Textos y traducciones",
-    "subtitle": "Corrija los textos de la interfaz y del informe para padres en 7 idiomas. Lo que guarda se publica al instante.",
+    "subtitle": "Corrija los textos de la interfaz, del informe para padres y del catálogo de pruebas en 7 idiomas. El texto guardado se publica al instante.",
     "export": "Exportar",
     "import": "Importar",
     "progress": "{done} / {total} revisados",
@@ -1656,8 +1656,8 @@
     "ignored": "Tras una actualización, esta corrección ya no encaja y no se muestra. El texto original sustituye a:",
     "outdatedHint": "El origen turco o la traducción cambió después de la revisión. Compruébelo de nuevo.",
     "exportTitle": "Exportar traducciones · {language}",
-    "exportHint": "Los textos de la interfaz y los informes van en un solo archivo. Puede enviarlo a un traductor y volver a subirlo.",
-    "exportSource": "El turco es el idioma de origen; se descarga en JSON.",
+    "exportHint": "Los textos de la interfaz, los informes y el catálogo van en un solo archivo. Puede enviarlo a un traductor y volver a subirlo.",
+    "exportSource": "El turco es el idioma de origen: se descarga en JSON, sin los textos del catálogo.",
     "format": "Formato de archivo",
     "formatHint": "Los programas de traducción (Trados, memoQ, Crowdin) abren XLIFF.",
     "onlyOpen": "Solo los textos sin revisar",
@@ -1691,7 +1691,9 @@
       "plural_unknown": "Forma de plural desconocida: {names}",
       "sheet_name": "El nombre de una hoja de Excel tiene como máximo 31 caracteres y no admite [ ] : * ? /.",
       "duplicate_name": "Otra columna u hoja ya tiene este nombre.",
-      "inline": "Contiene etiquetas añadidas por el programa; guárdelo como texto sin formato."
+      "inline": "Contiene etiquetas añadidas por el programa; guárdelo como texto sin formato.",
+      "catalog_source": "El texto turco del catálogo se cambia en la página «Catálogo y normas», no aquí.",
+      "duplicate_test": "Otra prueba ya tiene este nombre en este idioma; los nombres deben distinguirse."
     },
     "section": {
       "common": "Botones y palabras comunes",
@@ -1717,7 +1719,19 @@
       "r_sportGroups": "Grupos deportivos",
       "r_interest": "Niveles de interés",
       "r_units": "Unidades",
-      "r_comparison": "Archivos de comparación (Excel/CSV)"
-    }
+      "r_comparison": "Archivos de comparación (Excel/CSV)",
+      "c_test": "Nombres de pruebas",
+      "c_shelf": "Categorías y baterías",
+      "c_variable": "Variables",
+      "c_label": "Subtítulos de los protocolos",
+      "c_protocol": "Protocolo",
+      "c_step": "Pasos en el campo",
+      "c_note": "Notas de los dibujos",
+      "c_battery": "Ficha de la batería",
+      "c_visual": "Rótulos de los dibujos"
+    },
+    "areaCatalog": "Catálogo de pruebas",
+    "catalogHint": "Nombres de pruebas, protocolos y rótulos de los dibujos. El texto turco se cambia en la página «Catálogo y normas»; la traducción de una línea modificada pasa a considerarse pendiente y se muestra el turco hasta traducirla. Las referencias quedan en su idioma original.",
+    "plainHint": "Escriba texto sin formato. Si hay una marca de negrita **, déjela como está."
   }
 }

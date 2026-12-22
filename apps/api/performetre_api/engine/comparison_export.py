@@ -5,7 +5,7 @@ Tablolar eski `*_disa` fonksiyonlarından gelir (sıra/yüzdelik sütunu yok; ç
 11 yaş altında yön yalnız arttı/azaldı). Türkçede çıktı eski uygulamanınkiyle BAYT BAYT aynıdır (aynı fonksiyonlar:
 UTF-8 BOM, ";" ayırıcı, ondalık virgül, formül koruması). Öbür dillerde sütun adları, sayfa adları ve sözcük
 hücreleri (yön, cinsiyet, etki, yöntem) `packages/i18n/reports/<dil>.json` → `comparison.*` ile çevrilir; ondalık
-ayırıcı dilin ayırıcısıdır; test/değişken adları ve sporcu adı olduğu gibi kalır (katalog içeriği Türkçe).
+ayırıcı dilin ayırıcısıdır; test ve değişken adları katalog çevirisinden gelir, sporcu adı olduğu gibi kalır.
 """
 from __future__ import annotations
 
@@ -15,6 +15,7 @@ import pandas as pd
 
 from ..reports.messages import DECIMAL, Messages
 from . import load
+from .catalog_text import TURKISH, Translator
 
 # Eski sütun adı → ileti anahtarı (comparison.columns.*)
 COLUMNS = {
@@ -32,7 +33,7 @@ _METHOD = {"kesin": "exact", "normal yaklaşım": "normal"}
 MEDIA = {"xlsx": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "csv": "text/csv; charset=utf-8"}
 
 
-def _cell(column: str, v: Any, m: Messages) -> Any:
+def _cell(column: str, v: Any, m: Messages, names: Translator) -> Any:
     if not isinstance(v, str):
         return v
     if column == "Yön":
@@ -46,12 +47,16 @@ def _cell(column: str, v: Any, m: Messages) -> Any:
         return m.t(f"comparison.method.{_METHOD[v]}")
     if column == "Test" and v == "Wilcoxon işaretli sıra":
         return m.t("comparison.wilcoxon")
+    if column in ("Test", "Değişken"):
+        return names.text(v)
+    if column == "Birim":
+        return m.unit(v)
     if column == "Ölçüm tarihi":
         return m.date(v)
     return v
 
 
-def localize(table: pd.DataFrame, m: Messages, insufficient: dict | None = None) -> pd.DataFrame:
+def localize(table: pd.DataFrame, m: Messages, names: Translator, insufficient: dict | None = None) -> pd.DataFrame:
     """Türkçede tablo aynen; öbür dillerde sözcük hücreleri ve sütun adları çevrilir."""
     if m.locale == "tr" or table is None or table.empty:
         return table
@@ -60,7 +65,7 @@ def localize(table: pd.DataFrame, m: Messages, insufficient: dict | None = None)
         if c == "Not" and insufficient is not None:
             t[c] = m.t("comparison.insufficient", k=insufficient["n"], min=insufficient["min"])
         elif t[c].dtype == object or pd.api.types.is_string_dtype(t[c]):
-            t[c] = t[c].map(lambda v, c=c: _cell(c, v, m)).astype(object)
+            t[c] = t[c].map(lambda v, c=c: _cell(c, v, m, names)).astype(object)
     return t.rename(columns={c: m.t(f"comparison.columns.{COLUMNS[c]}") for c in t.columns if c in COLUMNS})
 
 
@@ -84,21 +89,22 @@ def file_name(kind: str, fmt: str) -> str:
 
 
 def athletes_export(df: pd.DataFrame, r: dict, test: str, variable: str, sessions: tuple | None, fmt: str,
-                    m: Messages) -> bytes:
+                    m: Messages, names: Translator = TURKISH) -> bytes:
     """Eski ekran: Excel = "Sonuçlar" + "Grup özeti"; CSV = sonuç tablosu."""
     k = load("karsilastirma")
-    disa = localize(k.sporcular_arasi_disa(df, r, test, variable, sessions), m)
+    disa = localize(k.sporcular_arasi_disa(df, r, test, variable, sessions), m, names)
     if fmt == "csv":
         return to_csv(disa, m)
-    return to_xlsx({"Sonuçlar": disa, "Grup özeti": localize(k.grup_ozeti_disa(r), m)}, m)
+    return to_xlsx({"Sonuçlar": disa, "Grup özeti": localize(k.grup_ozeti_disa(r), m, names)}, m)
 
 
 def sessions_export(df: pd.DataFrame, r: dict, w: dict | None, test: str, variable: str, before: list[str],
-                    after: list[str], fmt: str, m: Messages) -> bytes:
+                    after: list[str], fmt: str, m: Messages,
+                    names: Translator = TURKISH) -> bytes:
     """Eski ekran: Excel = "Sonuçlar" + "İstatistik" (istatistik açıksa); CSV = sonuç + p ve r sütunları."""
     k = load("karsilastirma")
     disa = k.oturumlar_arasi_disa(r, test, variable, k.oturum_adlari(df, before), k.oturum_adlari(df, after))
     low = {"n": w["n"], "min": k.KARS_ISTATISTIK_EN_AZ_N} if w and w.get("yetersiz") else None
     if fmt == "csv":
-        return to_csv(localize(k.csv_ile_istatistik(disa, w), m), m)
-    return to_xlsx({"Sonuçlar": localize(disa, m), "İstatistik": localize(k.istatistik_disa(w), m, low)}, m)
+        return to_csv(localize(k.csv_ile_istatistik(disa, w), m, names), m)
+    return to_xlsx({"Sonuçlar": localize(disa, m, names), "İstatistik": localize(k.istatistik_disa(w), m, names, low)}, m)

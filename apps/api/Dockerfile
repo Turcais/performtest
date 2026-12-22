@@ -31,6 +31,7 @@ COPY veri /app/engine/veri
 # Rapor metinleri (7 dil) ve arayüz metinleri (çeviri editörünün yerleşik kaynağı).
 COPY packages/i18n/reports /app/messages/reports
 COPY packages/i18n/messages /app/messages/messages
+COPY packages/i18n/catalog /app/messages/catalog
 
 COPY apps/api/pyproject.toml apps/api/alembic.ini ./
 COPY apps/api/migrations ./migrations

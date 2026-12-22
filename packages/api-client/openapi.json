@@ -1951,7 +1951,8 @@
             "schema": {
               "enum": [
                 "messages",
-                "reports"
+                "reports",
+                "catalog"
               ],
               "type": "string",
               "title": "Area"
@@ -2084,7 +2085,8 @@
             "schema": {
               "enum": [
                 "messages",
-                "reports"
+                "reports",
+                "catalog"
               ],
               "type": "string",
               "title": "Area"
@@ -2233,7 +2235,7 @@
           "texts"
         ],
         "summary": "Export",
-        "description": "Bütün metinler (arayüz + rapor) tek dosyada; çevirmene gönderilip geri alınabilir.",
+        "description": "Bütün metinler (arayüz + rapor + katalog) tek dosyada; çevirmene gönderilip geri alınabilir.",
         "operationId": "export_api_v1_admin_texts_export_get",
         "parameters": [
           {
@@ -3601,7 +3603,7 @@
           "catalog"
         ],
         "summary": "Search Tests",
-        "description": "Ad + eş anlamlı etiket araması (Türkçe karakter ve ek duyarsız), eski sıralamayla; nitelik/kategori süzgeci.",
+        "description": "Ad + eş anlamlı etiket araması (Türkçe karakter ve ek duyarsız), eski sıralamayla; nitelik/kategori süzgeci.\n`lang` verilirse o dildeki adlarda da aranır.",
         "operationId": "search_tests_api_v1_catalog_tests_get",
         "parameters": [
           {
@@ -3683,6 +3685,25 @@
               "title": "Include Closed"
             },
             "description": "Kullanıma kapatılmış testler de (eski taslak ve kayıtlar için)"
+          },
+          {
+            "name": "lang",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "tr",
+                "en",
+                "de",
+                "fr",
+                "es",
+                "ru",
+                "ar"
+              ],
+              "type": "string",
+              "default": "tr",
+              "title": "Lang"
+            }
           }
         ],
         "responses": {
@@ -3696,6 +3717,58 @@
                     "$ref": "#/components/schemas/CatalogTestOut"
                   },
                   "title": "Response Search Tests Api V1 Catalog Tests Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/catalog/labels": {
+      "get": {
+        "tags": [
+          "catalog"
+        ],
+        "summary": "Labels",
+        "description": "Birimlerin ve test, raf ve değişken adlarının sözlüğü; çevirisi olmayan ad yoktur (Türkçesi gösterilir).",
+        "operationId": "labels_api_v1_catalog_labels_get",
+        "parameters": [
+          {
+            "name": "lang",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "enum": [
+                "tr",
+                "en",
+                "de",
+                "fr",
+                "es",
+                "ru",
+                "ar"
+              ],
+              "type": "string",
+              "title": "Lang"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CatalogLabelsOut"
                 }
               }
             }
@@ -3783,6 +3856,25 @@
               "maxLength": 300,
               "title": "Name"
             }
+          },
+          {
+            "name": "lang",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "tr",
+                "en",
+                "de",
+                "fr",
+                "es",
+                "ru",
+                "ar"
+              ],
+              "type": "string",
+              "default": "tr",
+              "title": "Lang"
+            }
           }
         ],
         "responses": {
@@ -3827,6 +3919,25 @@
               "minLength": 1,
               "maxLength": 300,
               "title": "Name"
+            }
+          },
+          {
+            "name": "lang",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "tr",
+                "en",
+                "de",
+                "fr",
+                "es",
+                "ru",
+                "ar"
+              ],
+              "type": "string",
+              "default": "tr",
+              "title": "Lang"
             }
           }
         ],
@@ -8255,6 +8366,31 @@
           "warnings"
         ],
         "title": "CatalogDraftOut"
+      },
+      "CatalogLabelsOut": {
+        "properties": {
+          "labels": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Labels"
+          },
+          "units": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Units"
+          }
+        },
+        "type": "object",
+        "required": [
+          "labels",
+          "units"
+        ],
+        "title": "CatalogLabelsOut",
+        "description": "Türkçe ad → istenen dildeki karşılığı (test, raf, değişken). Kayıtlarda ve isteklerde hep Türkçe ad kullanılır."
       },
       "CatalogProblemOut": {
         "properties": {
@@ -13800,7 +13936,8 @@
             "type": "string",
             "enum": [
               "messages",
-              "reports"
+              "reports",
+              "catalog"
             ],
             "title": "Area"
           },
@@ -13920,7 +14057,8 @@
             "type": "string",
             "enum": [
               "messages",
-              "reports"
+              "reports",
+              "catalog"
             ],
             "title": "Area"
           },
@@ -13968,7 +14106,7 @@
           },
           "content_base64": {
             "type": "string",
-            "maxLength": 2900000,
+            "maxLength": 3900000,
             "minLength": 4,
             "title": "Content Base64"
           },
@@ -14072,7 +14210,8 @@
             "type": "string",
             "enum": [
               "messages",
-              "reports"
+              "reports",
+              "catalog"
             ],
             "title": "Area"
           },
@@ -14191,7 +14330,8 @@
             "propertyNames": {
               "enum": [
                 "messages",
-                "reports"
+                "reports",
+                "catalog"
               ]
             },
             "type": "object",
@@ -14269,7 +14409,8 @@
                 "type": "string",
                 "enum": [
                   "messages",
-                  "reports"
+                  "reports",
+                  "catalog"
                 ]
               },
               {
@@ -14321,7 +14462,8 @@
             "type": "string",
             "enum": [
               "messages",
-              "reports"
+              "reports",
+              "catalog"
             ],
             "title": "Area"
           },
@@ -14468,7 +14610,8 @@
             "type": "string",
             "enum": [
               "messages",
-              "reports"
+              "reports",
+              "catalog"
             ],
             "title": "Area"
           },

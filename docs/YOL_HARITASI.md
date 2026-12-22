@@ -134,7 +134,7 @@ Her faz: ayrı commit(ler), testler yeşil, bilimsel regresyon (`araclar/reg.py`
 - **Toplu içe aktarma sihirbazı** (`/athletes/import`): dosya (xlsx/CSV, ≤ 2 MB, ≤ 2000 satır, ≤ 60 sütun; sunucuda saklanmaz) → sütun eşleştirme (önerili; tek sütun "Ad soyad" ya da ayrı; tarih sırası gg.aa / aa/gg) → önizleme (hatalı satırlar otomatik atlanır, satır satır seçim, uyarılı satırlar onayla) → aktarım. Aktarım değişiklik kaydına `import` olarak yazılır.
 - **Saha modu** (`/sessions`, `/sessions/draft/{id}`): eski Test Oturumu'nun dört adımı (Testler → Sporcular → Oturum bilgisi → Değerler). Test sırası oklarla; ExRx bileşen sırası uyarısı. "Sıradaki" kipi (telefonda varsayılan; test bazlı sıra, büyük alanlar, seçenekli değişkenlerde düğmeler, otomatik türetilen değerler, kronometre → değere aktar, not çipleri, Atla = gelmedi, Geri al) ve "Tablo" kipi (bilgisayarda varsayılan). Olağandışı değer **engellemez**: "Düzelt / Evet, kaydet". Ölçüm sırasında karşılaştırma yok.
 - **Taslak**: her değişiklik önce bu cihaza (localStorage; ad yok, yalnız kimlik + değer), ~0,7 sn sonra sunucuya sürümle yazılır. Ağ yoksa "Çevrimdışı — bu cihazda saklanıyor", bağlantı dönünce kendiliğinden gönderilir. Aynı taslak iki cihazda değişirse 409 → kullanıcı hangisinin kalacağını seçer (sessiz üzerine yazma yok). Açılışta bu cihazda gönderilmemiş değişiklik varsa sorulur. "Denetle ve kaydet": özet + düzeltilmesi gereken hücreler (kaydı engeller) + olağandışı değerler (engellemez) + türetme notları → oturum oluşur.
-- **Test kataloğu** (`/catalog`, `/catalog/test?name=`): arama, kategori, nitelik çipleri, norm rozetleri; protokol (güvenli biçimlendirici, HTML yok), uygulama adımları, kaynak, batarya künyesi, kaydedilen değişkenler; hareketli/durağan SVG (sunucuda temizlenir; "hareketi azalt" tercihinde ve durdurulunca durağan). Katalog içeriği (test adları, protokoller, kaynaklar) bilimsel kaynak dilinde (Türkçe) kalır.
+- **Test kataloğu** (`/catalog`, `/catalog/test?name=`): arama, kategori, nitelik çipleri, norm rozetleri; protokol (güvenli biçimlendirici, HTML yok), uygulama adımları, kaynak, batarya künyesi, kaydedilen değişkenler; hareketli/durağan SVG (sunucuda temizlenir; "hareketi azalt" tercihinde ve durdurulunca durağan). Katalog içeriği 4d+ ile 7 dilde (kaynakça özgün dilinde).
 - **Kayıt düzelt** (`/corrections`): oturum (ya da oturumsuz kayıtlar) → sporcu → kayıt; değer düzelt (yalnız girilen değişken; türetilenler motorla yeniden), başka sporcuya taşı (test yaşı ve kiloya bağlı değerler yeniden), sil / geri al (tek kayıt, sporcunun kayıtları, bütün oturum). Her işlem önizle → onayla; eşzamanlı değişiklikte `corrections.stale`. Değişiklik kaydı: zaman, işlem, sporcu + test, alan, eski → yeni, yapan, açıklama.
 - Erişim: bu ekranlar antrenör, kulüp yöneticisi ve sistem yöneticisi içindir; veli menüde görmez (API zaten 403/404). Çalışma alanı seçici (üst çubuk) kulüp değiştirir; seçim bu cihazda hatırlanır.
 - Çeviriler: yeni 460 anahtar (55 sporcu seçeneği dahil) 7 dilde; Rusça ve Arapça bütün çoğul kategorileriyle.
@@ -151,7 +151,7 @@ Her faz: ayrı commit(ler), testler yeşil, bilimsel regresyon (`araclar/reg.py`
 - Doğrulama: API 190 test (Faz 3'te +41), tokens 48, api-client 6, i18n 15, `tsc` temiz; uçtan uca (Playwright): tr/ar/ru/de, 1366 ve 390 px, personel ve veli; yatay taşma yok, konsol hatası yok, PDF ve Excel indirme. Eski `olcut/` bu fazda değişmedi.
 - Faz 3'e alınıp sonraya kalanlar (açık): taslakta çalışma (tez deseni: grup + ön/ara/son), ilgi anketi formu (şimdilik içe aktarma ile gelir), SWFT özel ekranı, antrenör ve kulüp raporunun çevirisi. Öneri: Faz 4'ün başında, katalog/içerik editörüyle birlikte.
 
-### Faz 4 — Admin: tam yönetim (sürüyor; 4a–4d tamam)
+### Faz 4 — Admin: tam yönetim (sürüyor; 4a–4d ve katalog çevirisi tamam)
 
 **4a ✅ Hesaplar ve erişim**
 - **İki adımlı doğrulama** (TOTP): `security/totp.py`, `mfa.py`; anahtar AES-GCM ile şifreli, her kod bir kez geçer, 10 tek kullanımlık kurtarma kodu (yalnız özet). Yanlış kod hesap/IP kilidine sayılır. Sistem yöneticisinde zorunlu: kurmadan bütün uçlar 403 (`auth.mfa_setup_required`), web `/two-factor`; üretimde kapatılamaz (`PERFORMETRE_SUPERADMIN_MFA_REQUIRED`). Öbür roller isteğe bağlı (Hesap ayarları). Telefon + kod kaybı: başka sistem yöneticisi sıfırlar; tek yönetici ise sunucuda `cli reset-mfa --email …`.
@@ -182,8 +182,16 @@ Her faz: ayrı commit(ler), testler yeşil, bilimsel regresyon (`araclar/reg.py`
 - **Denetim** (kayıtta, içe aktarmada ve okurken): ICU söz dizimi, yer tutucular, çoğul biçimler (ru, ar), biçim işaretleri, başka HTML yok, Excel sayfa/sütun adı kuralları. Uygulama güncellenince uymayan düzeltme gösterilmez, yerleşik metin kullanılır (editörde yazar).
 - **Dosya**: XLIFF 1.2 ve JSON; içe aktarma önce önizlenir, sorunlu satırlar alınmaz. Türkçe kaynak yalnız JSON.
 - API yanıt vermezse web son bilinen düzeltmeyi, o da yoksa yerleşik metni kullanır (en çok 1,5 sn bekler).
-- Kapsam dışı (açık): antrenör ve kulüp raporu ile katalog içeriği (test adı, protokol) Türkçedir, buradan çevrilmez; makine çevirisi hizmeti bağlı değildir. Bilinen, 4d'den önce de vardı: API tamamen kapalıyken giriş sayfası 500 verir (oturum denetimi) — 4e sağlık işinde.
+- Kapsam dışı (açık): antrenör ve kulüp raporu Türkçedir, buradan çevrilmez (katalog: aşağıda); makine çevirisi hizmeti bağlı değildir. Bilinen, 4d'den önce de vardı: API tamamen kapalıyken giriş sayfası 500 verir (oturum denetimi) — 4e sağlık işinde.
 - Doğrulama: API 423 test (+80); uçtan uca giriş ekranı, menü, veli raporu (iki işçi süreci), çakışma, XLIFF gidiş-dönüş, 7 dil, 390 px.
+
+**4d+ ✅ Katalog çevirisi** (`engine/catalog_text.py`, göç 0008, `packages/i18n/catalog/<dil>.json`; web `work/catalog-text.ts`)
+- 2417 metin × 6 dil: test ve değişken adları, kategori/batarya, protokol, saha adımları, görsellerin üstündeki yazılar, batarya künyesi. Çeviriler otomatik hazırlandı, hepsi "gözden geçirilmedi" ile başlar; **alan uzmanı bakmalı** (metin editöründe "Test kataloğu" alanı; XLIFF/JSON ile de).
+- **Türkçe ad kimliktir**: kayıt, istek ve karşılaştırma hep Türkçe adla; çeviri yalnız gösterirken ve dosyaya yazarken. Anahtar Türkçe metnin özetidir: katalog editöründe değişen satırın eski çevirisi gösterilmez, satır "eksik" olur ve Türkçesi görünür.
+- Katalog, sonuçlar, karşılaştırma (Excel/CSV dahil), kayıt düzelt, oturum/saha modu, sporcu profili ve veli raporu; arama kullanıcının dilinde ve Türkçe. Birimler de çevrilir ("sn" → "s").
+- Türkçe kalan: kaynakça (özgün dil), antrenör ve kulüp raporu, motorun açıklama notları (norm notu, sınır notu, hesap uyarısı), katalog editörü.
+- Düzeltilen 4d hatası: XLIFF indirildikten sonra test görselleri süreç yeniden başlayana kadar bozuluyordu (süreç geneli XML ad alanı).
+- Doğrulama: API 462 test (+39); 6 dilde ekranlarda Türkçe ad taraması, 147 görselde taşma/üst üste binme ölçümü (7 dil), Arapça RTL, 390 px.
 
 **Kalan**
 - 4e: marka, yedek, sağlık, SMTP, gözetimli kimliğe bürünme · 4f: Faz 3'ten kalanlar.

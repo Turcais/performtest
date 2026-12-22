@@ -5,6 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Baby, Info } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
+import { useCatalogText } from "@/components/work/catalog-text";
 import type { WorkClub } from "@/components/shell/club-context";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/misc";
@@ -86,7 +87,8 @@ function SessionsResult({ r, showStats, run }: {
   const num = useNum();
   const f = useFormatter();
   const p3 = (v: number) => f.number(v, { minimumFractionDigits: 3, maximumFractionDigits: 3 }); // eski p_metni: 3 basamak
-  const u = r.unit ? ` ${r.unit}` : "";
+  const c = useCatalogText();
+  const u = c.suffix(r.unit);
   const sign = (v: number | null | undefined) => (v == null ? "—" : `${v > 0 ? "+" : ""}${num(v)}`);
   const verdict = (v: CompareSessions["rows"][number]["verdict"]) => `${VERDICT_MARK[v]} ${ts(`verdict.${v}`)}`;
   const s = r.stats;
@@ -119,7 +121,7 @@ function SessionsResult({ r, showStats, run }: {
             </TBody>
           </Table>
           {/* Fark çubukları: sıfırın iki yanı; her satırda yön sözcükle ve fark sayıyla yazılı */}
-          <figure className="m-0 flex flex-col gap-1.5" aria-label={ts("chartLabel", { test: r.test, variable: r.variable })}>
+          <figure className="m-0 flex flex-col gap-1.5" aria-label={ts("chartLabel", { test: c.name(r.test), variable: c.name(r.variable) })}>
             {r.rows.map((x) => {
               const d = x.diff ?? 0;
               const w = (Math.abs(d) / max) * 50;

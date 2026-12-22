@@ -4,12 +4,13 @@ import type { NormRow, ResultsOverview } from "@performetre/api-client";
 import { Compass, LineChart, ListTree, Ruler, Table2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
+import { useCatalogText } from "@/components/work/catalog-text";
 import { MeasurementsCard } from "@/components/athletes/athlete-detail";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/misc";
 import { Table, TBody, TD, TH, THead, TR } from "@/components/ui/table";
 import { cn } from "@/lib/cn";
-import { DevelopmentChart, pairLabel, useChangeText, useNum, useShortDate } from "./charts";
+import { DevelopmentChart, usePairLabel, useChangeText, useNum, useShortDate } from "./charts";
 
 const TABS = ["trend", "norms", "zprofile", "branch", "records"] as const;
 type Tab = (typeof TABS)[number];
@@ -48,6 +49,7 @@ export function AnalysisTabs({ overview, athleteId }: { overview: ResultsOvervie
 }
 
 function Trend({ overview }: { overview: ResultsOverview }) {
+  const label = usePairLabel();
   const t = useTranslations("results");
   const change = useChangeText();
   if (!overview.pairs.length) return <Card><EmptyState title={t("cards.development.empty")} /></Card>;
@@ -57,7 +59,7 @@ function Trend({ overview }: { overview: ResultsOverview }) {
         const c = change(p);
         return (
           <Card key={i}>
-            <CardHeader><CardTitle className="text-sm">{pairLabel(p)}</CardTitle></CardHeader>
+            <CardHeader><CardTitle className="text-sm">{label(p)}</CardTitle></CardHeader>
             <CardContent className="flex flex-col gap-2">
               {c ? <p className="text-sm font-semibold"><span aria-hidden="true">{c.arrow} </span>{c.text}</p> : null}
               {p.measurements.length >= 2 ? <DevelopmentChart pair={p} /> : null}
@@ -74,6 +76,7 @@ const LEVEL_MARK: Record<number, string> = { 1: "▼▼", 2: "▼", 3: "−", 4:
 const LEVEL_TONE = (l: number) => (l <= 2 ? "text-norm-below" : l <= 4 ? "text-norm-within" : "text-norm-above");
 
 function Norms({ rows }: { rows: NormRow[] }) {
+  const cat = useCatalogText();
   const t = useTranslations("results.analysis.norms");
   const num = useNum();
   const date = useShortDate();
@@ -91,9 +94,9 @@ function Norms({ rows }: { rows: NormRow[] }) {
           {rows.map((r, i) => (
             <TR key={i}>
               <TD>
-                <div className="font-medium">{r.test}</div>
-                <div className="text-sm text-muted">{r.variable}</div>
-                {r.note_tr ? <div className="text-sm text-subtle">{r.note_tr}</div> : null}
+                <div className="font-medium">{cat.name(r.test)}</div>
+                <div className="text-sm text-muted">{cat.name(r.variable)}</div>
+                {r.note_tr ? <div className="text-sm text-subtle" lang="tr">{r.note_tr}</div> : null}
               </TD>
               <TD className="tabular">{num(r.value)}</TD>
               <TD className="hidden whitespace-nowrap tabular md:table-cell">
@@ -121,6 +124,7 @@ function Norms({ rows }: { rows: NormRow[] }) {
 
 /** Z profili: yalnız performans satırları; çubuk 0'dan sağa/sola (±3'te kırpılır), sayı her zaman yazılı. */
 function ZProfile({ overview }: { overview: ResultsOverview }) {
+  const cat = useCatalogText();
   const t = useTranslations("results.analysis.zprofile");
   const num = useNum();
   const rows = overview.analysis.norms.filter((r) => r.kind === "performance" && r.z != null);
@@ -137,8 +141,8 @@ function ZProfile({ overview }: { overview: ResultsOverview }) {
                 const w = (Math.abs(z) / 3) * 50;
                 return (
                   <li key={i} className="grid grid-cols-[minmax(8rem,1.2fr)_2fr_4rem] items-center gap-3 text-sm"
-                    aria-label={t("barLabel", { test: `${r.test} › ${r.variable}`, z: num(r.z) })}>
-                    <span aria-hidden="true" className="truncate" title={`${r.test} › ${r.variable}`}>{r.test}</span>
+                    aria-label={t("barLabel", { test: `${cat.name(r.test)} › ${cat.name(r.variable)}`, z: num(r.z) })}>
+                    <span aria-hidden="true" className="truncate" title={`${cat.name(r.test)} › ${cat.name(r.variable)}`}>{cat.name(r.test)}</span>
                     <span aria-hidden="true" dir="ltr" className="relative block h-3.5 rounded-full bg-sunken">
                       <span className="absolute inset-y-0 start-1/2 w-px bg-border-strong" />
                       <span className={cn("absolute inset-y-0 rounded-full", z >= 0 ? "bg-norm-above" : "bg-norm-below")}
@@ -160,11 +164,11 @@ function ZProfile({ overview }: { overview: ResultsOverview }) {
             {comps.map((c) => (
               <div key={c.name} className="text-sm">
                 <div className="flex items-baseline justify-between gap-3">
-                  <span className="font-medium">{c.name}</span>
+                  <span className="font-medium">{cat.name(c.name)}</span>
                   <b className="tabular">{c.value != null ? num(c.value) : "—"}</b>
                 </div>
-                {c.missing.length ? <p className="text-muted">{t("missing", { tests: c.missing.join(", ") })}</p> : null}
-                {c.notes_tr.map((n, i) => <p key={i} className="text-muted">{n}</p>)}
+                {c.missing.length ? <p className="text-muted">{t("missing", { tests: c.missing.map(cat.name).join(", ") })}</p> : null}
+                {c.notes_tr.map((n, i) => <p key={i} lang="tr" className="text-muted">{n}</p>)}
               </div>
             ))}
           </CardContent>
@@ -175,7 +179,7 @@ function ZProfile({ overview }: { overview: ResultsOverview }) {
           <CardHeader><CardTitle className="text-base">{t("limits")}</CardTitle></CardHeader>
           <CardContent>
             <ul className="flex list-disc flex-col gap-1 ps-5 text-sm" role="list">
-              {overview.analysis.limits_tr.map(([test, note], i) => <li key={i}><b>{test}</b>: {note}</li>)}
+              {overview.analysis.limits_tr.map(([test, note], i) => <li key={i}><b>{cat.name(test)}</b>: <span lang="tr">{note}</span></li>)}
             </ul>
           </CardContent>
         </Card>

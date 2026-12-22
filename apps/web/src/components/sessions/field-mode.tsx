@@ -5,6 +5,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, ArrowRight, CircleAlert, CircleCheck, CloudOff, Flag, Loader2, RefreshCw, TriangleAlert } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 import { useEffect, useMemo, useState } from "react";
+import { useCatalogText } from "@/components/work/catalog-text";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -68,6 +69,7 @@ function SyncBadge({ status, offlineSince }: { status: SyncStatus; offlineSince:
 }
 
 function FieldMode({ draft }: { draft: Draft }) {
+  const c = useCatalogText();
   const t = useTranslations();
   const f = useFormatter();
   const qc = useQueryClient();
@@ -263,7 +265,7 @@ function FieldMode({ draft }: { draft: Draft }) {
                   <ul className="list-disc ps-5">
                     {check.problems.map((p, i) => (
                       <li key={i}>
-                        {[p.athlete_id ? names[p.athlete_id] : null, p.test, p.variable].filter(Boolean).join(" · ")}: {t(`sessions.problem.${p.code as "not_a_number"}`)}
+                        {[p.athlete_id ? names[p.athlete_id] : null, p.test && c.name(p.test), p.variable && c.name(p.variable)].filter(Boolean).join(" · ")}: {t(`sessions.problem.${p.code as "not_a_number"}`)}
                       </li>
                     ))}
                   </ul>
@@ -278,7 +280,7 @@ function FieldMode({ draft }: { draft: Draft }) {
               {check.derived_notes.length ? (
                 <div className="flex flex-col gap-1 text-sm text-muted">
                   <p className="font-medium text-fg">{t("sessions.derivedNotes")}</p>
-                  <ul className="list-disc ps-5">{check.derived_notes.map((n, i) => <li key={i}>{names[n.athlete_id]} · {n.test}: <span lang="tr">{n.text_tr}</span></li>)}</ul>
+                  <ul className="list-disc ps-5">{check.derived_notes.map((n, i) => <li key={i}>{names[n.athlete_id]} · {c.name(n.test)}: <span lang="tr">{n.text_tr}</span></li>)}</ul>
                 </div>
               ) : null}
               <div className="flex justify-end gap-2 border-t border-border pt-4">

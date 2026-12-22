@@ -78,6 +78,7 @@ def create_app() -> FastAPI:
     app.include_router(admin.router)
     app.include_router(catalog_admin.router)
     app.include_router(texts.router)
+    app.include_router(texts.admin_router)
     app.include_router(team.router)
     app.include_router(athletes.router)
     app.include_router(catalog.router)

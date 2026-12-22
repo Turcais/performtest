@@ -461,6 +461,13 @@ class CatalogCardOut(BaseModel):
     count: int
 
 
+class CatalogLabelsOut(BaseModel):
+    """Türkçe ad → istenen dildeki karşılığı (test, raf, değişken). Kayıtlarda ve isteklerde hep Türkçe ad kullanılır."""
+
+    labels: dict[str, str]
+    units: dict[str, str]  # Türkçe birim → karşılığı ("sn" → "s"); yalnız değişenler
+
+
 class CatalogVisualOut(BaseModel):
     name: str
     animated: str
@@ -1426,7 +1433,7 @@ class CatalogRestoreOut(BaseModel):
 
 # ── Metin ve çeviri editörü (Faz 4d) ───────────────────────────────────────
 
-TextArea = Literal["messages", "reports"]
+TextArea = Literal["messages", "reports", "catalog"]
 TextStatus = Literal["source", "missing", "unreviewed", "outdated", "reviewed"]
 TextKey = Annotated[str, Field(min_length=1, max_length=160, pattern=r"^[A-Za-z0-9_.\-]+$")]
 Fingerprint = Annotated[str, Field(pattern=r"^[0-9a-f]{32}$")]
@@ -1524,6 +1531,7 @@ class TextReviewOut(BaseModel):
 
 
 class TextImportIn(ImportParseIn):
+    content_base64: str = Field(min_length=4, max_length=3_900_000)  # katalogla birlikte ~2 MB
     locale: Locale
     reviewed: bool = False
     # Önizlemede görülen sürüm; None: yalnız önizleme, hiçbir şey yazılmaz.

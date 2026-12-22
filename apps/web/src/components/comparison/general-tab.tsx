@@ -5,6 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Baby, Info, TriangleAlert } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
+import { useCatalogText } from "@/components/work/catalog-text";
 import type { WorkClub } from "@/components/shell/club-context";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
@@ -118,7 +119,8 @@ function GeneralResult({ r, label, run }: {
   const ta = useTranslations("athletes");
   const num = useNum();
   const date = useShortDate();
-  const u = r.unit ? ` ${r.unit}` : "";
+  const c = useCatalogText();
+  const u = c.suffix(r.unit);
   const groups = (["A", "B"] as const).filter((g) => r.summary[g]);
   const noPct = groups.some((g) => (r.summary[g]?.n ?? 0) > 0 && r.summary[g]?.p25 == null);
   return (
@@ -186,6 +188,7 @@ function GeneralResult({ r, label, run }: {
  * A kesikli, B noktalı (renk tek başına anlam taşımaz). Sayı ekseni her dilde soldan sağa.
  */
 function GroupBars({ r }: { r: CompareAthletes }) {
+  const c = useCatalogText();
   const tg = useTranslations("comparison.general");
   const num = useNum();
   const vals = r.rows.map((x) => x.value ?? 0);
@@ -195,7 +198,7 @@ function GroupBars({ r }: { r: CompareAthletes }) {
   const zero = pct(0);
   const means = (["A", "B"] as const).flatMap((g) => (r.summary[g]?.mean != null ? [[g, r.summary[g]!.mean!] as const] : []));
   return (
-    <figure className="m-0 flex flex-col gap-2" aria-label={tg("chartLabel", { test: r.test, variable: r.variable })}>
+    <figure className="m-0 flex flex-col gap-2" aria-label={tg("chartLabel", { test: c.name(r.test), variable: c.name(r.variable) })}>
       <ul className="flex flex-col gap-1.5" role="list">
         {r.rows.map((x, i) => {
           const v = x.value ?? 0;

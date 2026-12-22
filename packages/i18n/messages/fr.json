@@ -1594,7 +1594,7 @@
   },
   "textsAdmin": {
     "pageTitle": "Textes et traductions",
-    "subtitle": "Corrigez les textes de l'interface et du rapport aux parents en 7 langues. Un texte enregistré est publié aussitôt.",
+    "subtitle": "Corrigez les textes de l'interface, du rapport aux parents et du catalogue de tests en 7 langues. Un texte enregistré est publié aussitôt.",
     "export": "Exporter",
     "import": "Importer",
     "progress": "{done} / {total} vérifiés",
@@ -1656,8 +1656,8 @@
     "ignored": "Après une mise à jour, cette correction ne convient plus et n'est pas affichée. Le texte d'origine remplace :",
     "outdatedHint": "La source turque ou la traduction a changé depuis la vérification. Veuillez la revoir.",
     "exportTitle": "Exporter les traductions · {language}",
-    "exportHint": "Les textes de l'interface et des rapports sont dans un seul fichier. Envoyez-le à un traducteur puis réimportez-le.",
-    "exportSource": "Le turc est la langue source ; il est téléchargé en JSON.",
+    "exportHint": "Les textes de l'interface, des rapports et du catalogue sont dans un seul fichier. Envoyez-le à un traducteur puis réimportez-le.",
+    "exportSource": "Le turc est la langue source : le fichier est en JSON, sans les textes du catalogue.",
     "format": "Format du fichier",
     "formatHint": "Les logiciels de traduction (Trados, memoQ, Crowdin) ouvrent le XLIFF.",
     "onlyOpen": "Seulement les textes non vérifiés",
@@ -1691,7 +1691,9 @@
       "plural_unknown": "Forme plurielle inconnue : {names}",
       "sheet_name": "Un nom de feuille Excel a au plus 31 caractères, sans [ ] : * ? /.",
       "duplicate_name": "Une autre colonne ou feuille porte déjà ce nom.",
-      "inline": "Contient des balises ajoutées par le logiciel ; enregistrez en texte brut."
+      "inline": "Contient des balises ajoutées par le logiciel ; enregistrez en texte brut.",
+      "catalog_source": "Le texte turc du catalogue se modifie sur la page « Catalogue et normes », pas ici.",
+      "duplicate_test": "Un autre test porte déjà ce nom dans cette langue ; les noms doivent être distincts."
     },
     "section": {
       "common": "Boutons et mots communs",
@@ -1717,7 +1719,19 @@
       "r_sportGroups": "Groupes de sports",
       "r_interest": "Niveaux d'intérêt",
       "r_units": "Unités",
-      "r_comparison": "Fichiers de comparaison (Excel/CSV)"
-    }
+      "r_comparison": "Fichiers de comparaison (Excel/CSV)",
+      "c_test": "Noms des tests",
+      "c_shelf": "Catégories et batteries",
+      "c_variable": "Variables",
+      "c_label": "Intertitres des protocoles",
+      "c_protocol": "Protocole",
+      "c_step": "Étapes sur le terrain",
+      "c_note": "Notes sur les dessins",
+      "c_battery": "Fiche de la batterie",
+      "c_visual": "Légendes des dessins"
+    },
+    "areaCatalog": "Catalogue de tests",
+    "catalogHint": "Noms des tests, protocoles et légendes des dessins. Le texte turc se modifie sur la page « Catalogue et normes » ; la traduction d'une ligne modifiée est alors considérée comme manquante et le turc s'affiche jusqu'à sa traduction. Les références restent dans leur langue d'origine.",
+    "plainHint": "Écrivez du texte simple. S'il y a une marque de gras **, laissez-la telle quelle."
   }
 }

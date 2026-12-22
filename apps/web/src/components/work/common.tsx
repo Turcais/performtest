@@ -4,6 +4,7 @@ import type { PlausibilityWarning } from "@performetre/api-client";
 import { Building2, TriangleAlert } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 import type { ReactNode } from "react";
+import { useCatalogText } from "@/components/work/catalog-text";
 import { useActiveClub, type WorkClub } from "@/components/shell/club-context";
 import { Card } from "@/components/ui/card";
 import { EmptyState, Skeleton } from "@/components/ui/misc";
@@ -25,28 +26,30 @@ export function WithClub({ children }: { children: (club: WorkClub) => ReactNode
 /** Ölçüm değeri: kullanıcının dilinde ondalık ayırıcı, en çok 4 ondalık (eski deger_metni ile aynı hassasiyet). */
 export function useMeasureFormat() {
   const f = useFormatter();
+  const c = useCatalogText();
   return (v: unknown): string => {
     if (v === null || v === undefined || v === "") return "—";
     if (typeof v === "number") return f.number(v, { maximumFractionDigits: 4 });
     if (typeof v === "object") return (v as { name?: string }).name ?? "—";
-    return String(v);
+    return c.name(String(v)); // hesaplanan sözcük değeri olabilir ("Sağ", "✅ Simetrik")
   };
 }
 
 /**
  * Olağandışı değer uyarısı — kayıt ENGELLENMEZ. Metin kullanıcının dilinde kurulur (API yapısal veri verir);
- * test ve değişken adları kataloğun bilimsel kaynak dilinde (Türkçe) kalır.
+ * test ve değişken adları katalog çevirisinden gelir.
  */
 export function useWarningText() {
   const t = useTranslations("warnings");
   const num = useMeasureFormat();
+  const c = useCatalogText();
   const f = useFormatter();
   // Sınırlar (norm aralığı, rekor) eski _sayi_kisa gibi: 1 ondalık, 1000 ve üstünde tam sayı.
   const bound = (v: number | null | undefined) =>
     v == null ? "—" : f.number(v, { maximumFractionDigits: Math.abs(v) < 1000 ? 1 : 0 });
   return (w: PlausibilityWarning, athleteName?: string): string => {
-    const unit = w.unit ? ` ${w.unit}` : "";
-    const head = t("head", { test: w.test, variable: w.variable, value: num(w.value), unit });
+    const unit = c.suffix(w.unit);
+    const head = t("head", { test: c.name(w.test), variable: c.name(w.variable), value: num(w.value), unit });
     let body: string;
     if (w.kind === "norm") {
       body = t("norm", {

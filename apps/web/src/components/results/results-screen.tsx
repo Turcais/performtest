@@ -8,6 +8,7 @@ import {
 import { useTranslations } from "next-intl";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useMemo, useState } from "react";
+import { useCatalogText } from "@/components/work/catalog-text";
 import type { WorkClub } from "@/components/shell/club-context";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -19,7 +20,7 @@ import { Link } from "@/i18n/navigation";
 import { api } from "@/lib/api-browser";
 import { cn } from "@/lib/cn";
 import { AnalysisTabs } from "./analysis";
-import { DevelopmentChart, pairLabel, RangeStrip, StrengthBars, useChangeText, useNum, useShortDate } from "./charts";
+import { DevelopmentChart, usePairLabel, RangeStrip, StrengthBars, useChangeText, useNum, useShortDate } from "./charts";
 
 export function ResultsScreen() {
   return <WithClub>{(club) => <Results key={club.id} club={club} />}</WithClub>;
@@ -87,6 +88,7 @@ function Results({ club }: { club: WorkClub }) {
 }
 
 function AthleteResults({ athlete, session }: { athlete: Athlete; session: string }) {
+  const label = usePairLabel();
   const t = useTranslations("results");
   const tc = useTranslations();
   const date = useShortDate();
@@ -142,7 +144,7 @@ function AthleteResults({ athlete, session }: { athlete: Athlete; session: strin
       {o.pairs.length ? (
         <Field label={t("testPicker")} className="max-w-xl">
           <Select value={String(idx ?? "")} onChange={(e) => setPicked(Number(e.target.value))}>
-            {o.pairs.map((p, i) => <option key={i} value={i}>{pairLabel(p)}</option>)}
+            {o.pairs.map((p, i) => <option key={i} value={i}>{label(p)}</option>)}
           </Select>
         </Field>
       ) : null}
@@ -188,6 +190,7 @@ function QuestionCard({ icon, title, children }: { icon: React.ReactNode; title:
 
 
 function DevelopmentCard({ pair }: { pair?: ResultPair }) {
+  const names = useCatalogText();
   const t = useTranslations("results.cards.development");
   const num = useNum();
   const date = useShortDate();
@@ -199,7 +202,7 @@ function DevelopmentCard({ pair }: { pair?: ResultPair }) {
     <>
       <p className="text-sm">
         {t.rich("lastValue", {
-          value: `${num(last?.value)}${pair.unit ? ` ${pair.unit}` : ""}`, date: date(last?.date ?? null),
+          value: `${num(last?.value)}${names.suffix(pair.unit)}`, date: date(last?.date ?? null),
           b: (chunks) => <b className="tabular">{chunks}</b>,
         })}
       </p>
@@ -215,6 +218,7 @@ function DevelopmentCard({ pair }: { pair?: ResultPair }) {
 }
 
 function PeersCard({ pair, name }: { pair?: ResultPair; name: string }) {
+  const c = useCatalogText();
   const t = useTranslations("results.cards.peers");
   const num = useNum();
   if (!pair) return <p className="text-sm text-muted">{t("noData")}</p>;
@@ -231,7 +235,7 @@ function PeersCard({ pair, name }: { pair?: ResultPair; name: string }) {
   return (
     <>
       <p className="text-sm">
-        {t("range", { n: p.n ?? 0, low: num(p.low, 1), high: num(p.high, 1), unit: p.unit ? ` ${p.unit}` : "" })}{" "}
+        {t("range", { n: p.n ?? 0, low: num(p.low, 1), high: num(p.high, 1), unit: c.suffix(p.unit) })}{" "}
         <b>{t(`position.${p.position}`, { name })}</b>
       </p>
       <RangeStrip low={p.low} high={p.high} value={p.value} unit={p.unit ?? ""} />

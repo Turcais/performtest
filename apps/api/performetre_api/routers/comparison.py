@@ -42,6 +42,7 @@ from ..schemas import (
     CompareSessionsSelectionIn,
     Locale,
 )
+from ..text_service import catalog_translator
 from .reports import fresh_report_texts, negotiate
 
 router = APIRouter(prefix="/api/v1", tags=["comparison"], route_class=EngineRoute,
@@ -132,7 +133,8 @@ def export_athletes(club_id: uuid.UUID, body: CompareAthletesIn, request: Reques
     cd, _, raw = _athletes_run(request, principal, db, club_id, body)
     sessions = tuple(cd.session_keys(body.session_ids)) if body.session_ids else None
     m = Messages(negotiate(lang, accept_language))
-    data = export.athletes_export(cd.df, raw, body.test, body.variable, sessions, format, m)
+    data = export.athletes_export(cd.df, raw, body.test, body.variable, sessions, format, m,
+                                  catalog_translator(db, m.locale))
     return _file(data, "sporcular", format)
 
 
@@ -179,7 +181,7 @@ def export_sessions(club_id: uuid.UUID, body: CompareSessionsIn, request: Reques
     cd, _, raw, w = _sessions_run(request, principal, db, club_id, body)
     m = Messages(negotiate(lang, accept_language))
     data = export.sessions_export(cd.df, raw, w if body.stats else None, body.test, body.variable,
-                                  cd.session_keys(body.before), cd.session_keys(body.after), format, m)
+                                  cd.session_keys(body.before), cd.session_keys(body.after), format, m, catalog_translator(db, m.locale))
     return _file(data, "oturumlar", format)
 
 
