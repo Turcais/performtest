@@ -9,5 +9,6 @@
 !olcut
 !veri
 !packages/i18n/reports
+!packages/i18n/messages
 **/__pycache__
 **/*.pyc

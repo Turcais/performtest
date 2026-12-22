@@ -72,6 +72,13 @@ export type AdminNormRow = S["AdminNormRowOut"];
 export type AdminNorm = S["AdminNormOut"];
 export type AdminNormInput = S["AdminNormIn"];
 export type NormBandRow = S["NormBandRow"];
+export type TextOverview = S["TextOverviewOut"];
+export type TextItem = S["TextItemOut"];
+export type TextEntry = S["TextEntryOut"];
+export type TextProblem = S["TextProblemOut"];
+export type TextImport = S["TextImportOut"];
+export type TextRef = { area: TextItem["area"]; key: string; locale: TextOverview["locales"][number]["locale"] };
+export type TextQuery = Omit<TextRef, "key"> & { section?: string; status?: string; q?: string; limit?: number; offset?: number };
 export type CatalogRelease = S["CatalogReleaseOut"];
 export type CatalogCategory = S["CatalogCategoryOut"];
 export type CatalogCard = S["CatalogCardOut"];
@@ -316,6 +323,18 @@ export function createApiClient(opts: ClientOptions) {
       releases: () => request<CatalogRelease[]>("GET", "/api/v1/admin/catalog/releases"),
       restore: (id: number, version: number) =>
         request<S["CatalogRestoreOut"]>("POST", `/api/v1/admin/catalog/releases/${id}/restore`, { body: { version } }),
+    },
+    /** Arayüz ve rapor metinleri: kayıt hemen yayında; `fingerprint` ekranda görülen kaynak + çeviri (eskiyse 409). */
+    texts: {
+      public: (locale: S["TextOverviewRow"]["locale"]) => request<S["PublicTextsOut"]>("GET", `/api/v1/texts/${enc(locale)}`),
+      overview: () => request<TextOverview>("GET", "/api/v1/admin/texts/overview"),
+      list: (query: TextQuery) => request<S["TextListOut"]>("GET", "/api/v1/admin/texts", { query }),
+      entry: (query: TextRef) => request<TextEntry>("GET", "/api/v1/admin/texts/entry", { query }),
+      save: (body: S["TextSaveIn"]) => request<TextEntry>("PUT", "/api/v1/admin/texts/entry", { body }),
+      review: (body: S["TextReviewIn"]) => request<S["TextReviewOut"]>("POST", "/api/v1/admin/texts/review", { body }),
+      export: (query: { locale: string; format: "xliff" | "json"; only_open?: boolean }) =>
+        download("GET", "/api/v1/admin/texts/export", { query }),
+      import: (body: S["TextImportIn"]) => request<TextImport>("POST", "/api/v1/admin/texts/import", { body }),
     },
     privacy: {
       impact: (athleteId: string) => request<AthleteImpact>("GET", `/api/v1/athletes/${enc(athleteId)}/impact`),

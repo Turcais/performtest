@@ -18,11 +18,11 @@ import uuid
 from typing import Literal
 
 import pandas as pd
-from fastapi import APIRouter, Query, Request
+from fastapi import APIRouter, Depends, Query, Request
 from fastapi.responses import HTMLResponse, Response
 from sqlalchemy import select
 
-from .. import audit
+from .. import audit, text_service
 from ..auth import DB, CurrentPrincipal, Principal, deny
 from ..db import RlsContext, new_session, set_rls_context
 from ..engine import load
@@ -34,7 +34,14 @@ from ..reports import pdf
 from ..reports.messages import DEFAULT_LOCALE, LOCALES, Messages
 from ..reports.parent import parent_report_html, rebrand
 
-router = APIRouter(prefix="/api/v1", tags=["reports"], route_class=EngineRoute)
+
+def fresh_report_texts(db: DB) -> None:
+    """Rapor ve dışa aktarma: yöneticinin son metin düzeltmeleri bu süreçte yüklü olsun (Faz 4d)."""
+    text_service.ensure_reports_current(db)
+
+
+router = APIRouter(prefix="/api/v1", tags=["reports"], route_class=EngineRoute,
+                   dependencies=[Depends(fresh_report_texts)])
 
 Locale = Literal["tr", "en", "de", "fr", "es", "ru", "ar"]
 Format = Literal["html", "pdf"]

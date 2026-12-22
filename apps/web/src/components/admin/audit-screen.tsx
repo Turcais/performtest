@@ -74,6 +74,7 @@ export function AuditScreen() {
             <option value="club.">{t("audit.actionClub")}</option>
             <option value="athletes.">{t("audit.actionAthletes")}</option>
             <option value="catalog.">{t("audit.actionCatalog")}</option>
+            <option value="texts.">{t("nav.textsAdmin")}</option>
             <option value="report.">{t("audit.actionReport")}</option>
           </Select>
           <Select value={outcome} onChange={(e) => setOutcome(e.target.value)} aria-label={t("audit.filterOutcome")}>

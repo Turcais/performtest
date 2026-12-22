@@ -51,12 +51,12 @@ def messages_root() -> Path:
     return root
 
 
-def _flatten(tree: dict, prefix: str = "") -> dict[str, str]:
+def flatten(tree: dict, prefix: str = "") -> dict[str, str]:
     out: dict[str, str] = {}
     for k, v in tree.items():
         key = f"{prefix}.{k}" if prefix else k
         if isinstance(v, dict):
-            out.update(_flatten(v, key))
+            out.update(flatten(v, key))
         else:
             out[key] = v
     return out
@@ -67,7 +67,22 @@ def catalog(locale: str) -> dict[str, str]:
     if locale not in LOCALES:
         raise ValueError(f"desteklenmeyen dil: {locale}")
     with open(messages_root() / f"{locale}.json", encoding="utf-8") as fh:
-        return _flatten(json.load(fh))
+        return flatten(json.load(fh))
+
+
+# Yöneticinin düzelttiği metinler (Faz 4d, text_service): dil → {anahtar: metin}. Yerinde değişmez, bütünüyle değişir.
+_overrides: dict[str, dict[str, str]] = {}
+
+
+def set_overrides(overrides: dict[str, dict[str, str]]) -> None:
+    global _overrides
+    _overrides = overrides
+
+
+def effective(locale: str) -> dict[str, str]:
+    """Yerleşik metin + düzeltmeler. `catalog()` yerleşik kalır: motorun Türkçe adlarını anahtara o bağlar."""
+    changed = _overrides.get(locale)
+    return {**catalog(locale), **changed} if changed else catalog(locale)
 
 
 def parse_date(text: Any) -> date | None:
@@ -88,7 +103,7 @@ class Messages:
 
     def __init__(self, locale: str):
         self.locale = locale if locale in LOCALES else DEFAULT_LOCALE
-        self._cat = catalog(self.locale)
+        self._cat = effective(self.locale)
         self.rtl = self.locale in RTL_LOCALES
         self.dir = "rtl" if self.rtl else "ltr"
 

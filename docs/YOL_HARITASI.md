@@ -151,7 +151,7 @@ Her faz: ayrı commit(ler), testler yeşil, bilimsel regresyon (`araclar/reg.py`
 - Doğrulama: API 190 test (Faz 3'te +41), tokens 48, api-client 6, i18n 15, `tsc` temiz; uçtan uca (Playwright): tr/ar/ru/de, 1366 ve 390 px, personel ve veli; yatay taşma yok, konsol hatası yok, PDF ve Excel indirme. Eski `olcut/` bu fazda değişmedi.
 - Faz 3'e alınıp sonraya kalanlar (açık): taslakta çalışma (tez deseni: grup + ön/ara/son), ilgi anketi formu (şimdilik içe aktarma ile gelir), SWFT özel ekranı, antrenör ve kulüp raporunun çevirisi. Öneri: Faz 4'ün başında, katalog/içerik editörüyle birlikte.
 
-### Faz 4 — Admin: tam yönetim (sürüyor; 4a, 4b ve 4c tamam)
+### Faz 4 — Admin: tam yönetim (sürüyor; 4a–4d tamam)
 
 **4a ✅ Hesaplar ve erişim**
 - **İki adımlı doğrulama** (TOTP): `security/totp.py`, `mfa.py`; anahtar AES-GCM ile şifreli, her kod bir kez geçer, 10 tek kullanımlık kurtarma kodu (yalnız özet). Yanlış kod hesap/IP kilidine sayılır. Sistem yöneticisinde zorunlu: kurmadan bütün uçlar 403 (`auth.mfa_setup_required`), web `/two-factor`; üretimde kapatılamaz (`PERFORMETRE_SUPERADMIN_MFA_REQUIRED`). Öbür roller isteğe bağlı (Hesap ayarları). Telefon + kod kaybı: başka sistem yöneticisi sıfırlar; tek yönetici ise sunucuda `cli reset-mfa --email …`.
@@ -173,11 +173,20 @@ Her faz: ayrı commit(ler), testler yeşil, bilimsel regresyon (`araclar/reg.py`
 - **Yaş normları**: künye, yön, birim, örneklem; tablo CSV/Excel ile yüklenir, değişen hücreler eski değerle gösterilir, kaç ölçümün etkileneceği yazar. Denetim: kaynak zorunlu, iki cinsiyet, artan yüzdelikler, bilinen yüzdelik kümesi. Norm kaldırılabilir.
 - **Rapor sürümü**: üç raporun da altında "Norm ve katalog sürümü: 38t.3" (motor paketi . sürüm); PDF indirmesi denetim kaydına sürümle yazılır (`report.pdf`, ad yok). HTML görüntüleme denetim kaydına yazılmaz.
 - `olcut/norm.py` `degisken_yonu`: teste özgü yön anahtarı ("Test › Değişken"); varsayılan davranış aynı (eski testler + `reg.py` ile denetlendi).
-- Kapsam dışı (açık): yetişkin sınıflandırma normları (`NORMATIF`) ve HFZ eşikleri ekrandan düzenlenmez; 14 TSYT normunun üç aylık tabloları salt okunur (künyesi değişir); eklenen testin görseli ve kendine özgü türetilmiş değeri yoktur (yalnız "en iyi deneme" kuralı işler); norm değişince eski raporlar yeniden üretilirse yeni sürümle hesaplanır (saklanan PDF değişmez); içerik tek dildedir (4d).
+- Kapsam dışı (açık): yetişkin sınıflandırma normları (`NORMATIF`) ve HFZ eşikleri ekrandan düzenlenmez; 14 TSYT normunun üç aylık tabloları salt okunur (künyesi değişir); eklenen testin görseli ve kendine özgü türetilmiş değeri yoktur (yalnız "en iyi deneme" kuralı işler); norm değişince eski raporlar yeniden üretilirse yeni sürümle hesaplanır (saklanan PDF değişmez); katalog içeriği tek dildedir (açık karar).
 - Doğrulama: API 343 test (+92, 64'ü yetki matrisi), eski 233 test ve `reg.py` aynı; uçtan uca 7 dil, 1366 ve 390 px, iki işçi süreciyle.
 
+**4d ✅ Metin ve çeviri editörü** (`text_service.py`, `routers/texts.py`, göç 0007; web `admin/texts/`, `src/i18n/overrides.ts`)
+- **Yerleşik metin depoda kalır** (`packages/i18n/{messages,reports}/<dil>.json`); yöneticinin düzeltmesi veritabanındadır (`text_overrides`), kaydedince hemen yayındadır, her metin yerleşik hâline döndürülebilir. Geçmiş yalnız eklenir (`text_revisions`).
+- **Durum**: eksik · gözden geçirilmedi · yeniden bakılmalı (gözden geçirildikten sonra Türkçesi ya da çevirisi değişti) · gözden geçirildi. 6 dilin mevcut çevirileri "gözden geçirilmedi" ile başlar; tek tek ya da sayfa sayfa onaylanır.
+- **Denetim** (kayıtta, içe aktarmada ve okurken): ICU söz dizimi, yer tutucular, çoğul biçimler (ru, ar), biçim işaretleri, başka HTML yok, Excel sayfa/sütun adı kuralları. Uygulama güncellenince uymayan düzeltme gösterilmez, yerleşik metin kullanılır (editörde yazar).
+- **Dosya**: XLIFF 1.2 ve JSON; içe aktarma önce önizlenir, sorunlu satırlar alınmaz. Türkçe kaynak yalnız JSON.
+- API yanıt vermezse web son bilinen düzeltmeyi, o da yoksa yerleşik metni kullanır (en çok 1,5 sn bekler).
+- Kapsam dışı (açık): antrenör ve kulüp raporu ile katalog içeriği (test adı, protokol) Türkçedir, buradan çevrilmez; makine çevirisi hizmeti bağlı değildir. Bilinen, 4d'den önce de vardı: API tamamen kapalıyken giriş sayfası 500 verir (oturum denetimi) — 4e sağlık işinde.
+- Doğrulama: API 423 test (+80); uçtan uca giriş ekranı, menü, veli raporu (iki işçi süreci), çakışma, XLIFF gidiş-dönüş, 7 dil, 390 px.
+
 **Kalan**
-- 4d: içerik/çeviri editörü · 4e: marka, yedek, sağlık, SMTP, gözetimli kimliğe bürünme · 4f: Faz 3'ten kalanlar.
+- 4e: marka, yedek, sağlık, SMTP, gözetimli kimliğe bürünme · 4f: Faz 3'ten kalanlar.
 
 Kapsamın tamamı:
 - Kullanıcı/kulüp/sporcu: davet bağlantısı (e-posta), rol atama, askıya alma, oturumları kapatma, kulüp arşivleme, sporcu taşıma/birleştirme.

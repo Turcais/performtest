@@ -14,6 +14,9 @@ ADMIN_ENDPOINTS = [
         ("POST", "/test/revert"), ("GET", "/norms"), ("GET", "/norm"), ("GET", "/norm/table"), ("POST", "/norm/parse"),
         ("PUT", "/norm"), ("POST", "/norm/revert"), ("POST", "/publish"), ("GET", "/releases"),
         ("POST", "/releases/0/restore"))),
+    *((m, "/api/v1/admin/texts" + p) for m, p in (
+        ("GET", "/overview"), ("GET", ""), ("GET", "/entry"), ("PUT", "/entry"), ("POST", "/review"), ("GET", "/export"),
+        ("POST", "/import"))),
     ("GET", "/api/v1/admin/overview"),
     ("GET", "/api/v1/admin/users"),
     ("POST", "/api/v1/admin/users"),

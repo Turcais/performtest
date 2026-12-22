@@ -15,7 +15,7 @@ import uuid
 from collections.abc import Sequence
 from typing import Literal
 
-from fastapi import APIRouter, Header, Query, Request
+from fastapi import APIRouter, Depends, Header, Query, Request
 from fastapi.responses import Response
 from sqlalchemy import select
 
@@ -42,9 +42,10 @@ from ..schemas import (
     CompareSessionsSelectionIn,
     Locale,
 )
-from .reports import negotiate
+from .reports import fresh_report_texts, negotiate
 
-router = APIRouter(prefix="/api/v1", tags=["comparison"], route_class=EngineRoute)
+router = APIRouter(prefix="/api/v1", tags=["comparison"], route_class=EngineRoute,
+                   dependencies=[Depends(fresh_report_texts)])
 
 ExportFormat = Literal["xlsx", "csv"]
 

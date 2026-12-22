@@ -40,6 +40,7 @@ from fastapi.testclient import TestClient  # noqa: E402
 from sqlalchemy import create_engine, text  # noqa: E402
 from sqlalchemy.orm import Session  # noqa: E402
 
+from performetre_api import text_service  # noqa: E402
 from performetre_api.engine import overlay  # noqa: E402
 from performetre_api.db import RlsContext, get_engine, new_session, set_rls_context  # noqa: E402
 from performetre_api.main import create_app  # noqa: E402
@@ -60,7 +61,7 @@ def _schema() -> None:
 
 _owner_engine = create_engine(TEST_DB, connect_args={"options": "-c timezone=UTC"})
 
-ALL_TABLES = ("catalog_releases, catalog_draft, session_drafts, change_log, interest_surveys, test_results, test_sessions, studies, guardianships, athletes, "
+ALL_TABLES = ("text_revisions, text_overrides, catalog_releases, catalog_draft, session_drafts, change_log, interest_surveys, test_results, test_sessions, studies, guardianships, athletes, "
               "audit_events, login_attempts, auth_sessions, recovery_codes, invitations, memberships, clubs, users")
 
 
@@ -76,6 +77,7 @@ def _clean() -> None:
     with _owner_engine.begin() as con:
         con.execute(text(f"TRUNCATE {ALL_TABLES} RESTART IDENTITY CASCADE"))
     overlay.reset()
+    text_service.reset()
 
 
 @pytest.fixture

@@ -6,8 +6,7 @@ Küçük ICU MessageFormat yorumlayıcısı — web'deki next-intl ile aynı sö
 - kesme işareti ICU'daki gibi: `''` → `'`; `'{`…`}'` alıntılanmış metin; başka yerde `'` olduğu gibi kalır
   (Türkçedeki "cm'den", "Belçika'da" bozulmadan durur).
 
-`html=True` ile argüman değerleri HTML'e kaçırılır, iletinin kendi metni (güvenilir kaynak: depodaki çeviri
-dosyası) olduğu gibi kalır; böylece iletide `<b>` gibi küçük biçimlendirme kullanılabilir.
+`html=True` ile argüman değerleri HTML'e kaçırılır, iletinin kendi metni (depodaki çeviri dosyası ya da text_service.check'ten geçmiş düzeltme) olduğu gibi kalır; böylece iletide `<b>` gibi küçük biçimlendirme kullanılabilir.
 """
 from __future__ import annotations
 

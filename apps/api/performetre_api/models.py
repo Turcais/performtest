@@ -562,3 +562,39 @@ class CatalogDraft(Base):
 
     __table_args__ = (CheckConstraint("id = 1", name="single_row"),
                       CheckConstraint("version >= 1", name="version_positive"))
+
+
+class TextOverride(Base):
+    """Arayüz/rapor metninde yöneticinin düzeltmesi ve gözden geçirme işareti (Faz 4d); yerleşik metin depodaki dosyada."""
+
+    __tablename__ = "text_overrides"
+
+    area: Mapped[str] = mapped_column(String(16), primary_key=True)
+    key: Mapped[str] = mapped_column(String(160), primary_key=True)
+    locale: Mapped[str] = mapped_column(String(5), primary_key=True)
+    value: Mapped[str | None] = mapped_column(Text)  # NULL: yerleşik metin geçerli, yalnız gözden geçirildi
+    reviewed: Mapped[str | None] = mapped_column(String(32))  # bakılan kaynak + çevirinin parmak izi
+    updated_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
+    updated_at: Mapped[datetime] = _updated_at()
+
+    __table_args__ = (CheckConstraint("area IN ('messages', 'reports')", name="area"),
+                      CheckConstraint("value IS NOT NULL OR reviewed IS NOT NULL", name="not_empty"))
+
+
+class TextRevision(Base):
+    """Metin değişikliklerinin geçmişi (yalnız ekleme). En büyük `id`, süreçlerin gördüğü sürüm numarasıdır."""
+
+    __tablename__ = "text_revisions"
+
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
+    area: Mapped[str] = mapped_column(String(16), nullable=False)
+    key: Mapped[str] = mapped_column(String(160), nullable=False)
+    locale: Mapped[str] = mapped_column(String(5), nullable=False)
+    action: Mapped[str] = mapped_column(String(10), nullable=False)  # edit | revert | review | import
+    old_value: Mapped[str | None] = mapped_column(Text)
+    new_value: Mapped[str | None] = mapped_column(Text)
+    reviewed: Mapped[bool] = mapped_column(nullable=False)
+    changed_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
+    changed_at: Mapped[datetime] = _created_at()
+
+    __table_args__ = (Index("ix_text_revisions_text", "area", "key", "locale", "id"),)

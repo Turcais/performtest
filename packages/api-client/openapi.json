@@ -1864,6 +1864,480 @@
         }
       }
     },
+    "/api/v1/texts/{locale}": {
+      "get": {
+        "tags": [
+          "texts"
+        ],
+        "summary": "Public Texts",
+        "operationId": "public_texts_api_v1_texts__locale__get",
+        "parameters": [
+          {
+            "name": "locale",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "tr",
+                "en",
+                "de",
+                "fr",
+                "es",
+                "ru",
+                "ar"
+              ],
+              "type": "string",
+              "title": "Locale"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicTextsOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/texts/overview": {
+      "get": {
+        "tags": [
+          "texts"
+        ],
+        "summary": "Overview",
+        "operationId": "overview_api_v1_admin_texts_overview_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TextOverviewOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/texts": {
+      "get": {
+        "tags": [
+          "texts"
+        ],
+        "summary": "List Texts",
+        "operationId": "list_texts_api_v1_admin_texts_get",
+        "parameters": [
+          {
+            "name": "area",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "enum": [
+                "messages",
+                "reports"
+              ],
+              "type": "string",
+              "title": "Area"
+            }
+          },
+          {
+            "name": "locale",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "enum": [
+                "tr",
+                "en",
+                "de",
+                "fr",
+                "es",
+                "ru",
+                "ar"
+              ],
+              "type": "string",
+              "title": "Locale"
+            }
+          },
+          {
+            "name": "section",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 60,
+              "default": "",
+              "title": "Section"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "missing",
+                    "unreviewed",
+                    "outdated",
+                    "reviewed",
+                    "edited",
+                    "open"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 200,
+              "default": "",
+              "title": "Q"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 25,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TextListOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/texts/entry": {
+      "get": {
+        "tags": [
+          "texts"
+        ],
+        "summary": "Get Entry",
+        "operationId": "get_entry_api_v1_admin_texts_entry_get",
+        "parameters": [
+          {
+            "name": "area",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "enum": [
+                "messages",
+                "reports"
+              ],
+              "type": "string",
+              "title": "Area"
+            }
+          },
+          {
+            "name": "key",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160,
+              "pattern": "^[A-Za-z0-9_.\\-]+$",
+              "title": "Key"
+            }
+          },
+          {
+            "name": "locale",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "enum": [
+                "tr",
+                "en",
+                "de",
+                "fr",
+                "es",
+                "ru",
+                "ar"
+              ],
+              "type": "string",
+              "title": "Locale"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TextEntryOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "texts"
+        ],
+        "summary": "Save Entry",
+        "description": "Tek metni kaydeder (hemen yayında). `value: null` yerleşik metne döndürür.",
+        "operationId": "save_entry_api_v1_admin_texts_entry_put",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TextSaveIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TextEntryOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/texts/review": {
+      "post": {
+        "tags": [
+          "texts"
+        ],
+        "summary": "Review",
+        "description": "Görülen metinleri değiştirmeden \"gözden geçirildi\" sayar; bu arada değişen atlanır.",
+        "operationId": "review_api_v1_admin_texts_review_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TextReviewIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TextReviewOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/texts/export": {
+      "get": {
+        "tags": [
+          "texts"
+        ],
+        "summary": "Export",
+        "description": "Bütün metinler (arayüz + rapor) tek dosyada; çevirmene gönderilip geri alınabilir.",
+        "operationId": "export_api_v1_admin_texts_export_get",
+        "parameters": [
+          {
+            "name": "locale",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "enum": [
+                "tr",
+                "en",
+                "de",
+                "fr",
+                "es",
+                "ru",
+                "ar"
+              ],
+              "type": "string",
+              "title": "Locale"
+            }
+          },
+          {
+            "name": "format",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "xliff",
+                "json"
+              ],
+              "type": "string",
+              "default": "xliff",
+              "title": "Format"
+            }
+          },
+          {
+            "name": "only_open",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Only Open"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/texts/import": {
+      "post": {
+        "tags": [
+          "texts"
+        ],
+        "summary": "Import File",
+        "description": "Önce önizleme (`apply_revision` yok), sonra aynı dosyayla uygulama. Arada metinler değiştiyse 409.",
+        "operationId": "import_file_api_v1_admin_texts_import_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TextImportIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TextImportOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/clubs/{club_id}/members": {
       "get": {
         "tags": [
@@ -12328,6 +12802,28 @@
         "title": "PlausibilityWarningOut",
         "description": "Olağandışı değer uyarısı (kayıt ENGELLENMEZ). kind: norm (yaş/cinsiyet normunda ≈P1–P99 dışı), world_record\n(fiziksel olarak olası değil), previous (sporcunun önceki ölçümünün ×3'ü üstü / ÷3'ü altı). Metni istemci\nkullanıcının dilinde kurar; `text_tr` eski uygulamanın metnidir."
       },
+      "PublicTextsOut": {
+        "properties": {
+          "revision": {
+            "type": "integer",
+            "title": "Revision"
+          },
+          "messages": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Messages"
+          }
+        },
+        "type": "object",
+        "required": [
+          "revision",
+          "messages"
+        ],
+        "title": "PublicTextsOut",
+        "description": "Web sunucusunun yerleşik metinlerin üstüne koyduğu düzeltmeler."
+      },
       "RecoveryCodesOut": {
         "properties": {
           "recovery_codes": {
@@ -13297,6 +13793,738 @@
           "temporary_password"
         ],
         "title": "TemporaryPasswordOut"
+      },
+      "TextEntryOut": {
+        "properties": {
+          "area": {
+            "type": "string",
+            "enum": [
+              "messages",
+              "reports"
+            ],
+            "title": "Area"
+          },
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          },
+          "builtin": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Builtin"
+          },
+          "edited": {
+            "type": "boolean",
+            "title": "Edited"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "source",
+              "missing",
+              "unreviewed",
+              "outdated",
+              "reviewed"
+            ],
+            "title": "Status"
+          },
+          "ignored": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ignored"
+          },
+          "fingerprint": {
+            "type": "string",
+            "title": "Fingerprint"
+          },
+          "placeholders": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Placeholders"
+          },
+          "others": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "propertyNames": {
+              "enum": [
+                "tr",
+                "en",
+                "de",
+                "fr",
+                "es",
+                "ru",
+                "ar"
+              ]
+            },
+            "type": "object",
+            "title": "Others"
+          },
+          "history": {
+            "items": {
+              "$ref": "#/components/schemas/TextRevisionOut"
+            },
+            "type": "array",
+            "title": "History"
+          }
+        },
+        "type": "object",
+        "required": [
+          "area",
+          "key",
+          "source",
+          "value",
+          "builtin",
+          "edited",
+          "status",
+          "ignored",
+          "fingerprint",
+          "placeholders",
+          "others",
+          "history"
+        ],
+        "title": "TextEntryOut"
+      },
+      "TextImportChangeOut": {
+        "properties": {
+          "area": {
+            "type": "string",
+            "enum": [
+              "messages",
+              "reports"
+            ],
+            "title": "Area"
+          },
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "old": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Old"
+          },
+          "new": {
+            "type": "string",
+            "title": "New"
+          },
+          "source_changed": {
+            "type": "boolean",
+            "title": "Source Changed"
+          }
+        },
+        "type": "object",
+        "required": [
+          "area",
+          "key",
+          "old",
+          "new",
+          "source_changed"
+        ],
+        "title": "TextImportChangeOut"
+      },
+      "TextImportIn": {
+        "properties": {
+          "filename": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Filename"
+          },
+          "content_base64": {
+            "type": "string",
+            "maxLength": 2900000,
+            "minLength": 4,
+            "title": "Content Base64"
+          },
+          "locale": {
+            "type": "string",
+            "enum": [
+              "tr",
+              "en",
+              "de",
+              "fr",
+              "es",
+              "ru",
+              "ar"
+            ],
+            "title": "Locale"
+          },
+          "reviewed": {
+            "type": "boolean",
+            "title": "Reviewed",
+            "default": false
+          },
+          "apply_revision": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Apply Revision"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "filename",
+          "content_base64",
+          "locale"
+        ],
+        "title": "TextImportIn"
+      },
+      "TextImportOut": {
+        "properties": {
+          "revision": {
+            "type": "integer",
+            "title": "Revision"
+          },
+          "applied": {
+            "type": "boolean",
+            "title": "Applied"
+          },
+          "changes": {
+            "items": {
+              "$ref": "#/components/schemas/TextImportChangeOut"
+            },
+            "type": "array",
+            "title": "Changes"
+          },
+          "reviewed": {
+            "type": "integer",
+            "title": "Reviewed"
+          },
+          "unchanged": {
+            "type": "integer",
+            "title": "Unchanged"
+          },
+          "unknown": {
+            "type": "integer",
+            "title": "Unknown"
+          },
+          "source_changed": {
+            "type": "integer",
+            "title": "Source Changed"
+          },
+          "problems": {
+            "items": {
+              "$ref": "#/components/schemas/TextProblemOut"
+            },
+            "type": "array",
+            "title": "Problems"
+          }
+        },
+        "type": "object",
+        "required": [
+          "revision",
+          "applied",
+          "changes",
+          "reviewed",
+          "unchanged",
+          "unknown",
+          "source_changed",
+          "problems"
+        ],
+        "title": "TextImportOut"
+      },
+      "TextItemOut": {
+        "properties": {
+          "area": {
+            "type": "string",
+            "enum": [
+              "messages",
+              "reports"
+            ],
+            "title": "Area"
+          },
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          },
+          "builtin": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Builtin"
+          },
+          "edited": {
+            "type": "boolean",
+            "title": "Edited"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "source",
+              "missing",
+              "unreviewed",
+              "outdated",
+              "reviewed"
+            ],
+            "title": "Status"
+          },
+          "ignored": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ignored"
+          },
+          "fingerprint": {
+            "type": "string",
+            "title": "Fingerprint"
+          }
+        },
+        "type": "object",
+        "required": [
+          "area",
+          "key",
+          "source",
+          "value",
+          "builtin",
+          "edited",
+          "status",
+          "ignored",
+          "fingerprint"
+        ],
+        "title": "TextItemOut"
+      },
+      "TextListOut": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/TextItemOut"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "total"
+        ],
+        "title": "TextListOut"
+      },
+      "TextOverviewOut": {
+        "properties": {
+          "locales": {
+            "items": {
+              "$ref": "#/components/schemas/TextOverviewRow"
+            },
+            "type": "array",
+            "title": "Locales"
+          },
+          "sections": {
+            "additionalProperties": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "propertyNames": {
+              "enum": [
+                "messages",
+                "reports"
+              ]
+            },
+            "type": "object",
+            "title": "Sections"
+          }
+        },
+        "type": "object",
+        "required": [
+          "locales",
+          "sections"
+        ],
+        "title": "TextOverviewOut"
+      },
+      "TextOverviewRow": {
+        "properties": {
+          "locale": {
+            "type": "string",
+            "enum": [
+              "tr",
+              "en",
+              "de",
+              "fr",
+              "es",
+              "ru",
+              "ar"
+            ],
+            "title": "Locale"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "edited": {
+            "type": "integer",
+            "title": "Edited"
+          },
+          "missing": {
+            "type": "integer",
+            "title": "Missing"
+          },
+          "unreviewed": {
+            "type": "integer",
+            "title": "Unreviewed"
+          },
+          "outdated": {
+            "type": "integer",
+            "title": "Outdated"
+          },
+          "reviewed": {
+            "type": "integer",
+            "title": "Reviewed"
+          }
+        },
+        "type": "object",
+        "required": [
+          "locale",
+          "total",
+          "edited",
+          "missing",
+          "unreviewed",
+          "outdated",
+          "reviewed"
+        ],
+        "title": "TextOverviewRow"
+      },
+      "TextProblemOut": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "area": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "messages",
+                  "reports"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Area"
+          },
+          "key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Key"
+          },
+          "names": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Names",
+            "default": []
+          },
+          "count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Count"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code"
+        ],
+        "title": "TextProblemOut"
+      },
+      "TextReviewIn": {
+        "properties": {
+          "area": {
+            "type": "string",
+            "enum": [
+              "messages",
+              "reports"
+            ],
+            "title": "Area"
+          },
+          "locale": {
+            "type": "string",
+            "enum": [
+              "tr",
+              "en",
+              "de",
+              "fr",
+              "es",
+              "ru",
+              "ar"
+            ],
+            "title": "Locale"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/TextReviewItemIn"
+            },
+            "type": "array",
+            "maxItems": 100,
+            "minItems": 1,
+            "title": "Items"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "area",
+          "locale",
+          "items"
+        ],
+        "title": "TextReviewIn"
+      },
+      "TextReviewItemIn": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "maxLength": 160,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_.\\-]+$",
+            "title": "Key"
+          },
+          "fingerprint": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Fingerprint"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "key",
+          "fingerprint"
+        ],
+        "title": "TextReviewItemIn"
+      },
+      "TextReviewOut": {
+        "properties": {
+          "reviewed": {
+            "type": "integer",
+            "title": "Reviewed"
+          },
+          "skipped": {
+            "type": "integer",
+            "title": "Skipped"
+          }
+        },
+        "type": "object",
+        "required": [
+          "reviewed",
+          "skipped"
+        ],
+        "title": "TextReviewOut"
+      },
+      "TextRevisionOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "edit",
+              "revert",
+              "review",
+              "import"
+            ],
+            "title": "Action"
+          },
+          "old_value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Old Value"
+          },
+          "new_value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "New Value"
+          },
+          "reviewed": {
+            "type": "boolean",
+            "title": "Reviewed"
+          },
+          "changed_by": {
+            "type": "string",
+            "title": "Changed By"
+          },
+          "changed_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Changed At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "action",
+          "old_value",
+          "new_value",
+          "reviewed",
+          "changed_by",
+          "changed_at"
+        ],
+        "title": "TextRevisionOut"
+      },
+      "TextSaveIn": {
+        "properties": {
+          "area": {
+            "type": "string",
+            "enum": [
+              "messages",
+              "reports"
+            ],
+            "title": "Area"
+          },
+          "key": {
+            "type": "string",
+            "maxLength": 160,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_.\\-]+$",
+            "title": "Key"
+          },
+          "locale": {
+            "type": "string",
+            "enum": [
+              "tr",
+              "en",
+              "de",
+              "fr",
+              "es",
+              "ru",
+              "ar"
+            ],
+            "title": "Locale"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 4000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          },
+          "reviewed": {
+            "type": "boolean",
+            "title": "Reviewed",
+            "default": true
+          },
+          "fingerprint": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Fingerprint"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "area",
+          "key",
+          "locale",
+          "value",
+          "fingerprint"
+        ],
+        "title": "TextSaveIn"
       },
       "TransferIn": {
         "properties": {

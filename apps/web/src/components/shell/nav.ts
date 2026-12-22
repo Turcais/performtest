@@ -5,6 +5,7 @@ import {
   FilePen,
   FileText,
   GitCompareArrows,
+  Languages,
   LayoutDashboard,
   Library,
   ScrollText,
@@ -45,6 +46,7 @@ export const adminNav: NavItem[] = [
   { href: "/admin/users", key: "users", icon: Users },
   { href: "/admin/clubs", key: "clubs", icon: Building2 },
   { href: "/admin/catalog", key: "catalogAdmin", icon: BookCopy },
+  { href: "/admin/texts", key: "textsAdmin", icon: Languages },
   { href: "/admin/audit", key: "audit", icon: ScrollText },
 ];
 

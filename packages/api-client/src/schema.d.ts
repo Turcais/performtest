@@ -702,6 +702,138 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/texts/{locale}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Public Texts */
+        get: operations["public_texts_api_v1_texts__locale__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/texts/overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Overview */
+        get: operations["overview_api_v1_admin_texts_overview_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/texts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Texts */
+        get: operations["list_texts_api_v1_admin_texts_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/texts/entry": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Entry */
+        get: operations["get_entry_api_v1_admin_texts_entry_get"];
+        /**
+         * Save Entry
+         * @description Tek metni kaydeder (hemen yayında). `value: null` yerleşik metne döndürür.
+         */
+        put: operations["save_entry_api_v1_admin_texts_entry_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/texts/review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Review
+         * @description Görülen metinleri değiştirmeden "gözden geçirildi" sayar; bu arada değişen atlanır.
+         */
+        post: operations["review_api_v1_admin_texts_review_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/texts/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Export
+         * @description Bütün metinler (arayüz + rapor) tek dosyada; çevirmene gönderilip geri alınabilir.
+         */
+        get: operations["export_api_v1_admin_texts_export_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/texts/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Import File
+         * @description Önce önizleme (`apply_revision` yok), sonra aynı dosyayla uygulama. Arada metinler değiştiyse 409.
+         */
+        post: operations["import_file_api_v1_admin_texts_import_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/clubs/{club_id}/members": {
         parameters: {
             query?: never;
@@ -4089,6 +4221,18 @@ export interface components {
             /** Text Tr */
             text_tr: string;
         };
+        /**
+         * PublicTextsOut
+         * @description Web sunucusunun yerleşik metinlerin üstüne koyduğu düzeltmeler.
+         */
+        PublicTextsOut: {
+            /** Revision */
+            revision: number;
+            /** Messages */
+            messages: {
+                [key: string]: string;
+            };
+        };
         /** RecoveryCodesOut */
         RecoveryCodesOut: {
             /** Recovery Codes */
@@ -4441,6 +4585,250 @@ export interface components {
         TemporaryPasswordOut: {
             /** Temporary Password */
             temporary_password: string;
+        };
+        /** TextEntryOut */
+        TextEntryOut: {
+            /**
+             * Area
+             * @enum {string}
+             */
+            area: "messages" | "reports";
+            /** Key */
+            key: string;
+            /** Source */
+            source: string;
+            /** Value */
+            value: string | null;
+            /** Builtin */
+            builtin: string | null;
+            /** Edited */
+            edited: boolean;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "source" | "missing" | "unreviewed" | "outdated" | "reviewed";
+            /** Ignored */
+            ignored: string | null;
+            /** Fingerprint */
+            fingerprint: string;
+            /** Placeholders */
+            placeholders: string[];
+            /** Others */
+            others: {
+                [key: string]: string;
+            };
+            /** History */
+            history: components["schemas"]["TextRevisionOut"][];
+        };
+        /** TextImportChangeOut */
+        TextImportChangeOut: {
+            /**
+             * Area
+             * @enum {string}
+             */
+            area: "messages" | "reports";
+            /** Key */
+            key: string;
+            /** Old */
+            old: string | null;
+            /** New */
+            new: string;
+            /** Source Changed */
+            source_changed: boolean;
+        };
+        /** TextImportIn */
+        TextImportIn: {
+            /** Filename */
+            filename: string;
+            /** Content Base64 */
+            content_base64: string;
+            /**
+             * Locale
+             * @enum {string}
+             */
+            locale: "tr" | "en" | "de" | "fr" | "es" | "ru" | "ar";
+            /**
+             * Reviewed
+             * @default false
+             */
+            reviewed: boolean;
+            /** Apply Revision */
+            apply_revision?: number | null;
+        };
+        /** TextImportOut */
+        TextImportOut: {
+            /** Revision */
+            revision: number;
+            /** Applied */
+            applied: boolean;
+            /** Changes */
+            changes: components["schemas"]["TextImportChangeOut"][];
+            /** Reviewed */
+            reviewed: number;
+            /** Unchanged */
+            unchanged: number;
+            /** Unknown */
+            unknown: number;
+            /** Source Changed */
+            source_changed: number;
+            /** Problems */
+            problems: components["schemas"]["TextProblemOut"][];
+        };
+        /** TextItemOut */
+        TextItemOut: {
+            /**
+             * Area
+             * @enum {string}
+             */
+            area: "messages" | "reports";
+            /** Key */
+            key: string;
+            /** Source */
+            source: string;
+            /** Value */
+            value: string | null;
+            /** Builtin */
+            builtin: string | null;
+            /** Edited */
+            edited: boolean;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "source" | "missing" | "unreviewed" | "outdated" | "reviewed";
+            /** Ignored */
+            ignored: string | null;
+            /** Fingerprint */
+            fingerprint: string;
+        };
+        /** TextListOut */
+        TextListOut: {
+            /** Items */
+            items: components["schemas"]["TextItemOut"][];
+            /** Total */
+            total: number;
+        };
+        /** TextOverviewOut */
+        TextOverviewOut: {
+            /** Locales */
+            locales: components["schemas"]["TextOverviewRow"][];
+            /** Sections */
+            sections: {
+                [key: string]: string[];
+            };
+        };
+        /** TextOverviewRow */
+        TextOverviewRow: {
+            /**
+             * Locale
+             * @enum {string}
+             */
+            locale: "tr" | "en" | "de" | "fr" | "es" | "ru" | "ar";
+            /** Total */
+            total: number;
+            /** Edited */
+            edited: number;
+            /** Missing */
+            missing: number;
+            /** Unreviewed */
+            unreviewed: number;
+            /** Outdated */
+            outdated: number;
+            /** Reviewed */
+            reviewed: number;
+        };
+        /** TextProblemOut */
+        TextProblemOut: {
+            /** Code */
+            code: string;
+            /** Area */
+            area?: ("messages" | "reports") | null;
+            /** Key */
+            key?: string | null;
+            /**
+             * Names
+             * @default []
+             */
+            names: string[];
+            /** Count */
+            count?: number | null;
+        };
+        /** TextReviewIn */
+        TextReviewIn: {
+            /**
+             * Area
+             * @enum {string}
+             */
+            area: "messages" | "reports";
+            /**
+             * Locale
+             * @enum {string}
+             */
+            locale: "tr" | "en" | "de" | "fr" | "es" | "ru" | "ar";
+            /** Items */
+            items: components["schemas"]["TextReviewItemIn"][];
+        };
+        /** TextReviewItemIn */
+        TextReviewItemIn: {
+            /** Key */
+            key: string;
+            /** Fingerprint */
+            fingerprint: string;
+        };
+        /** TextReviewOut */
+        TextReviewOut: {
+            /** Reviewed */
+            reviewed: number;
+            /** Skipped */
+            skipped: number;
+        };
+        /** TextRevisionOut */
+        TextRevisionOut: {
+            /** Id */
+            id: number;
+            /**
+             * Action
+             * @enum {string}
+             */
+            action: "edit" | "revert" | "review" | "import";
+            /** Old Value */
+            old_value: string | null;
+            /** New Value */
+            new_value: string | null;
+            /** Reviewed */
+            reviewed: boolean;
+            /** Changed By */
+            changed_by: string;
+            /**
+             * Changed At
+             * Format: date-time
+             */
+            changed_at: string;
+        };
+        /** TextSaveIn */
+        TextSaveIn: {
+            /**
+             * Area
+             * @enum {string}
+             */
+            area: "messages" | "reports";
+            /** Key */
+            key: string;
+            /**
+             * Locale
+             * @enum {string}
+             */
+            locale: "tr" | "en" | "de" | "fr" | "es" | "ru" | "ar";
+            /** Value */
+            value: string | null;
+            /**
+             * Reviewed
+             * @default true
+             */
+            reviewed: boolean;
+            /** Fingerprint */
+            fingerprint: string;
         };
         /** TransferIn */
         TransferIn: {
@@ -5853,6 +6241,257 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CatalogRestoreOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    public_texts_api_v1_texts__locale__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                locale: "tr" | "en" | "de" | "fr" | "es" | "ru" | "ar";
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicTextsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    overview_api_v1_admin_texts_overview_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TextOverviewOut"];
+                };
+            };
+        };
+    };
+    list_texts_api_v1_admin_texts_get: {
+        parameters: {
+            query: {
+                area: "messages" | "reports";
+                locale: "tr" | "en" | "de" | "fr" | "es" | "ru" | "ar";
+                section?: string;
+                status?: ("missing" | "unreviewed" | "outdated" | "reviewed" | "edited" | "open") | null;
+                q?: string;
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TextListOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_entry_api_v1_admin_texts_entry_get: {
+        parameters: {
+            query: {
+                area: "messages" | "reports";
+                key: string;
+                locale: "tr" | "en" | "de" | "fr" | "es" | "ru" | "ar";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TextEntryOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    save_entry_api_v1_admin_texts_entry_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TextSaveIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TextEntryOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    review_api_v1_admin_texts_review_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TextReviewIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TextReviewOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    export_api_v1_admin_texts_export_get: {
+        parameters: {
+            query: {
+                locale: "tr" | "en" | "de" | "fr" | "es" | "ru" | "ar";
+                format?: "xliff" | "json";
+                only_open?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    import_file_api_v1_admin_texts_import_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TextImportIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TextImportOut"];
                 };
             };
             /** @description Validation Error */

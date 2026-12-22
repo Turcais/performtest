@@ -1422,3 +1422,128 @@ class CatalogReleaseOut(BaseModel):
 class CatalogRestoreOut(BaseModel):
     draft: CatalogDraftOut
     kept: list[str]
+
+
+# ── Metin ve çeviri editörü (Faz 4d) ───────────────────────────────────────
+
+TextArea = Literal["messages", "reports"]
+TextStatus = Literal["source", "missing", "unreviewed", "outdated", "reviewed"]
+TextKey = Annotated[str, Field(min_length=1, max_length=160, pattern=r"^[A-Za-z0-9_.\-]+$")]
+Fingerprint = Annotated[str, Field(pattern=r"^[0-9a-f]{32}$")]
+
+
+class PublicTextsOut(BaseModel):
+    """Web sunucusunun yerleşik metinlerin üstüne koyduğu düzeltmeler."""
+
+    revision: int
+    messages: dict[str, str]
+
+
+class TextOverviewRow(BaseModel):
+    locale: Locale
+    total: int
+    edited: int
+    missing: int
+    unreviewed: int
+    outdated: int
+    reviewed: int
+
+
+class TextOverviewOut(BaseModel):
+    locales: list[TextOverviewRow]
+    sections: dict[TextArea, list[str]]
+
+
+class TextItemOut(BaseModel):
+    area: TextArea
+    key: str
+    source: str
+    value: str | None
+    builtin: str | None
+    edited: bool
+    status: TextStatus
+    ignored: str | None
+    fingerprint: str
+
+
+class TextListOut(BaseModel):
+    items: list[TextItemOut]
+    total: int
+
+
+class TextProblemOut(BaseModel):
+    code: str
+    area: TextArea | None = None
+    key: str | None = None
+    names: list[str] = []
+    count: int | None = None
+
+
+class TextRevisionOut(BaseModel):
+    id: int
+    action: Literal["edit", "revert", "review", "import"]
+    old_value: str | None
+    new_value: str | None
+    reviewed: bool
+    changed_by: str
+    changed_at: datetime
+
+
+class TextEntryOut(TextItemOut):
+    placeholders: list[str]
+    others: dict[Locale, str]
+    history: list[TextRevisionOut]
+
+
+class TextSaveIn(BaseModel):
+    # Boşluk kırpılmaz: liste ayırıcısı ", " gibi metinlerde sondaki boşluk anlamlıdır (kural text_service.normalize).
+    model_config = ConfigDict(extra="forbid")
+
+    area: TextArea
+    key: TextKey
+    locale: Locale
+    value: str | None = Field(max_length=4_000)  # None: yerleşik metne dönüş
+    reviewed: bool = True
+    fingerprint: Fingerprint
+
+
+class TextReviewItemIn(StrictModel):
+    key: TextKey
+    fingerprint: Fingerprint
+
+
+class TextReviewIn(StrictModel):
+    area: TextArea
+    locale: Locale
+    items: list[TextReviewItemIn] = Field(min_length=1, max_length=100)
+
+
+class TextReviewOut(BaseModel):
+    reviewed: int
+    skipped: int
+
+
+class TextImportIn(ImportParseIn):
+    locale: Locale
+    reviewed: bool = False
+    # Önizlemede görülen sürüm; None: yalnız önizleme, hiçbir şey yazılmaz.
+    apply_revision: int | None = Field(default=None, ge=0)
+
+
+class TextImportChangeOut(BaseModel):
+    area: TextArea
+    key: str
+    old: str | None
+    new: str
+    source_changed: bool
+
+
+class TextImportOut(BaseModel):
+    revision: int
+    applied: bool
+    changes: list[TextImportChangeOut]
+    reviewed: int
+    unchanged: int
+    unknown: int
+    source_changed: int
+    problems: list[TextProblemOut]
