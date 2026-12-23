@@ -7,7 +7,8 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PIP_NO_CACHE_DIR=1 \
     PIP_DISABLE_PIP_VERSION_CHECK=1 \
     PERFORMETRE_ENGINE_ROOT=/app/engine \
-    PERFORMETRE_MESSAGES_ROOT=/app/messages/reports
+    PERFORMETRE_MESSAGES_ROOT=/app/messages/reports \
+    PERFORMETRE_DEMO_ROOT=/app/demo
 
 WORKDIR /app
 
@@ -32,6 +33,9 @@ COPY veri /app/engine/veri
 COPY packages/i18n/reports /app/messages/reports
 COPY packages/i18n/messages /app/messages/messages
 COPY packages/i18n/catalog /app/messages/catalog
+
+# Tanıtım kurulumunun hayali sporcuları (yalnız `cli demo-setup` okur).
+COPY tohum_veri /app/demo
 
 COPY apps/api/pyproject.toml apps/api/alembic.ini ./
 COPY apps/api/migrations ./migrations

@@ -122,6 +122,73 @@ def seed_dev() -> int:
         db.close()
 
 
+DEMO_CLUBS = [  # kod, ad, şehir, tohum_veri içindeki klasör
+    ("demo-ankara", "Demo Ankara Spor Kulübü", "Ankara", "."),
+    ("demo-istanbul", "Demo İstanbul Spor Kulübü", "İstanbul", "kulupler/demo-kulup-b"),
+]
+DEMO_USERS = [
+    ("yonetici@performetre.dev", "Demo Sistem Yöneticisi", True, []),
+    ("kulup@performetre.dev", "Demo Kulüp Yöneticisi", False, [("demo-ankara", "club_admin")]),
+    ("antrenor@performetre.dev", "Demo Antrenör", False, [("demo-ankara", "coach"), ("demo-istanbul", "coach")]),
+    ("veli@performetre.dev", "Demo Veli", False, [("demo-ankara", "parent")]),
+]
+
+
+def demo_setup() -> int:
+    """
+    Tanıtım kurulumu: göçleri uygular; veritabanında hiç kullanıcı yoksa hayali kulüp, sporcu ve hesapları yazar.
+    Var olan veriye dokunmaz. Aynı anda açılan kapsayıcılar danışma kilidiyle sıraya girer.
+    """
+    from pathlib import Path
+
+    from alembic import command
+    from alembic.config import Config
+    from sqlalchemy import create_engine, text
+
+    from .legacy.xlsx_source import read_folder
+    from .models import Athlete, Guardianship
+
+    password, owner_password = (os.environ.get(k, "") for k in ("PERFORMETRE_DEMO_PASSWORD", "PERFORMETRE_DEMO_OWNER_PASSWORD"))
+    for p in (password, owner_password):
+        if password_problems(p, email="demo@performetre.dev", full_name="Demo"):
+            print("PERFORMETRE_DEMO_PASSWORD ve PERFORMETRE_DEMO_OWNER_PASSWORD parola politikasına uymalı.", file=sys.stderr)
+            return 2
+    root = Path(os.environ.get("PERFORMETRE_DEMO_ROOT") or Path(__file__).resolve().parents[3] / "tohum_veri")
+    lock = create_engine(get_settings().migration_database_url).connect()
+    try:
+        lock.execute(text("SELECT pg_advisory_lock(hashtextextended('performetre-demo', 0))"))
+        lock.commit()
+        command.upgrade(Config("alembic.ini"), "head")
+        db = _owner_session()
+        try:
+            if db.scalar(select(User.id).limit(1)):
+                print("Demo hazır (veri var).")
+                return 0
+            for code, name, _, folder in DEMO_CLUBS:
+                if run_import([read_folder(str(root / folder), code)], apply=True, club_name=name):
+                    return 1
+            clubs = {c.code: c for c in db.scalars(select(Club))}
+            for code, _, city, _ in DEMO_CLUBS:
+                clubs[code].city, clubs[code].comparison_consent = city, True
+            users = {}
+            for email, name, superadmin, memberships in [*DEMO_USERS, ("sahip@performetre.dev", "Performetre", True, [])]:
+                pw = owner_password if email.startswith("sahip@") else password
+                users[email] = u = User(email=email, full_name=name, password_hash=hash_password(pw), is_superadmin=superadmin)
+                db.add(u)
+                db.flush()
+                db.add_all(Membership(user_id=u.id, club_id=clubs[c].id, role=r) for c, r in memberships)
+            children = db.scalars(select(Athlete).where(Athlete.club_id == clubs["demo-ankara"].id,
+                                                        Athlete.first_name.in_(["Elif", "Ali"])))
+            db.add_all(Guardianship(club_id=a.club_id, user_id=users["veli@performetre.dev"].id, athlete_id=a.id) for a in children)
+            db.commit()
+            print("Demo verisi yazıldı.")
+            return 0
+        finally:
+            db.close()
+    finally:
+        lock.close()
+
+
 def _owner_session():
     from sqlalchemy import create_engine
     from sqlalchemy.orm import Session
@@ -198,6 +265,7 @@ def main(argv: list[str] | None = None) -> int:
     p = sub.add_parser("reset-mfa")
     p.add_argument("--email", required=True)
     sub.add_parser("seed-dev")
+    sub.add_parser("demo-setup", help="tanıtım kurulumu: göç + hayali veri (yalnız boş veritabanına)")
     sub.add_parser("catalog-texts", help="yerleşik katalogun Türkçe metinlerini packages/i18n/catalog/tr.json'a yazar")
     p = sub.add_parser("import-xlsx")
     p.add_argument("--path", required=True)
@@ -214,6 +282,8 @@ def main(argv: list[str] | None = None) -> int:
         return create_superadmin(args.email, args.name, None)
     if args.cmd == "reset-mfa":
         return reset_mfa(args.email)
+    if args.cmd == "demo-setup":
+        return demo_setup()
     if args.cmd == "catalog-texts":
         from .engine.catalog_text import write_source_file
 

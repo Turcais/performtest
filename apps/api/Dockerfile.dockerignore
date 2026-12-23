@@ -9,6 +9,8 @@
 !olcut
 !veri
 !packages/i18n/reports
+!tohum_veri
+tohum_veri/yedek_12sporcu
 !packages/i18n/messages
 !packages/i18n/catalog
 **/__pycache__

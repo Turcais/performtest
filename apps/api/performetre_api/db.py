@@ -100,8 +100,8 @@ def get_engine() -> Engine:
     return create_engine(
         settings.database_url,
         pool_pre_ping=True,
-        pool_size=10,
-        max_overflow=20,
+        pool_size=settings.db_pool_size,
+        max_overflow=settings.db_max_overflow,
         future=True,
         # Bütün zamanlar UTC: sunucu saat diliminden bağımsız.
         connect_args={"options": "-c timezone=UTC"},

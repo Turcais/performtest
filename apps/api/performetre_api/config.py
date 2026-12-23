@@ -34,6 +34,9 @@ class Settings(BaseSettings):
     migration_database_url: str = Field(default=_DEV_MIGRATION_DATABASE_URL, repr=False)
     # Göçün yetki verdiği uygulama rolünün adı.
     app_db_role: str = "performetre_app"
+    # Bağlantı havuzu (süreç başına). Az bağlantı veren barındırmada (ör. ücretsiz demo) küçültülür.
+    db_pool_size: int = Field(default=10, ge=1)
+    db_max_overflow: int = Field(default=20, ge=0)
 
     # Oturum çerezleri ve CSRF token'ı için ek gizli değer (HMAC). Üretimde zorunlu.
     secret_key: str = Field(default="", repr=False)
