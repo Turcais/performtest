@@ -1,6 +1,6 @@
 "use client";
 
-import type { Athlete, CatalogTest } from "@performetre/api-client";
+import type { Athlete, CatalogTest, Study } from "@performetre/api-client";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowDown, ArrowUp, Check, Info, Plus, Search, X } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -118,14 +118,15 @@ export function TestsStep({ payload, update, tests }: { payload: Payload; update
   );
 }
 
-export function AthletesStep({ payload, update, athletes }: { payload: Payload; update: Update; athletes: Athlete[] }) {
+export function AthletesStep({ payload, update, athletes, study }: { payload: Payload; update: Update; athletes: Athlete[]; study?: Study }) {
   const t = useTranslations();
   const [q, setQ] = useState("");
   const [group, setGroup] = useState("");
+  const [studyGroup, setStudyGroup] = useState("");
   const query = fold(useDeferredValue(q.trim()));
   const selected = new Set(payload.athletes);
   const groups = useMemo(() => [...new Set(athletes.map((a) => a.group_name).filter(Boolean))].sort(), [athletes]);
-  const visible = athletes.filter((a) => !a.archived_at && (!group || a.group_name === group) && (!query || fold(fullName(a)).includes(query)));
+  const visible = athletes.filter((a) => !a.archived_at && (!group || a.group_name === group) && (!studyGroup || study?.assignments[a.id] === studyGroup) && (!query || fold(fullName(a)).includes(query)));
   const toggle = (id: string) =>
     update((p) => prune({ ...p, athletes: p.athletes.includes(id) ? p.athletes.filter((x) => x !== id) : [...p.athletes, id] }));
 
@@ -146,6 +147,12 @@ export function AthletesStep({ payload, update, athletes }: { payload: Payload; 
             <Select value={group} onChange={(e) => setGroup(e.target.value)} className="w-full sm:w-56" aria-label={t("athletes.group")}>
               <option value="">{t("sessions.allGroups")}</option>
               {groups.map((g) => <option key={g} value={g}>{g}</option>)}
+            </Select>
+          ) : null}
+          {study?.groups.length ? (
+            <Select value={studyGroup} onChange={(e) => setStudyGroup(e.target.value)} className="w-full sm:w-56" aria-label={t("sessions.studyGroup")}>
+              <option value="">{t("sessions.studyGroup")}</option>
+              {study.groups.map((g) => <option key={g} value={g}>{g}</option>)}
             </Select>
           ) : null}
           <div className="flex gap-2 sm:ms-auto">
@@ -179,7 +186,7 @@ export function AthletesStep({ payload, update, athletes }: { payload: Payload; 
                   <span className="min-w-0 flex-1">
                     <span className="block truncate font-medium">{fullName(a)}</span>
                     <span className="block text-muted">
-                      {[ageOf(a) != null ? t("sessions.ageShort", { age: ageOf(a)! }) : null, t(`athletes.sexValue.${a.sex as "female"}`), a.group_name || null].filter(Boolean).join(" · ")}
+                      {[ageOf(a) != null ? t("sessions.ageShort", { age: ageOf(a)! }) : null, t(`athletes.sexValue.${a.sex as "female"}`), study?.assignments[a.id] || a.group_name || null].filter(Boolean).join(" · ")}
                     </span>
                   </span>
                   {on ? <span className="tabular text-sm font-semibold">{payload.athletes.indexOf(a.id) + 1}</span> : null}
@@ -205,9 +212,11 @@ export function InfoStep({ payload, update }: { payload: Payload; update: Update
         <CardDescription>{t("infoHint")}</CardDescription>
       </CardHeader>
       <CardContent className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <Field label={t("name")} hint={t("nameHint")}>
-          <Input value={info.name ?? ""} onChange={(e) => set("name", e.target.value)} maxLength={200} placeholder={t("namePlaceholder")} />
-        </Field>
+        {payload.study ? null : (
+          <Field label={t("name")} hint={t("nameHint")}>
+            <Input value={info.name ?? ""} onChange={(e) => set("name", e.target.value)} maxLength={200} placeholder={t("namePlaceholder")} />
+          </Field>
+        )}
         <Field label={t("date")} hint={t("dateHint")}>
           <Input type="date" value={info.held_on ?? ""} max={todayIso()} onChange={(e) => set("held_on", e.target.value)} />
         </Field>

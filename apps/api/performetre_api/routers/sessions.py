@@ -17,10 +17,11 @@ from sqlalchemy.exc import IntegrityError
 
 from .. import audit
 from .. import sessions_service as svc
+from .. import studies_service
 from ..auth import DB, CurrentPrincipal, Principal, deny
 from ..engine.overlay import EngineRoute
 from ..errors import ApiError, conflict, not_found
-from ..models import Club, ClubRole, SessionDraft, TestResult, TestSession
+from ..models import Club, ClubRole, SessionDraft, Study, TestResult, TestSession
 from ..schemas import (
     DraftCheckOut,
     DraftCreateIn,
@@ -30,6 +31,7 @@ from ..schemas import (
     DraftSubmitOut,
     DraftSummaryOut,
     DraftUpdateIn,
+    JoinedSessionOut,
     SessionDetailOut,
     SessionResultOut,
     SessionSummaryOut,
@@ -81,11 +83,14 @@ def list_drafts(club_id: uuid.UUID, request: Request, principal: CurrentPrincipa
     _require_club_staff(request, principal, db, club_id)
     drafts = db.scalars(select(SessionDraft).where(SessionDraft.club_id == club_id, SessionDraft.status == "open")
                         .order_by(SessionDraft.updated_at.desc()).limit(100))
+    studies = {str(i): n for i, n in db.execute(select(Study.id, Study.name).where(Study.club_id == club_id))}
     out = []
     for d in drafts:
-        p = d.payload
+        p, st = d.payload, d.payload.get("study") or {}
+        name = studies_service.session_name(studies[st["id"]], st["time"]) if st.get("id") in studies else \
+            (p.get("info") or {}).get("name", "")
         out.append(DraftSummaryOut(
-            id=d.id, name=(p.get("info") or {}).get("name", ""), held_on=(p.get("info") or {}).get("held_on"),
+            id=d.id, name=name, study_id=st.get("id"), held_on=(p.get("info") or {}).get("held_on"),
             tests=len(p.get("tests", [])), athletes=len(p.get("athletes", [])),
             values=sum(1 for by_t in (p.get("values") or {}).values() for vals in by_t.values()
                        for v in vals.values() if str(v).strip()),
@@ -158,8 +163,19 @@ def delete_draft(draft_id: uuid.UUID, request: Request, principal: CurrentPrinci
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
-def _check_out(built: svc.Built, name: str) -> DraftCheckOut:
+def _joins(db: DB, built: svc.Built, study: Study | None, p: DraftPayload) -> JoinedSessionOut | None:
+    s = studies_service.linked_session(db, study, p.study.time) if study else None
+    if s is None:
+        return None
+    have = set(db.execute(select(TestResult.athlete_id, TestResult.test_name).where(
+        TestResult.session_id == s.id, TestResult.deleted_at.is_(None))))
+    return JoinedSessionOut(session_id=s.id, held_on=s.held_on,
+                            already_recorded=len({(a.id, r["Test"]) for a, r in built.records} & have))
+
+
+def _check_out(built: svc.Built, name: str, joins: JoinedSessionOut | None) -> DraftCheckOut:
     return DraftCheckOut(
+        joins=joins,
         records=len(built.records), athletes=len({a.id for a, _ in built.records}), session_name=name,
         held_on=built.held_on, warnings=built.warnings, derived_notes=built.derived_notes,
         problems=built.problems)
@@ -171,7 +187,9 @@ def check_draft(draft_id: uuid.UUID, request: Request, principal: CurrentPrincip
     d = _draft(request, principal, db, draft_id)
     p = DraftPayload.model_validate(d.payload)
     built = svc.build_records(db, d.club_id, p, date.today())
-    return _check_out(built, p.info.name.strip() or svc.default_session_name(datetime.now()))
+    study = svc.study_of(db, d.club_id, p)
+    name = studies_service.session_name(study.name, p.study.time) if study else p.info.name.strip()
+    return _check_out(built, name or svc.default_session_name(datetime.now()), _joins(db, built, study, p))
 
 
 @router.post("/session-drafts/{draft_id}/submit", response_model=DraftSubmitOut)
@@ -222,9 +240,12 @@ def _summaries(db: DB, sessions: list[TestSession]) -> list[SessionSummaryOut]:
         select(TestResult.session_id, func.count(), func.count(func.distinct(TestResult.athlete_id)))
         .where(TestResult.session_id.in_(ids), TestResult.deleted_at.is_(None)).group_by(TestResult.session_id))} \
         if ids else {}
+    study_ids = {s.study_id for s in sessions if s.study_id}
+    names = {i: n for i, n in db.execute(select(Study.id, Study.name).where(Study.id.in_(study_ids)))} if study_ids else {}
     return [SessionSummaryOut(id=s.id, name=s.name, held_on=s.held_on, location=s.location,
                               administrator=s.administrator, result_count=counts.get(s.id, (0, 0))[0],
-                              athlete_count=counts.get(s.id, (0, 0))[1], created_at=s.created_at) for s in sessions]
+                              athlete_count=counts.get(s.id, (0, 0))[1], study_id=s.study_id,
+                              study_name=names.get(s.study_id), created_at=s.created_at) for s in sessions]
 
 
 @router.get("/clubs/{club_id}/sessions", response_model=list[SessionSummaryOut])

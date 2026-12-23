@@ -106,6 +106,8 @@ performtest/
 
 ## 4. Fazlar
 
+> **Öncelik (Aralık 2026):** teslim 7 Ocak 2027, kapsam **web**. Sıra: Faz 4 → Faz 6 (güvenlik testleri, gerçek sunucuya kurulum, gerçek e-posta denemesi). Faz 5 teslim sonrasına kaldı. Faz 7 (mobil) ayrı bütçeyle, aynı sunucuyu kullanacak. Sunucu gereksinimleri: `docs/SUNUCU_GEREKSINIMLERI.md`.
+
 Her faz: ayrı commit(ler), testler yeşil, bilimsel regresyon (`araclar/reg.py`) değişmez, bu belge güncellenir.
 
 ### Faz 0 — Temel ✅ (bu oturum)
@@ -149,9 +151,9 @@ Her faz: ayrı commit(ler), testler yeşil, bilimsel regresyon (`araclar/reg.py`
 - **Veli görünümü**: veli menüde Genel bakış, Test kataloğu ve Raporlar'ı görür; Raporlar'da yalnız bağlı olduğu sporcunun veli raporu, arayüz dilinde (değiştirilebilir). Yaşıt konumu için hesap yalnız o istek için kulüp kapsamlı ayrı oturumda yapılır; rapora başka çocuğun adı ya da değeri girmez.
 - **Grafikler**: HTML/SVG, değer yazılı; renk tek başına anlam taşımaz (simge + sözcük, kesikli/noktalı çizgi, desenli şerit); ekran okuyucu tablosu; sayı ekseni her dilde soldan sağa; açık/koyu temada aynı anlam.
 - Doğrulama: API 190 test (Faz 3'te +41), tokens 48, api-client 6, i18n 15, `tsc` temiz; uçtan uca (Playwright): tr/ar/ru/de, 1366 ve 390 px, personel ve veli; yatay taşma yok, konsol hatası yok, PDF ve Excel indirme. Eski `olcut/` bu fazda değişmedi.
-- Faz 3'e alınıp sonraya kalanlar (açık): taslakta çalışma (tez deseni: grup + ön/ara/son), ilgi anketi formu (şimdilik içe aktarma ile gelir), SWFT özel ekranı, antrenör ve kulüp raporunun çevirisi. Öneri: Faz 4'ün başında, katalog/içerik editörüyle birlikte.
+- Faz 3'e alınıp sonraya kalanlar (4f'de tamamlandı): taslakta çalışma (tez deseni: grup + ön/ara/son), ilgi anketi formu (şimdilik içe aktarma ile gelir), SWFT özel ekranı, antrenör ve kulüp raporunun çevirisi. Öneri: Faz 4'ün başında, katalog/içerik editörüyle birlikte.
 
-### Faz 4 — Admin: tam yönetim (sürüyor; 4a–4e ve katalog çevirisi tamam)
+### Faz 4 — Admin: tam yönetim ✅ (4a–4f ve katalog çevirisi)
 
 **4a ✅ Hesaplar ve erişim**
 - **İki adımlı doğrulama** (TOTP): `security/totp.py`, `mfa.py`; anahtar AES-GCM ile şifreli, her kod bir kez geçer, 10 tek kullanımlık kurtarma kodu (yalnız özet). Yanlış kod hesap/IP kilidine sayılır. Sistem yöneticisinde zorunlu: kurmadan bütün uçlar 403 (`auth.mfa_setup_required`), web `/two-factor`; üretimde kapatılamaz (`PERFORMETRE_SUPERADMIN_MFA_REQUIRED`). Öbür roller isteğe bağlı (Hesap ayarları). Telefon + kod kaybı: başka sistem yöneticisi sıfırlar; tek yönetici ise sunucuda `cli reset-mfa --email …`.
@@ -204,7 +206,12 @@ Her faz: ayrı commit(ler), testler yeşil, bilimsel regresyon (`araclar/reg.py`
 - API kapalıyken giriş ve uygulama 500 yerine "Sunucuya şu an ulaşılamıyor" gösterir.
 - Kapsam dışı (açık): "parolamı unuttum" e-postası (artık mümkün); yedeğin sunucu dışına otomatik kopyası ve dosya şifrelemesi; gerçek Docker yığınında tatbikat (Faz 6).
 
-- Kalan: 4f — Faz 3'ten kalanlar.
+**4f ✅ Faz 3'ten kalanlar**
+- **Çalışmalar (tez deseni)**: *Ölçüm oturumları* sayfasında kart, `/sessions/studies/new` ve `/[id]` düzenleyici; `studies_service.py`, `routers/studies.py`. Her ölçüm zamanı "çalışma · zaman" oturumu olur; ölçüm karttan başlar (testler ve atanmış sporcular hazır). Aynı zaman ikinci kez ölçülürse (gelmeyenler) kayıtlar aynı oturuma eklenir, daha önce ölçülmüş sporcu × test sayısı onayda söylenir. Ad değişince oturum adları da değişir; ölçümü ya da taslağı olan zaman çıkarılamaz; çalışma silinince ölçümler kalır. Dosyadan gelen eski biçim okunur, ilk düzenlemede yeni biçime geçer.
+- **İlgi anketi**: sporcu profilinde kart, `/athletes/[id]/interest` formu; `routers/interest.py`. 24 madde ve 4 tercih eski formun sırasıyla, 7 dilde; yanıt eski dosya biçiminde saklanır (raporlar aynen okur). Eski formdan farkı: hazır işaretli yanıt yok, hepsi yanıtlanmalı ("kalanları bilmiyorum yap" düğmesi var).
+- **SWFT**: saha modunda özel panel (atış sayaçları, 30/20 sn ve 1. dakika zamanlayıcısı, kiloya göre manken önerisi). `engine/derive.py`: girdisi eksik indeks hesaplanmaz.
+- **Antrenör ve kulüp raporu 7 dilde** (`reports/coach.py`, `club.py`); Türkçe çıktı eski raporla bayt bayt aynı (testli).
+- **Karar bekliyor (Ertuğrul)**: SWFT indeksi katalogda ve motorda ×100 ile hesaplanıyor (ör. 2200), norm sınırları ise 8–14 ölçeğinde (`veri/normlar_kategorik.py`); bu yüzden SWFT indeksi hiçbir norm sınıfına düşmüyor ("Bilinmiyor"). Formül ya da norm, kaynağa bakılarak düzeltilmeli; motor değiştirilmedi.
 
 Kapsamın tamamı:
 - Kullanıcı/kulüp/sporcu: davet bağlantısı (e-posta), rol atama, askıya alma, oturumları kapatma, kulüp arşivleme, sporcu taşıma/birleştirme.

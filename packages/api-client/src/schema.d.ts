@@ -1779,6 +1779,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/clubs/{club_id}/studies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Studies
+         * @description Kulübün çalışmaları, en son dokunulan önce.
+         */
+        get: operations["list_studies_api_v1_clubs__club_id__studies_get"];
+        put?: never;
+        /** Create Study */
+        post: operations["create_study_api_v1_clubs__club_id__studies_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/studies/{study_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Study */
+        get: operations["get_study_api_v1_studies__study_id__get"];
+        /** Update Study */
+        put: operations["update_study_api_v1_studies__study_id__put"];
+        post?: never;
+        /** Delete Study */
+        delete: operations["delete_study_api_v1_studies__study_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/clubs/{club_id}/results": {
         parameters: {
             query?: never;
@@ -1919,6 +1959,64 @@ export interface paths {
         put?: never;
         post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/interest-survey/definition": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Definition */
+        get: operations["definition_api_v1_interest_survey_definition_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/athletes/{athlete_id}/interest-surveys": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Surveys
+         * @description En yeni önce; ilki raporların kullandığıdır.
+         */
+        get: operations["list_surveys_api_v1_athletes__athlete_id__interest_surveys_get"];
+        put?: never;
+        /** Add Survey */
+        post: operations["add_survey_api_v1_athletes__athlete_id__interest_surveys_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/interest-surveys/{survey_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Delete Survey
+         * @description Yanlış sporcuya ya da yanlış girilen anket için (anket düzenlenmez, yenisi eklenir).
+         */
+        delete: operations["delete_survey_api_v1_interest_surveys__survey_id__delete"];
         options?: never;
         head?: never;
         patch?: never;
@@ -2088,7 +2186,7 @@ export interface paths {
         };
         /**
          * Coach Report
-         * @description Antrenör raporu: teknik (Z, persentil, radar, güven); şimdilik Türkçe (eski fonksiyon aynen).
+         * @description Antrenör raporu: teknik (Z, persentil, radar, güven); 7 dilde.
          */
         get: operations["coach_report_api_v1_athletes__athlete_id__reports_coach_get"];
         put?: never;
@@ -2108,7 +2206,7 @@ export interface paths {
         };
         /**
          * Club Report
-         * @description Kulüp raporu: sayım ve dağılım; sporcu adı yalnız istenirse ekte (değer ve sıra yok). Türkçe.
+         * @description Kulüp raporu: sayım ve dağılım; sporcu adı yalnız istenirse ekte (değer ve sıra yok). 7 dilde.
          */
         get: operations["club_report_api_v1_clubs__club_id__reports_club_get"];
         put?: never;
@@ -2979,6 +3077,11 @@ export interface components {
             age_range: number[] | null;
             /** Bulk Entry */
             bulk_entry: boolean;
+            /**
+             * Entry
+             * @enum {string}
+             */
+            entry: "standard" | "swft";
             /** Closed */
             closed: boolean;
             /** Protocol */
@@ -3126,6 +3229,11 @@ export interface components {
             age_range: number[] | null;
             /** Bulk Entry */
             bulk_entry: boolean;
+            /**
+             * Entry
+             * @enum {string}
+             */
+            entry: "standard" | "swft";
             /** Closed */
             closed: boolean;
         };
@@ -3690,6 +3798,7 @@ export interface components {
          * @description Gönderim öncesi denetim (yazmaz): kaç kayıt oluşacak, olağandışı değerler, hatalı hücreler.
          */
         DraftCheckOut: {
+            joins?: components["schemas"]["JoinedSessionOut"] | null;
             /** Records */
             records: number;
             /** Athletes */
@@ -3794,6 +3903,7 @@ export interface components {
             /** Athletes */
             athletes?: string[];
             info?: components["schemas"]["DraftInfo"];
+            study?: components["schemas"]["DraftStudy"] | null;
             /** Values */
             values?: {
                 [key: string]: {
@@ -3829,7 +3939,7 @@ export interface components {
         /**
          * DraftProblemOut
          * @description Taslaktaki hatalı hücre/anahtar. code: unknown_test, not_bulk_entry, unknown_athlete, unknown_variable,
-         *     duplicate, not_a_number, not_in_draft.
+         *     duplicate, not_a_number, not_in_draft, unknown_study, unknown_time (çalışma silinmiş ya da zamanı değişmiş).
          */
         DraftProblemOut: {
             /** Code */
@@ -3840,6 +3950,19 @@ export interface components {
             test?: string | null;
             /** Variable */
             variable?: string | null;
+        };
+        /**
+         * DraftStudy
+         * @description Taslak bir çalışmanın ölçüm zamanına aitse: oturumun adı "çalışma · zaman" olur (info.name kullanılmaz).
+         */
+        DraftStudy: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Time */
+            time: string;
         };
         /** DraftSubmitIn */
         DraftSubmitIn: {
@@ -3887,6 +4010,8 @@ export interface components {
             athletes: number;
             /** Values */
             values: number;
+            /** Study Id */
+            study_id?: string | null;
             /** Version */
             version: number;
             /**
@@ -4128,6 +4253,23 @@ export interface components {
                 [key: string]: string | null;
             };
         };
+        /**
+         * InterestDefinitionOut
+         * @description Maddeler SORULMA sırasıyla (gruplar karışık). Metinler arayüzde (`interest.item.<kod>`).
+         */
+        InterestDefinitionOut: {
+            /** Items */
+            items: components["schemas"]["InterestItemOut"][];
+            /** Preferences */
+            preferences: string[];
+        };
+        /** InterestItemOut */
+        InterestItemOut: {
+            /** Code */
+            code: string;
+            /** Group */
+            group: string;
+        };
         /** InterestOut */
         InterestOut: {
             /** Likes */
@@ -4141,6 +4283,55 @@ export interface components {
             /** Scores */
             scores: {
                 [key: string]: number | null;
+            };
+        };
+        /**
+         * InterestSurveyIn
+         * @description 24 maddenin hepsi (1-5; 0 = bilmiyorum / hiç yapmadım) ve dört tercih.
+         */
+        InterestSurveyIn: {
+            /**
+             * Surveyed On
+             * Format: date
+             */
+            surveyed_on: string;
+            /** Answers */
+            answers: {
+                [key: string]: number;
+            };
+            /** Preferences */
+            preferences: {
+                [key: string]: "a" | "both" | "b";
+            };
+        };
+        /**
+         * InterestSurveyOut
+         * @description scores: grup → ortalama (1-5) ya da None (yeterli yanıt yok). current: bugünkü anket sürümü.
+         */
+        InterestSurveyOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Surveyed On
+             * Format: date
+             */
+            surveyed_on: string;
+            /** Current */
+            current: boolean;
+            /** Answered */
+            answered: number;
+            /** Unknown */
+            unknown: number;
+            /** Scores */
+            scores: {
+                [key: string]: number | null;
+            };
+            /** Preferences */
+            preferences: {
+                [key: string]: "a" | "both" | "b";
             };
         };
         /** InvitationCreateIn */
@@ -4248,6 +4439,22 @@ export interface components {
         InvitationTokenIn: {
             /** Token */
             token: string;
+        };
+        /**
+         * JoinedSessionOut
+         * @description Çalışmanın bu zamanı için oturum zaten varsa kayıtlar ona eklenir. already_recorded: o oturumda ölçümü
+         *     bulunan sporcu × test sayısı (engel değil; ikisi de kalır).
+         */
+        JoinedSessionOut: {
+            /**
+             * Session Id
+             * Format: uuid
+             */
+            session_id: string;
+            /** Held On */
+            held_on: string | null;
+            /** Already Recorded */
+            already_recorded: number;
         };
         /** LinkedAthleteOut */
         LinkedAthleteOut: {
@@ -4807,6 +5014,10 @@ export interface components {
             athlete_count: number;
             /** Result Count */
             result_count: number;
+            /** Study Id */
+            study_id?: string | null;
+            /** Study Name */
+            study_name?: string | null;
             /**
              * Created At
              * Format: date-time
@@ -4908,6 +5119,10 @@ export interface components {
             athlete_count: number;
             /** Result Count */
             result_count: number;
+            /** Study Id */
+            study_id?: string | null;
+            /** Study Name */
+            study_name?: string | null;
             /**
              * Created At
              * Format: date-time
@@ -5040,6 +5255,107 @@ export interface components {
              * @enum {string}
              */
             state: "strong" | "middle" | "develop";
+        };
+        /**
+         * StudyDesignIn
+         * @description Testler sıralıdır (saha modunda bu sırayla). assignments: sporcu → grup adı (gruplardan biri).
+         */
+        StudyDesignIn: {
+            /** Name */
+            name: string;
+            /** Tests */
+            tests: string[];
+            /** Groups */
+            groups?: string[];
+            /** Times */
+            times: string[];
+            /** Assignments */
+            assignments?: {
+                [key: string]: string;
+            };
+        };
+        /**
+         * StudyOut
+         * @description unresolved: eski dosyadan gelen ve kulüpte tek bir sporcuya bağlanamayan atama sayısı (adı gösterilmez).
+         */
+        StudyOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Club Id
+             * Format: uuid
+             */
+            club_id: string;
+            /** Name */
+            name: string;
+            /** Tests */
+            tests: string[];
+            /** Groups */
+            groups: string[];
+            /** Times */
+            times: components["schemas"]["StudyTimeOut"][];
+            /** Assignments */
+            assignments: {
+                [key: string]: string;
+            };
+            /** Unresolved */
+            unresolved: number;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /** StudyTimeOut */
+        StudyTimeOut: {
+            /** Name */
+            name: string;
+            /** Session Id */
+            session_id?: string | null;
+            /** Held On */
+            held_on?: string | null;
+            /**
+             * Athletes
+             * @default 0
+             */
+            athletes: number;
+            /**
+             * Records
+             * @default 0
+             */
+            records: number;
+            /** Draft Id */
+            draft_id?: string | null;
+        };
+        /**
+         * StudyUpdateIn
+         * @description `updated_at`: düzenlemeye başlanan sürüm (arada değiştiyse 409). renamed_times: eski ad → yeni ad.
+         */
+        StudyUpdateIn: {
+            /** Name */
+            name: string;
+            /** Tests */
+            tests: string[];
+            /** Groups */
+            groups?: string[];
+            /** Times */
+            times: string[];
+            /** Assignments */
+            assignments?: {
+                [key: string]: string;
+            };
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /** Renamed Times */
+            renamed_times?: {
+                [key: string]: string;
+            };
         };
         /** SystemHealthOut */
         SystemHealthOut: {
@@ -8829,6 +9145,167 @@ export interface operations {
             };
         };
     };
+    list_studies_api_v1_clubs__club_id__studies_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                club_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudyOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_study_api_v1_clubs__club_id__studies_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                club_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StudyDesignIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudyOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_study_api_v1_studies__study_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                study_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudyOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_study_api_v1_studies__study_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                study_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StudyUpdateIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudyOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_study_api_v1_studies__study_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                study_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     club_results_api_v1_clubs__club_id__results_get: {
         parameters: {
             query?: {
@@ -9092,6 +9569,121 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["ChangeLogOut"][];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    definition_api_v1_interest_survey_definition_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InterestDefinitionOut"];
+                };
+            };
+        };
+    };
+    list_surveys_api_v1_athletes__athlete_id__interest_surveys_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                athlete_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InterestSurveyOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_survey_api_v1_athletes__athlete_id__interest_surveys_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                athlete_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InterestSurveyIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InterestSurveyOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_survey_api_v1_interest_surveys__survey_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                survey_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {
@@ -9411,6 +10003,8 @@ export interface operations {
     coach_report_api_v1_athletes__athlete_id__reports_coach_get: {
         parameters: {
             query?: {
+                /** @description Rapor dili; verilmezse Accept-Language, sonra tr */
+                lang?: ("tr" | "en" | "de" | "fr" | "es" | "ru" | "ar") | null;
                 /** @description html: ekranda gösterim; pdf: A4 PDF (sunucuda başsız Chromium) */
                 format?: "html" | "pdf";
             };
@@ -9447,6 +10041,8 @@ export interface operations {
             query?: {
                 /** @description Sporcu listesini ek olarak ekle (ad, yaş, cinsiyet, oturumlar) */
                 roster?: boolean;
+                /** @description Rapor dili; verilmezse Accept-Language, sonra tr */
+                lang?: ("tr" | "en" | "de" | "fr" | "es" | "ru" | "ar") | null;
                 /** @description html: ekranda gösterim; pdf: A4 PDF (sunucuda başsız Chromium) */
                 format?: "html" | "pdf";
             };

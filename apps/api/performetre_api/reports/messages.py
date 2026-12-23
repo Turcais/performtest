@@ -141,6 +141,16 @@ class Messages:
     def fixed(self, x: Any, digits: int) -> str:
         return self._dec(f"{float(x):.{digits}f}")
 
+    def localized(self, text: str) -> str:
+        """Eski raporun noktalı yazdığı sayı ("−0.52"): Türkçede aynen, öbür dillerde dilin ayırıcısıyla."""
+        return text if self.locale == "tr" else self._dec(text)
+
+    def percent(self, text: str) -> str:
+        """Yüzde işareti dile göre: %38 · 38% · 38 %."""
+        if self.locale == "tr":
+            return f"%{text}"
+        return f"{text}%" if self.locale in ("en", "ar") else f"{text}\u00a0%"
+
     # ── Tarih ──
     def date(self, text: Any) -> str:
         """Motorun "gg.aa.yyyy" tarihini dilin kısa biçimine çevirir; Türkçede aynen (eski rapor)."""

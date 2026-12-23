@@ -140,7 +140,8 @@
     "balanceBackwards": "Marche arrière sur poutre d’équilibre",
     "jumpingSideways": "Sauts latéraux pieds joints",
     "movingSideways": "Déplacement latéral sur plateformes",
-    "wallThrowCatch": "Lancer et rattraper une balle contre un mur"
+    "wallThrowCatch": "Lancer et rattraper une balle contre un mur",
+    "bestTrial": "Meilleur essai"
   },
   "sportGroups": {
     "ball": {
@@ -273,5 +274,302 @@
       "title": "Message de test Performetre",
       "body": "Si vous lisez ce message, les réglages de messagerie fonctionnent. Vous n'avez rien à faire."
     }
+  },
+  "coach": {
+    "docTitle": "Rapport entraîneur — {name}",
+    "title": "{name} — Rapport entraîneur",
+    "fileStem": "Rapport_entraineur",
+    "profile": "Âge (profil) : {age} · Sexe : {sex} · Sport : {sport} · Taille : {height} cm · Poids : {weight} kg",
+    "s1": "1. Niveau de confiance et fondement",
+    "s2": "2. Résultats des tests — centile selon l’âge et le sexe, et Z",
+    "s3": "3. Cas limites",
+    "s4": "4. Radar — profil Z",
+    "s5": "5. Orientation sportive",
+    "s6": "6. Tests manquants et dates de mesure",
+    "s7": "7. Sources des normes utilisées",
+    "s8": "8. Termes",
+    "training": "<b>Entraînement encadré par semaine :</b> {volume}{recorded, select, none {} other { (enregistré dans le profil : {recorded})}}.",
+    "volume": {
+      "high": "5 heures et plus par semaine",
+      "mid": "1 à 5 heures par semaine",
+      "low": "1 heure ou moins par semaine",
+      "unknown": "Inconnu"
+    },
+    "trust": {
+      "high": "Dans le modèle d’Opstoel et al. (2015), 85,2 % des 81 enfants s’entraînant 5 heures et plus par semaine ont été classés correctement dans leur propre groupe sportif (5 groupes ; aucun sport de combat à ce volume).",
+      "mid": "Dans le modèle d’Opstoel et al. (2015), le classement correct est resté à 48,8 % chez 252 enfants s’entraînant 1 à 5 heures par semaine, et le modèle n’était pas significatif. À ce volume, le profil ne distingue pas le sport de façon fiable.",
+      "low": "Dans le modèle d’Opstoel et al. (2015), le classement correct est resté à 48,4 % chez 184 enfants s’entraînant 1 heure ou moins par semaine, et le modèle n’était pas significatif. À ce volume, le profil ne distingue pas le sport de façon fiable."
+    },
+    "trustUnknown": "Le volume d’entraînement n’est pas enregistré ; le niveau de confiance ne peut pas être déterminé. Opstoel et al. (2015) : classement correct 5 h et plus 85,2 % (n=81), 1 à 5 h 48,8 % (n=252), ≤1 h 48,4 % (n=184).",
+    "basis": "Fondement : modèle discriminant d’Opstoel et al. (2015). L’appariement utilisé ici n’est pas leur modèle (les coefficients n’ont pas été publiés) ; c’est la distance standardisée moyenne avec l’écart-type intragroupe commun. Simulation : bon groupe au premier rang dans {first} % des cas, parmi les trois premiers dans {top} % (hasard {chanceFirst} % / {chanceTop} %).",
+    "noNormResults": "Aucun résultat pour des tests disposant de normes par âge.",
+    "zNote": "Z est dérivé du rang centile (Z = loi normale inverse(centile)) et orienté vers la performance (+ = mieux que les pairs). Les mesures anthropométriques sont neutres et ne sont pas interprétées comme bonnes ou mauvaises. Z est au plus de ±1,64 pour les normes P5–P95 et de ±0,84 pour les normes P20–P80.",
+    "compositeMissing": "<b>{name} :</b> non calculé — manquants : {tests}.",
+    "testCount": "{count, plural, one {# test} many {# tests} other {# tests}}",
+    "compositeAbout": {
+      "ktk": "Moyenne des scores Z issus des rangs centiles par âge et sexe des quatre tests KTK3+ (normes flamandes, Coppens et al., 2021). Ce n’est pas le quotient moteur (MQ) officiel du KTK3+ ; les classes de MQ (70/85/115/130) ne s’appliquent pas à ce score."
+    },
+    "colMeasurement": "Mesure",
+    "colStatus": "Situation",
+    "noLimits": "Aucun cas limite : aucune valeur n’est hors des bandes, toutes les normes existent pour l’âge et le sexe de l’athlète, et aucun test n’a été retiré du score composite.",
+    "oldRecords": "Anciens enregistrements",
+    "radarLabel": "Radar du profil Z",
+    "radarZero": "0 = moyenne des pairs",
+    "radarNote": "L’anneau épais correspond à Z = 0 (moyenne des pairs). Les valeurs sont limitées à ±3.",
+    "radarTooFew": "Le radar nécessite au moins 3 tests de performance avec normes (actuellement {count}).",
+    "layerTitle": "Couche des groupes sportifs ({three, select, true {les trois groupes} other {les groupes}} proches du profil physique)",
+    "colVariable": "Variable",
+    "colAthleteZ": "Athlète (valeur / Z)",
+    "colGroupZ": "{group} (moy. / Z)",
+    "layerNote": "Les lignes des groupes représentent le Z des moyennes de groupe d’Opstoel et al. (2015) dans la cellule normative de l’athlète (même test, même âge, même sexe), c’est-à-dire « où se situerait un enfant moyen de ce groupe parmi les pairs de l’athlète ». Les moyennes mêlent garçons et filles ; la différence entre sexes n’est pas corrigée. Le Z de la moyenne n’est pas la moyenne des Z des membres.",
+    "layerRemoved": "Variables exclues du radar : {list} ; taille, poids, IMC, taille assise (anthropométriques).",
+    "layerNotDrawn": "La couche des groupes n’a pas été tracée : {reason}",
+    "layerIndistinct": "La couche des groupes n’a pas été tracée : le profil physique ne permet pas de distinguer les groupes (étendue sous le seuil ; voir section 5).",
+    "interestTitle": "Intérêt (questionnaire)",
+    "surveyName": "Questionnaire d’intérêts propre à l’application (version 2, 24 questions)",
+    "colGroup": "Groupe",
+    "colMean": "Moyenne (1-5)",
+    "colLabel": "Libellé",
+    "interest": {
+      "veryHigh": "Aime beaucoup",
+      "high": "Aime",
+      "undecided": "Indécis",
+      "low": "N’aime pas trop",
+      "unknown": "Inconnu"
+    },
+    "preferences": "Préférences : {list}",
+    "preference": {
+      "team": "Jouer en équipe",
+      "alone": "Pratiquer seul",
+      "indoor": "À l’intérieur (en salle)",
+      "outdoor": "À l’extérieur (en plein air)",
+      "contact": "Avec contact avec l’adversaire",
+      "noContact": "Sans toucher l’adversaire",
+      "music": "Avec de la musique",
+      "noMusic": "Sans musique"
+    },
+    "noSurvey": "Aucun questionnaire.",
+    "physicalTitle": "Profil physique (les trois plus proches, sans classement)",
+    "colDistance": "Distance standardisée moyenne",
+    "distanceNote": "Les écarts de distance ne doivent pas être interprétés : les centres des groupes sont espacés de 0,11 à 0,20 unité standard. Variables utilisées : {count}.",
+    "spread": "Étendue (groupe le plus éloigné − le plus proche) : {value}. Seuil {limit}.",
+    "indistinct": "Étendue sous le seuil : le profil physique ne permet pas de distinguer les groupes ; aucun nom de groupe n’a été indiqué dans le rapport parent.",
+    "spreadMethod": "Méthode : 6000 enfants virtuels par groupe (moyenne et écart-type du groupe, loi normale, indépendants), les mêmes 11 variables et la même formule de distance ; le tableau donne, selon l’étendue, la part des cas où le bon groupe figure parmi les trois plus proches (+ ex æquo). La corrélation entre variables étant inconnue, l’exactitude réelle peut différer.",
+    "simSpread": "Étendue",
+    "simCorrect": "Bon groupe dans la fenêtre",
+    "simShare": "Part des enfants",
+    "simNote": "Niveau du hasard {chance} % ; {below} % des enfants sont sous le seuil.",
+    "overlap": "Intersection : {groups}",
+    "directionNote": "L’intérêt et le profil physique ne sont pas combinés en un seul score. Le profil physique informe, il n’élimine pas. Les valeurs de groupe mêlent garçons et filles ; le sexe n’a pas pu être corrigé. Il s’agit du questionnaire propre à l’application, et non de l’outil validé I LIKE de la Boussole sportive flamande. Sa validité et sa fiabilité n’ont pas encore été étudiées.",
+    "colFor": "Pour",
+    "colMissing": "Manquant",
+    "matchRow": "Appariement sportif (11 variables de performance)",
+    "unmatchedRow": "Jamais inclus dans l’appariement (protocole différent)",
+    "noNormRow": "Tests enregistrés sans normes par âge",
+    "none": "aucun",
+    "colRecorded": "Test enregistré",
+    "colCount": "Nombre de mesures",
+    "colLast": "Dernière mesure",
+    "noTests": "Aucun test enregistré.",
+    "devTitle": "Évolution personnelle et position dans le groupe",
+    "positionTitle": "Position dans le groupe",
+    "changeNone": "Inchangé",
+    "change": "{verb, select, shorter {Réduction} longer {Allongement} decreased {Baisse} other {Hausse}} : {amount}{verdict, select, better { — mieux} lower { — en dessous de la mesure précédente} other {}}",
+    "sexInline": "{sex, select, female {féminin} other {masculin}}",
+    "pool": "Groupe de référence : {sex}, {min}-{max} ans, {variable}",
+    "poolValue": "Valeur {value} {unit} · moyenne du groupe {mean} {unit} · {side, select, above {au-dessus de la moyenne} below {en dessous de la moyenne} other {à la moyenne}}",
+    "lowerBetter": "Dans ce test, une valeur plus basse est meilleure.",
+    "noDirection": "Aucun sens favorable n’est défini pour cette mesure (mesure descriptive).",
+    "poolPercentile": "Centile dans le groupe ≈ {p} ({quarter, select, low {quart inférieur du groupe} high {quart supérieur du groupe} other {moitié centrale du groupe}}).",
+    "poolTooSmall": "Données de comparaison insuffisantes.",
+    "stripLabel": "Bande de position",
+    "gaugeLevel": "niveau {level}/6",
+    "gaugePosition": "position {level}/6",
+    "performancePercentile": "Centile de performance",
+    "peersBetter": "mieux que ~{pct} des pairs",
+    "peersHigher": "plus élevé que ~{pct} des pairs",
+    "neutral": "neutre",
+    "rawPercentile": "centile brut P{p}",
+    "cardSource": "norme {age} ans · mesuré le {date}",
+    "table": "Tableau {no}",
+    "testAge": "âge au test {age}",
+    "category": {
+      "superior": "Supérieur",
+      "excellent": "Excellent",
+      "good": "Bon",
+      "aboveAverage": "Au-dessus de la moyenne",
+      "average": "Moyen",
+      "medium": "Intermédiaire",
+      "belowAverage": "En dessous de la moyenne",
+      "low": "Faible",
+      "weak": "Limité",
+      "veryLow": "Très faible",
+      "averageLower": "Moyenne (moitié inférieure)",
+      "averageUpper": "Moyenne (moitié supérieure)",
+      "high": "Élevé",
+      "veryHigh": "Très élevé",
+      "healthyZone": "Zone de forme saine",
+      "needsWork": "Progrès nécessaires",
+      "unknown": "Inconnu"
+    },
+    "measure": {
+      "height": "Taille",
+      "sittingHeight": "Taille assise",
+      "weight": "Poids",
+      "bodyFat": "Pourcentage de masse grasse",
+      "bmi": "Indice de masse corporelle",
+      "shuttle20": "Course navette 20 m",
+      "shoulder": "Souplesse des épaules",
+      "sitReach": "Souplesse assise (sit and reach)",
+      "shuttle10x5": "Course navette 10×5 m",
+      "standingJump": "Saut en longueur sans élan",
+      "cmj": "Saut avec contre-mouvement (CMJ)",
+      "sitUp": "Redressements assis (30 s)",
+      "kneePushUp": "Pompes sur les genoux (30 s)",
+      "jumpSideways": "Sauts latéraux (KTK)",
+      "moveSideways": "Déplacement latéral (KTK)",
+      "balance": "Équilibre à reculons (KTK)",
+      "dribble": "Dribble (BOT-2)"
+    },
+    "note": {
+      "outBelow": "Sous P{p} — hors du tableau ; la position est maintenue à la limite",
+      "outAbove": "Au-dessus de P{p} — hors du tableau ; la position est maintenue à la limite",
+      "clampBest": "Au-dessus même des {p} % meilleurs — Z est maintenu à la limite (la position réelle peut être meilleure)",
+      "clampLowest": "En dessous même des {p} % les plus bas — Z est maintenu à la limite (la position réelle peut être plus basse)",
+      "tie": "La valeur correspond à plusieurs bandes de centiles (effet plancher/plafond) — le milieu de ces bandes a été utilisé",
+      "ageOutside": "Pas de norme pour {age} ans — la norme de {used} ans a été utilisée (hors de la tranche d’âge de la norme)",
+      "ageOutsideShort": "⚠️ Pas de norme pour {age} ans — la norme de {used} ans a été utilisée",
+      "ageNearest": "Pas de ligne normative pour {age} ans — la norme la plus proche, {used} ans, a été utilisée",
+      "quarterMean": "La date de naissance étant inconnue, la moyenne des quatre trimestres de naissance a été utilisée (pondérée par le nombre d’enfants ; valeur approchée ; avec l’âge du profil).",
+      "quarterMissing": "Pas de tableau par trimestre pour cet âge/sexe — la moyenne des quatre trimestres a été utilisée.",
+      "quarterCell": "Cellule TSYT : {age} ans (selon l’année de naissance), trimestre de naissance {quarter}",
+      "maleNorm": "Pas de norme féminine — la norme masculine a été utilisée",
+      "ktkFloor": "À 6-7 ans, la coordination œil-main n’a pas été incluse dans le score composite en raison d’un effet plancher (médiane de {median} réceptions dans la norme {age} ans, {sex}). Le Z du test reste dans le tableau et le radar.",
+      "oldAge": "L’âge le jour du test n’a pas été enregistré ; l’âge actuel du profil a été utilisé.",
+      "matchExcluded": "Mesuré en dehors de 9-11 ans, donc non utilisé dans l’appariement sportif",
+      "noSexZ": "Le sexe manque dans le profil ; le score Z ne peut pas être calculé.",
+      "matchNoAge": "L’âge manque dans le profil.",
+      "matchAge": "Comparaison impossible : les profils des groupes sportifs proviennent d’enfants de {min} à {max} ans (Opstoel et al., 2015) ; l’athlète a {age} ans.",
+      "matchTooFew": "La comparaison nécessite au moins {min} tests de performance ; disponibles actuellement : {count}.",
+      "layerNoSex": "Le sexe manque dans le profil.",
+      "layerAge": "les profils des groupes sportifs proviennent d’enfants de {min} à {max} ans (Opstoel et al., 2015) ; l’athlète a {age} ans.",
+      "layerTooFew": "La couche des groupes nécessite au moins 3 variables communes convertibles en Z ; actuellement {count}.",
+      "outNoMeasure": "non mesuré chez l’athlète",
+      "outAge": "mesuré hors de {min}-{max} ans (profils de groupe pour {min}-{max} ans)",
+      "outNoZ": "la valeur de l’athlète n’a pas pu être convertie en Z",
+      "outNoGroupZ": "la moyenne du groupe n’a pas pu être convertie en Z",
+      "outProtocol": "protocole différent",
+      "outNoNorm": "pas de norme pour l’âge/le sexe",
+      "outTrials": "les normes des essais diffèrent"
+    },
+    "term": {
+      "zScore": {
+        "name": "Score Z",
+        "text": "Indique où se situe l’enfant par rapport aux pairs du même âge et du même sexe. 0 est la moyenne des pairs. +1 signifie un écart-type au-dessus de la moyenne, −1 un écart-type en dessous. Dans cette application, Z est calculé à partir du centile et, dans chaque test, le sens + signifie « mieux » (le signe est inversé pour les tests où une valeur basse est favorable, comme le temps)."
+      },
+      "performancePercentile": {
+        "name": "Centile de performance",
+        "text": "Le centile écrit de sorte que « plus haut = mieux » dans chaque test. P70 signifie que l’enfant fait mieux qu’environ 70 % des pairs. Dans les tests où une valeur basse est favorable, comme le temps, le rang est inversé (100 − centile brut). Pour les mesures corporelles comme la taille et le poids, il n’y a ni bon ni mauvais ; le rang brut est affiché : P70 signifie plus grand ou plus lourd que 70 % des pairs."
+      },
+      "percentile": {
+        "name": "Centile",
+        "text": "Indique où se placerait l’enfant si l’on rangeait les pairs dans l’ordre. Imaginez 100 pairs : P70 est la valeur qui en laisse 70 en dessous et 30 au-dessus ; P50 est exactement au milieu. Le centile brut suit la grandeur du nombre : dans les tests où une valeur basse est favorable, comme le temps, un centile brut élevé signifie plus lent. C’est pourquoi le centile de performance est affiché à l’écran ; le centile brut ne figure que dans le tableau technique du rapport entraîneur."
+      },
+      "p5p95": {
+        "name": "P5 / P95",
+        "text": "Les limites extrêmes du tableau de normes. P5 est la limite des 5 % les plus bas et P95 celle des 5 % meilleurs ; 90 % des enfants se situent entre les deux. Le sens est le même pour les tests chronométrés : P95 est le temps des 5 % les plus rapides. (Pour les mesures corporelles, P5 correspond aux 5 % les plus petits/légers et P95 aux 5 % les plus grands/lourds.)"
+      },
+      "limit": {
+        "name": "Valeur limite (sous P5 / au-dessus de P95)",
+        "text": "Si une mesure dépasse la limite extrême du tableau de normes, celui-ci n’indique rien au-delà. L’application maintient la valeur à la limite : Z est au plus de ±1,64 (±0,84 pour les tableaux P20–P80). La position réelle peut être plus extrême ; la mention « maintenu à la limite » s’affiche à l’écran."
+      },
+      "norm": {
+        "name": "Norme",
+        "text": "Tableau de comparaison : la répartition des valeurs obtenues à ce test par un grand nombre d’enfants du même âge et du même sexe. C’est ce tableau qui permet de dire si un résultat est « bon » ou « bas ». La source de chaque norme et le nombre d’enfants sont affichés à l’écran. Une norme n’est utilisée que si le test est réalisé de la même façon que lors de son établissement."
+      },
+      "lowerBetter": {
+        "name": "Test où plus bas est meilleur",
+        "text": "Test où la performance est meilleure quand la valeur baisse : temps de course et de navette, nombre de chutes, écart des mains pour la souplesse des épaules. Dans ces tests, le signe de Z est inversé ; ainsi, dans chaque test, + signifie mieux et − plus bas."
+      },
+      "neutral": {
+        "name": "Mesure neutre (descriptive)",
+        "text": "Mesures corporelles comme la taille, le poids, l’IMC et la taille assise. Ce ne sont pas des performances ; on ne parle ni de « bon » ni de « mauvais », seule la position par rapport aux pairs est affichée, en gris. Elles n’entrent ni dans les scores composites ni dans l’appariement sportif."
+      },
+      "floorCeiling": {
+        "name": "Effet plancher / plafond",
+        "text": "Quand un test est très difficile ou très facile, la plupart des enfants se regroupent au score le plus bas (plancher) ou le plus haut (plafond). À 6-7 ans, par exemple, la plupart ne rattrapent presque rien au lancer contre le mur ; une seule réception change beaucoup le rang. De petits écarts de score sont alors trompeurs."
+      },
+      "birthQuarter": {
+        "name": "Trimestre de naissance",
+        "text": "Le trimestre de naissance de l’enfant : 1er trimestre janvier-mars, 2e avril-juin, 3e juillet-septembre, 4e octobre-décembre. Dans une même classe d’âge, un enfant né en début d’année peut avoir près d’un an de plus qu’un enfant né à la fin ; cela se voit dans les résultats, surtout chez les plus jeunes (effet d’âge relatif). Les normes TSYT divisent donc chaque âge en quatre trimestres. Si la date de naissance est enregistrée, l’application utilise le tableau du trimestre correspondant (âge = année du test − année de naissance) ; sinon, la moyenne des quatre trimestres, ce qui est indiqué à l’écran."
+      },
+      "meanZ": {
+        "name": "Z moyen",
+        "text": "La moyenne des scores Z des quatre tests de coordination KTK3+. 0 est la moyenne des pairs. Ce n’est pas le MQ officiel et elle n’est pas convertie en centile ; elle résume les quatre tests en un seul nombre. À 6-7 ans, la coordination œil-main peut être exclue en raison d’un effet plancher."
+      },
+      "trust": {
+        "name": "Niveau de confiance",
+        "text": "La précision avec laquelle le profil physique peut indiquer le groupe sportif. Dans l’étude de référence (Opstoel et al., 2015), 85 % des enfants s’entraînant 5 heures et plus par semaine ont été placés dans le bon groupe ; en dessous de 5 heures, ce taux est resté à 49 %, à peine mieux que le hasard. C’est pourquoi le volume hebdomadaire d’entraînement est enregistré dans le profil."
+      },
+      "meanDistance": {
+        "name": "Distance standardisée moyenne",
+        "text": "Un seul nombre indiquant l’éloignement des résultats de l’enfant par rapport à la moyenne d’un groupe sportif (en écarts-types). 0 signifie identique à la moyenne du groupe ; un nombre plus petit signifie plus proche. Les groupes étant très proches les uns des autres, des écarts de 0,1 à 0,2 ne doivent pas être interprétés."
+      },
+      "pooledSd": {
+        "name": "Écart-type commun",
+        "text": "La dispersion au sein de chacun des six groupes sportifs, pondérée par la taille du groupe et combinée. Elle permet d’appliquer la même mesure à tous les groupes ; avec la dispersion propre à chacun, les groupes dispersés paraîtraient artificiellement « proches »."
+      },
+      "groupLayer": {
+        "name": "Couche des groupes sportifs",
+        "text": "À côté de la ligne de l’athlète, le radar montre celle d’un enfant moyen du groupe sportif choisi. La moyenne du groupe passe par le tableau de normes de l’athlète (même test, même âge, même sexe) ; les variables sans norme n’apparaissent pas."
+      }
+    }
+  },
+  "club": {
+    "docTitle": "Rapport du club — {name}",
+    "title": "{name} — Rapport du club",
+    "fileStem": "Rapport_club",
+    "registered": "Athlètes enregistrés : {count}",
+    "intro": "Ce rapport présente la situation globale du club ; il ne contient aucun nom d’enfant ni aucune valeur individuelle. Les chiffres ne sont pas des décisions, mais des informations pour engager la discussion avec les entraîneurs.",
+    "athletesTitle": "Athlètes : tranche d’âge et sexe",
+    "colBand": "Tranche d’âge",
+    "colFemale": "Féminin",
+    "colMale": "Masculin",
+    "colUnspecified": "Non précisé",
+    "colTotal": "Total",
+    "ageUnknown": "Inconnu",
+    "noAthletes": "Aucun athlète enregistré.",
+    "sessionsTitle": "Séances de tests",
+    "colSession": "Séance",
+    "colDate": "Date",
+    "colAthletes": "Nombre d’athlètes",
+    "noSessions": "Aucune séance enregistrée.",
+    "testsTitle": "Tests : nombre d’athlètes mesurés et position par rapport aux normes",
+    "colTest": "Test",
+    "colMeasured": "Athlètes mesurés",
+    "colBelow": "▼ Sous l’intervalle",
+    "colWithin": "● Dans l’intervalle",
+    "colAbove": "▲ Au-dessus de l’intervalle",
+    "colNoPosition": "Sans position",
+    "noNorm": "{count} (pas de comparaison aux normes)",
+    "positionNote": "La position indique où se situe la dernière mesure de chaque athlète par rapport aux valeurs publiées pour des enfants/sportifs du même âge et du même sexe (avec le langage d’intervalle du rapport parent ; meilleur essai s’il y en a plusieurs). « Au-dessus/en dessous » indique un sens, pas bon ou mauvais : dans les tests chronométrés, une valeur plus basse est meilleure. Aucune position n’est donnée si le test n’a pas de norme pour ces données (« pas de comparaison aux normes »), si l’âge est hors norme ou, comme dans le rapport parent, pour l’endurance (course longue) et les mesures corporelles. Aucun centile n’est utilisé ; les athlètes ne sont pas classés.",
+    "noResults": "Aucun résultat de test enregistré.",
+    "changeTitle": "Évolution entre les séances",
+    "colVariable": "Variable",
+    "colN": "n",
+    "colDirection": "Sens",
+    "colMeanDiff": "Différence moyenne",
+    "colStatistic": "Statistique (Wilcoxon)",
+    "bodyMeasure": "mesure corporelle : pas de test statistique",
+    "tooFewChanged": "athlètes ayant changé {k} < {min} : descriptif seulement",
+    "multiComponent": "Les tests à plusieurs composantes (p. ex. {list}) ne figurent pas dans ce résumé.",
+    "changeNote": "On compare les mêmes athlètes mesurés à la première et à la dernière séance (différence = dernière − première). Avant 11 ans (âge le jour de la dernière mesure), on écrit seulement « augmentation / diminution ». Si moins de 6 athlètes ont changé, aucun test statistique n’est effectué ; seules des valeurs descriptives sont données. Pour chaque test, on utilise le résultat principal : total KTK, « meilleure » valeur ou meilleur essai. Pour les mesures corporelles (taille, poids, taille assise, envergure), aucun test statistique ; seule la différence moyenne est donnée.",
+    "noChange": "La comparaison nécessite au moins deux séances où les mêmes athlètes ont été mesurés.",
+    "rosterTitle": "Annexe : liste des athlètes",
+    "rosterNote": "Uniquement le nom, l’âge, le sexe et les séances ; ni valeurs ni classement.",
+    "colName": "Nom",
+    "colAge": "Âge",
+    "colSex": "Sexe",
+    "colSessionsMeasured": "Séances"
   }
 }

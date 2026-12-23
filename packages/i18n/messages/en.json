@@ -215,7 +215,12 @@
     "system_backup_download": "Downloaded a backup file",
     "admin_impersonate_start": "Started viewing as a user",
     "admin_impersonate_stop": "Stopped viewing as a user",
-    "club_invite_email": "Sent an invitation e-mail"
+    "club_invite_email": "Sent an invitation e-mail",
+    "studies_create": "Created a study",
+    "studies_update": "Edited a study",
+    "studies_delete": "Deleted a study",
+    "interest_create": "Added an interest survey",
+    "interest_delete": "Deleted an interest survey"
   },
   "comingSoon": {
     "title": "This section is being prepared",
@@ -469,7 +474,18 @@
     "system_email_protocol": "The e-mail server gave an unexpected response.",
     "system_backup_worker_down": "The backup service is not running; no backup can be made.",
     "system_backup_already_running": "A backup is already in progress; wait for it to finish.",
-    "system_backup_not_found": "The backup file was not found; its retention period may have ended."
+    "system_backup_not_found": "The backup file was not found; its retention period may have ended.",
+    "studies_not_found": "Study not found. It may have been deleted.",
+    "studies_name_taken": "This club already has a study with that name.",
+    "studies_invalid": "The study contains an invalid choice (test, group, time or athlete).",
+    "studies_changed": "Someone else changed the study while you were editing. Open the latest version and try again.",
+    "studies_time_in_use": "A time that has measurements can’t be removed.",
+    "studies_time_in_draft": "There is an unfinished measurement for this time; save or delete it first.",
+    "studies_has_open_draft": "This study has an unfinished measurement; save or delete it first.",
+    "studies_session_name_taken": "Another session already has the resulting name. Choose a different study or time name.",
+    "interest_incomplete": "Every question must be answered.",
+    "interest_invalid_date": "The survey date can’t be in the future or before birth.",
+    "interest_not_found": "Survey not found. It may have been deleted."
   },
   "workspace": {
     "label": "Workspace (club)",
@@ -747,7 +763,9 @@
       "not_in_draft": "not selected in the session",
       "unknown_variable": "not a variable of this test",
       "not_a_number": "not a number",
-      "closed_test": "closed for use; cannot be added to a new session"
+      "closed_test": "closed for use; cannot be added to a new session",
+      "unknown_study": "the study has been deleted; delete the draft and start again",
+      "unknown_time": "this measurement time is not in the study"
     },
     "warningsTitle": "{count, plural, one {# unusual value} other {# unusual values}}",
     "derivedNotes": "Calculation notes",
@@ -821,7 +839,11 @@
     "tableHint": "A row with a value counts as measured; values in a row marked \"Absent\" are cleared.",
     "detailSummary": "{athletes, plural, one {# athlete} other {# athletes}}, {records, plural, one {# record} other {# records}}.",
     "correctRecords": "Correct records",
-    "noRecords": "There are no records in this session."
+    "noRecords": "There are no records in this session.",
+    "studyBanner": "This measurement is for “{time}” of the study “{study}”. The session name comes from the study.",
+    "studyGroup": "Study group",
+    "joins": "This time already has a session ({date}); the records will be added to it.",
+    "joinsRepeated": "Same athlete and test already recorded in that session: {count}. New records do not replace the old ones; both are kept."
   },
   "corrections": {
     "pageTitle": "Record corrections",
@@ -1266,10 +1288,9 @@
     "athlete": "Athlete",
     "noAthletes": "This club has no athletes yet.",
     "language": "Report language",
-    "languageHint": "The parent report is written in the chosen language; test names stay in the catalogue's language.",
+    "languageHint": "The report is prepared in the selected language.",
     "roster": "Add the athlete list as an appendix",
     "rosterHint": "Name, age, sex and the sessions they were measured in. No values or rankings.",
-    "turkishOnly": "This report is currently available in Turkish only.",
     "frameTitle": "{report} preview: {name}",
     "downloadPdf": "Download PDF (A4)",
     "preparingPdf": "Preparing PDF…",
@@ -1767,7 +1788,12 @@
       "c_battery": "Battery details",
       "c_visual": "Labels on the drawings",
       "impersonation": "Viewing as a user",
-      "r_email": "E-mails"
+      "r_email": "E-mails",
+      "r_coach": "Coach report",
+      "r_club": "Club report",
+      "studies": "Studies",
+      "interest": "Interest survey",
+      "swft": "SWFT entry screen"
     },
     "areaCatalog": "Test catalogue",
     "catalogHint": "Test names, protocols and the labels on the drawings. The Turkish text is changed on the “Catalogue and norms” page; the translation of a changed line then counts as missing and Turkish is shown until it is translated. References stay in their original language.",
@@ -1944,6 +1970,152 @@
       "athlete_importHint": "Adding athletes in bulk from an Excel or CSV file.",
       "server_pdf": "PDF download",
       "server_pdfHint": "Reports can still be read on screen when this is off. Turn it off temporarily if the server is overloaded."
+    }
+  },
+  "studies": {
+    "title": "Studies",
+    "hint": "A research design in which the same tests are repeated at set times (e.g. pre-test, post-test).",
+    "new": "New study",
+    "editTitle": "Edit study",
+    "back": "Back to measurement sessions",
+    "summary": "Tests: {tests} · Groups: {groups} · Athletes: {athletes}",
+    "notMeasured": "Not measured yet",
+    "measured": "{date} · athletes: {athletes}, records: {records}",
+    "start": "Start measuring",
+    "measureMore": "Measure the rest",
+    "openSession": "Open session",
+    "edit": "Edit",
+    "delete": "Delete study",
+    "deleteTitle": "Delete this study?",
+    "deleteBody": "The design (groups, times, assignments) is deleted. Sessions and measurements already made are kept.",
+    "deleted": "Study deleted.",
+    "saved": "Study saved.",
+    "notFound": "Study not found",
+    "unresolved": "Assignments from the old file that match no athlete: {count}. They are dropped when you save.",
+    "name": "Study name",
+    "nameHint": "Shown in session names: “{example}”.",
+    "times": "Measurement times",
+    "timesHint": "Each time becomes its own session. A time that has measurements can be renamed but not removed.",
+    "addTime": "Add time",
+    "timeN": "Measurement time {n}",
+    "pre": "Pre-test",
+    "post": "Post-test",
+    "groups": "Groups",
+    "groupsHint": "One group is enough for a single-group study. Assign athletes to groups below.",
+    "addGroup": "Add group",
+    "groupN": "Group {n}",
+    "remove": "Remove: {name}",
+    "locked": "has measurements",
+    "assign": "Assign athletes to groups",
+    "assignHint": "Assigned athletes are pre-selected when you start measuring.",
+    "assignNoGroups": "Add at least one group first to assign athletes.",
+    "unassigned": "Not assigned",
+    "assignVisible": "Assign those shown:",
+    "chooseGroup": "Choose a group",
+    "save": "Save study",
+    "reload": "Open the latest version",
+    "need": {
+      "name": "Give the study a name.",
+      "tests": "Select at least one test.",
+      "times": "Enter at least one measurement time.",
+      "unique": "Group names and time names must be unique."
+    }
+  },
+  "swft": {
+    "throws": "Throws",
+    "period": "Period {n}",
+    "add": "Period {n}: add a throw",
+    "subtract": "Period {n}: remove a throw",
+    "dummy": "Dummy for the athlete’s weight ({weight} kg): {dummy} kg",
+    "dummyUse": "Use this",
+    "dummyUnknown": "No weight in the profile: no dummy can be suggested and throws per body mass can’t be calculated.",
+    "timer": "Test timer",
+    "timerHint": "3 × 30 s work with 20 s rest; HR0 at the end, HR1 after 1 minute.",
+    "phase": {
+      "ready": "Ready",
+      "work": "Period {n}: work",
+      "rest": "Rest",
+      "recovery": "Measure HR0; waiting for minute 1",
+      "done": "Measure HR1"
+    },
+    "partial": "The index needs all three periods and both heart rates; if some are missing, only what you entered is saved."
+  },
+  "interest": {
+    "title": "Interest survey",
+    "cardHint": "Reports use the most recent survey.",
+    "new": "New survey",
+    "empty": "No interest survey yet.",
+    "latest": "used in reports",
+    "answered": "Answered: {answered}, “don’t know”: {unknown}",
+    "old": "Older survey version; no scores are calculated.",
+    "scoreNote": "Group average (1–5). Indicative, not a diagnosis.",
+    "delete": "Delete survey",
+    "deleteTitle": "Delete this survey?",
+    "deleteBody": "The answers of the survey dated {date} are permanently deleted.",
+    "deleted": "Survey deleted.",
+    "saved": "Interest survey saved.",
+    "back": "Athlete profile",
+    "date": "Survey date",
+    "disclaimer": "This is the application’s own survey; it is not the validated I LIKE instrument of the Flemish Sports Compass. Its validity and reliability have not been studied yet.",
+    "howTo": "The child answers the questions; if they can’t read, an adult reads the question aloud without steering the answer. For an activity never tried, choose “Don’t know / never tried”.",
+    "question": "How much do you like doing this?",
+    "preferenceQuestion": "Which do you like more?",
+    "preferenceNote": "For information only; not scored.",
+    "progress": "{done} of {total} questions answered",
+    "fillRest": "Mark the rest “don’t know”",
+    "save": "Save survey",
+    "scale": {
+      "1": "I don’t like it at all",
+      "2": "I don’t like it much",
+      "3": "I’m not sure",
+      "4": "I like it",
+      "5": "I love it",
+      "0": "Don’t know / never tried"
+    },
+    "both": "Both / doesn’t matter",
+    "preference": {
+      "T-TAKIM": {
+        "a": "Playing in a team",
+        "b": "Doing it on my own"
+      },
+      "T-YER": {
+        "a": "Indoors (in a hall)",
+        "b": "Outdoors (in the open air)"
+      },
+      "T-TEMAS": {
+        "a": "With contact with the opponent",
+        "b": "Without touching the opponent"
+      },
+      "T-MUZIK": {
+        "a": "With music",
+        "b": "Without music"
+      }
+    },
+    "item": {
+      "I2-TOP1": "Dribbling the ball past an opponent with your feet or trying to score a goal",
+      "I2-TOP2": "Shooting the ball at a basket or jumping to hit it over the net",
+      "I2-TOP3": "Passing to teammates and building up play together",
+      "I2-TOP4": "Running throughout a game, stopping and starting, speeding up and changing direction suddenly",
+      "I2-DAN1": "Dancing when music plays",
+      "I2-DAN2": "Learning a dance by heart and performing it in front of others",
+      "I2-DAN3": "Jumping and turning to the rhythm of the music",
+      "I2-DAN4": "Watching a movement in the mirror and trying to do it more neatly and beautifully",
+      "I2-JIM1": "Doing rolls, handstands and bridges",
+      "I2-JIM2": "Hanging and swinging on a bar or rings, pulling yourself up",
+      "I2-JIM3": "Keeping your balance and moving on something narrow (like a balance beam)",
+      "I2-JIM4": "Practising a sequence of movements again and again until it is perfect",
+      "I2-DOV1": "Pushing, pulling and wrestling on a mat as a game with rules",
+      "I2-DOV2": "Practising kicks and punches on a target",
+      "I2-DOV3": "Watching your opponent closely and reacting quickly to their move",
+      "I2-DOV4": "In a game with rules, holding your opponent and trying to unbalance them and bring them down",
+      "I2-RAK1": "Hitting a ball or shuttlecock with a racket",
+      "I2-RAK2": "Playing on your own against an opponent across the net",
+      "I2-RAK3": "Following a fast ball with your eyes and reaching it in time",
+      "I2-RAK4": "Reaching for the ball with short, quick steps to the sides, forwards and backwards",
+      "I2-YUZ1": "Swimming in a pool or in the sea",
+      "I2-YUZ2": "Diving under the water and gliding",
+      "I2-YUZ3": "Swimming from one end of the pool to the other for a long time without stopping",
+      "I2-YUZ4": "Moving fast through the water after a strong push off the wall or a dive"
     }
   }
 }

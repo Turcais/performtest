@@ -215,7 +215,12 @@
     "system_backup_download": "Sicherungsdatei heruntergeladen",
     "admin_impersonate_start": "Ansicht als Benutzer gestartet",
     "admin_impersonate_stop": "Ansicht als Benutzer beendet",
-    "club_invite_email": "Einladung per E-Mail gesendet"
+    "club_invite_email": "Einladung per E-Mail gesendet",
+    "studies_create": "Studie angelegt",
+    "studies_update": "Studie bearbeitet",
+    "studies_delete": "Studie gelöscht",
+    "interest_create": "Interessenfragebogen hinzugefügt",
+    "interest_delete": "Interessenfragebogen gelöscht"
   },
   "comingSoon": {
     "title": "Dieser Bereich wird vorbereitet",
@@ -469,7 +474,18 @@
     "system_email_protocol": "Der E-Mail-Server hat unerwartet geantwortet.",
     "system_backup_worker_down": "Der Sicherungsdienst läuft nicht; es kann keine Sicherung erstellt werden.",
     "system_backup_already_running": "Es läuft bereits eine Sicherung; warten Sie, bis sie fertig ist.",
-    "system_backup_not_found": "Sicherungsdatei nicht gefunden; die Aufbewahrungsfrist ist möglicherweise abgelaufen."
+    "system_backup_not_found": "Sicherungsdatei nicht gefunden; die Aufbewahrungsfrist ist möglicherweise abgelaufen.",
+    "studies_not_found": "Studie nicht gefunden. Möglicherweise wurde sie gelöscht.",
+    "studies_name_taken": "In diesem Verein gibt es bereits eine Studie mit diesem Namen.",
+    "studies_invalid": "Die Studie enthält eine ungültige Auswahl (Test, Gruppe, Zeitpunkt oder Sportler).",
+    "studies_changed": "Die Studie wurde während der Bearbeitung von jemand anderem geändert. Öffnen Sie die neueste Version.",
+    "studies_time_in_use": "Ein Zeitpunkt mit Messungen kann nicht entfernt werden.",
+    "studies_time_in_draft": "Zu diesem Zeitpunkt gibt es eine unfertige Messung; speichern oder löschen Sie sie zuerst.",
+    "studies_has_open_draft": "Diese Studie hat eine unfertige Messung; speichern oder löschen Sie sie zuerst.",
+    "studies_session_name_taken": "Eine andere Sitzung trägt bereits diesen Namen. Wählen Sie einen anderen Namen.",
+    "interest_incomplete": "Alle Fragen müssen beantwortet werden.",
+    "interest_invalid_date": "Das Datum darf nicht in der Zukunft oder vor der Geburt liegen.",
+    "interest_not_found": "Fragebogen nicht gefunden. Möglicherweise gelöscht."
   },
   "workspace": {
     "label": "Arbeitsbereich (Verein)",
@@ -747,7 +763,9 @@
       "not_in_draft": "im Termin nicht ausgewählt",
       "unknown_variable": "keine Variable dieses Tests",
       "not_a_number": "keine Zahl",
-      "closed_test": "für die Nutzung geschlossen; kann keiner neuen Sitzung hinzugefügt werden"
+      "closed_test": "für die Nutzung geschlossen; kann keiner neuen Sitzung hinzugefügt werden",
+      "unknown_study": "die Studie wurde gelöscht; Entwurf löschen und neu beginnen",
+      "unknown_time": "dieser Messzeitpunkt ist nicht in der Studie"
     },
     "warningsTitle": "{count, plural, one {# ungewöhnlicher Wert} other {# ungewöhnliche Werte}}",
     "derivedNotes": "Berechnungshinweise",
@@ -821,7 +839,11 @@
     "tableHint": "Eine Zeile mit Wert gilt als gemessen; Werte in einer als „Abwesend“ markierten Zeile werden gelöscht.",
     "detailSummary": "{athletes, plural, one {# Person} other {# Personen}}, {records, plural, one {# Eintrag} other {# Einträge}}.",
     "correctRecords": "Einträge korrigieren",
-    "noRecords": "In diesem Termin gibt es keine Einträge."
+    "noRecords": "In diesem Termin gibt es keine Einträge.",
+    "studyBanner": "Diese Messung gehört zum Zeitpunkt „{time}“ der Studie „{study}“. Der Sitzungsname kommt aus der Studie.",
+    "studyGroup": "Studiengruppe",
+    "joins": "Für diesen Zeitpunkt gibt es bereits eine Sitzung ({date}); die Einträge werden ergänzt.",
+    "joinsRepeated": "Gleicher Sportler und Test in dieser Sitzung bereits erfasst: {count}. Neue Einträge ersetzen die alten nicht; beide bleiben."
   },
   "corrections": {
     "pageTitle": "Datenkorrektur",
@@ -1266,10 +1288,9 @@
     "athlete": "Sportler/in",
     "noAthletes": "Dieser Verein hat noch keine Sportler.",
     "language": "Berichtssprache",
-    "languageHint": "Der Elternbericht wird in der gewählten Sprache erstellt; Testnamen bleiben in der Sprache des Katalogs.",
+    "languageHint": "Der Bericht wird in der gewählten Sprache erstellt.",
     "roster": "Sportlerliste als Anhang hinzufügen",
     "rosterHint": "Name, Alter, Geschlecht und die Sitzungen, in denen gemessen wurde. Keine Werte, keine Rangfolge.",
-    "turkishOnly": "Dieser Bericht ist derzeit nur auf Türkisch verfügbar.",
     "frameTitle": "Vorschau {report}: {name}",
     "downloadPdf": "Als PDF herunterladen (A4)",
     "preparingPdf": "PDF wird erstellt…",
@@ -1767,7 +1788,12 @@
       "c_battery": "Angaben zur Testbatterie",
       "c_visual": "Beschriftungen der Zeichnungen",
       "impersonation": "Ansicht als Benutzer",
-      "r_email": "E-Mails"
+      "r_email": "E-Mails",
+      "r_coach": "Trainerbericht",
+      "r_club": "Vereinsbericht",
+      "studies": "Studien",
+      "interest": "Interessenfragebogen",
+      "swft": "SWFT-Eingabe"
     },
     "areaCatalog": "Testkatalog",
     "catalogHint": "Testnamen, Protokolle und Beschriftungen der Zeichnungen. Der türkische Text wird auf der Seite „Katalog und Normen“ geändert; die Übersetzung einer geänderten Zeile gilt dann als fehlend, und bis zur Übersetzung erscheint Türkisch. Quellenangaben bleiben in der Originalsprache.",
@@ -1944,6 +1970,152 @@
       "athlete_importHint": "Sammelerfassung aus einer Excel- oder CSV-Datei.",
       "server_pdf": "PDF-Download",
       "server_pdfHint": "Berichte sind auch dann am Bildschirm lesbar. Bei Überlastung des Servers vorübergehend ausschalten."
+    }
+  },
+  "studies": {
+    "title": "Studien",
+    "hint": "Forschungsdesign, bei dem dieselben Tests zu festgelegten Zeitpunkten (z. B. Vortest, Nachtest) wiederholt werden.",
+    "new": "Neue Studie",
+    "editTitle": "Studie bearbeiten",
+    "back": "Zurück zu den Messsitzungen",
+    "summary": "Tests: {tests} · Gruppen: {groups} · Sportler: {athletes}",
+    "notMeasured": "Noch nicht gemessen",
+    "measured": "{date} · Sportler: {athletes}, Einträge: {records}",
+    "start": "Messung starten",
+    "measureMore": "Fehlende messen",
+    "openSession": "Sitzung öffnen",
+    "edit": "Bearbeiten",
+    "delete": "Studie löschen",
+    "deleteTitle": "Studie löschen?",
+    "deleteBody": "Das Design (Gruppen, Zeitpunkte, Zuordnungen) wird gelöscht. Vorhandene Sitzungen und Messungen bleiben erhalten.",
+    "deleted": "Studie gelöscht.",
+    "saved": "Studie gespeichert.",
+    "notFound": "Studie nicht gefunden",
+    "unresolved": "Zuordnungen aus der alten Datei ohne passenden Sportler: {count}. Sie entfallen beim Speichern.",
+    "name": "Name der Studie",
+    "nameHint": "Erscheint in den Sitzungsnamen: „{example}“.",
+    "times": "Messzeitpunkte",
+    "timesHint": "Jeder Zeitpunkt wird eine eigene Sitzung. Ein Zeitpunkt mit Messungen kann umbenannt, aber nicht entfernt werden.",
+    "addTime": "Zeitpunkt hinzufügen",
+    "timeN": "Messzeitpunkt {n}",
+    "pre": "Vortest",
+    "post": "Nachtest",
+    "groups": "Gruppen",
+    "groupsHint": "Für eine Ein-Gruppen-Studie genügt eine Gruppe. Sportler werden unten zugeordnet.",
+    "addGroup": "Gruppe hinzufügen",
+    "groupN": "Gruppe {n}",
+    "remove": "Entfernen: {name}",
+    "locked": "hat Messungen",
+    "assign": "Sportler den Gruppen zuordnen",
+    "assignHint": "Zugeordnete Sportler sind beim Start der Messung vorausgewählt.",
+    "assignNoGroups": "Fügen Sie zuerst mindestens eine Gruppe hinzu.",
+    "unassigned": "Nicht zugeordnet",
+    "assignVisible": "Angezeigte zuordnen:",
+    "chooseGroup": "Gruppe wählen",
+    "save": "Studie speichern",
+    "reload": "Neueste Version öffnen",
+    "need": {
+      "name": "Geben Sie der Studie einen Namen.",
+      "tests": "Wählen Sie mindestens einen Test.",
+      "times": "Geben Sie mindestens einen Messzeitpunkt ein.",
+      "unique": "Gruppennamen und Zeitpunkte müssen eindeutig sein."
+    }
+  },
+  "swft": {
+    "throws": "Würfe",
+    "period": "Periode {n}",
+    "add": "Periode {n}: Wurf hinzufügen",
+    "subtract": "Periode {n}: Wurf entfernen",
+    "dummy": "Puppe für das Gewicht des Sportlers ({weight} kg): {dummy} kg",
+    "dummyUse": "Übernehmen",
+    "dummyUnknown": "Kein Gewicht im Profil: keine Puppenempfehlung und kein Verhältnis Würfe/Körpergewicht.",
+    "timer": "Test-Timer",
+    "timerHint": "3 × 30 s Arbeit mit 20 s Pause; HR0 am Ende, HR1 nach 1 Minute.",
+    "phase": {
+      "ready": "Bereit",
+      "work": "Periode {n}: Arbeit",
+      "rest": "Pause",
+      "recovery": "HR0 messen; warten auf Minute 1",
+      "done": "HR1 messen"
+    },
+    "partial": "Für den Index braucht es drei Perioden und beide Herzfrequenzen; sonst wird nur das Eingegebene gespeichert."
+  },
+  "interest": {
+    "title": "Interessenfragebogen",
+    "cardHint": "Berichte verwenden den neuesten Fragebogen.",
+    "new": "Neuer Fragebogen",
+    "empty": "Noch kein Interessenfragebogen.",
+    "latest": "in Berichten verwendet",
+    "answered": "Beantwortet: {answered}, „weiß nicht“: {unknown}",
+    "old": "Ältere Fragebogenversion; keine Punktwerte.",
+    "scoreNote": "Gruppenmittel (1–5). Orientierung, keine Diagnose.",
+    "delete": "Fragebogen löschen",
+    "deleteTitle": "Fragebogen löschen?",
+    "deleteBody": "Die Antworten vom {date} werden endgültig gelöscht.",
+    "deleted": "Fragebogen gelöscht.",
+    "saved": "Interessenfragebogen gespeichert.",
+    "back": "Sportlerprofil",
+    "date": "Datum",
+    "disclaimer": "Dies ist ein eigener Fragebogen der Anwendung, nicht das validierte Instrument I LIKE des Flemish Sports Compass. Validität und Reliabilität wurden noch nicht untersucht.",
+    "howTo": "Das Kind antwortet selbst; kann es nicht lesen, liest ein Erwachsener vor, ohne die Antwort zu lenken. Bei nie ausprobierten Aktivitäten „Weiß nicht / nie gemacht“ wählen.",
+    "question": "Wie gern machst du das?",
+    "preferenceQuestion": "Was magst du lieber?",
+    "preferenceNote": "Nur zur Information, fließt nicht in die Punkte ein.",
+    "progress": "{done} von {total} Fragen beantwortet",
+    "fillRest": "Rest als „weiß nicht“",
+    "save": "Fragebogen speichern",
+    "scale": {
+      "1": "Mag ich gar nicht",
+      "2": "Mag ich nicht so",
+      "3": "Unentschieden",
+      "4": "Mag ich",
+      "5": "Mag ich sehr",
+      "0": "Weiß nicht / nie gemacht"
+    },
+    "both": "Beides / egal",
+    "preference": {
+      "T-TAKIM": {
+        "a": "Im Team spielen",
+        "b": "Allein machen"
+      },
+      "T-YER": {
+        "a": "Drinnen (in der Halle)",
+        "b": "Draußen (im Freien)"
+      },
+      "T-TEMAS": {
+        "a": "Mit Körperkontakt zum Gegner",
+        "b": "Ohne den Gegner zu berühren"
+      },
+      "T-MUZIK": {
+        "a": "Mit Musik",
+        "b": "Ohne Musik"
+      }
+    },
+    "item": {
+      "I2-TOP1": "Den Ball mit dem Fuß am Gegner vorbeiführen oder versuchen, ein Tor zu schießen",
+      "I2-TOP2": "Den Ball auf den Korb werfen oder hochspringen und ihn übers Netz schlagen",
+      "I2-TOP3": "Mitspielern zupassen und gemeinsam einen Spielzug aufbauen",
+      "I2-TOP4": "Im ganzen Spiel laufen: anhalten, losrennen, plötzlich beschleunigen und die Richtung wechseln",
+      "I2-DAN1": "Tanzen, wenn Musik läuft",
+      "I2-DAN2": "Einen Tanz auswendig lernen und vor anderen aufführen",
+      "I2-DAN3": "Im Rhythmus der Musik springen und sich drehen",
+      "I2-DAN4": "Eine Bewegung im Spiegel beobachten und versuchen, sie sauberer und schöner zu machen",
+      "I2-JIM1": "Purzelbäume, Handstand und Brücke machen",
+      "I2-JIM2": "An Stange oder Ringen hängen und schwingen, sich hochziehen",
+      "I2-JIM3": "Auf etwas Schmalem (wie einem Schwebebalken) balancieren und sich bewegen",
+      "I2-JIM4": "Eine Bewegungsfolge immer wieder üben, bis sie fehlerfrei klappt",
+      "I2-DOV1": "Auf der Matte nach Regeln schieben, ziehen und ringen",
+      "I2-DOV2": "Tritte und Schläge an einem Ziel üben",
+      "I2-DOV3": "Den Gegner genau beobachten und schnell auf seine Aktion reagieren",
+      "I2-DOV4": "In einem Spiel mit Regeln den Gegner festhalten, aus dem Gleichgewicht bringen und zu Boden bringen",
+      "I2-RAK1": "Mit einem Schläger einen Ball oder Federball schlagen",
+      "I2-RAK2": "Allein gegen einen Gegner auf der anderen Seite des Netzes spielen",
+      "I2-RAK3": "Einen schnellen Ball mit den Augen verfolgen und ihn rechtzeitig erreichen",
+      "I2-RAK4": "Mit kurzen, schnellen Schritten zur Seite, nach vorn und hinten zum Ball kommen",
+      "I2-YUZ1": "Im Schwimmbad oder im Meer schwimmen",
+      "I2-YUZ2": "Untertauchen und unter Wasser gleiten",
+      "I2-YUZ3": "Lange ohne Pause von einem Beckenende zum anderen schwimmen",
+      "I2-YUZ4": "Nach kräftigem Abstoß von der Wand oder einem Sprung schnell durchs Wasser gleiten"
     }
   }
 }

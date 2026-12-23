@@ -56,7 +56,7 @@ def test_detail_resolves_alias_and_404(user):
     r = user.get("/api/v1/catalog/test", params={"name": "Böyle bir test yok"})
     assert r.status_code == 404 and r.json()["error"]["code"] == "catalog.test_not_found"
     swft = user.get("/api/v1/catalog/test", params={"name": "Special Wrestling Fitness Test (SWFT)"}).json()
-    assert swft["bulk_entry"] is False
+    assert swft["bulk_entry"] is True and swft["entry"] == "swft" and d["entry"] == "standard"
 
 
 def test_visual_endpoint(user):

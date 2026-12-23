@@ -215,7 +215,12 @@
     "system_backup_download": "Yedek dosyası indirdi",
     "admin_impersonate_start": "Kullanıcı gibi görmeye başladı",
     "admin_impersonate_stop": "Kullanıcı gibi görmeyi bitirdi",
-    "club_invite_email": "Davet e-postası gönderdi"
+    "club_invite_email": "Davet e-postası gönderdi",
+    "studies_create": "Çalışma oluşturdu",
+    "studies_update": "Çalışmayı düzenledi",
+    "studies_delete": "Çalışmayı sildi",
+    "interest_create": "İlgi anketi ekledi",
+    "interest_delete": "İlgi anketini sildi"
   },
   "comingSoon": {
     "title": "Bu bölüm hazırlanıyor",
@@ -469,7 +474,18 @@
     "system_email_protocol": "E-posta sunucusu beklenmeyen bir yanıt verdi.",
     "system_backup_worker_down": "Yedekleme hizmeti çalışmıyor; yedek alınamaz.",
     "system_backup_already_running": "Şu an bir yedek alınıyor; bitmesini bekleyin.",
-    "system_backup_not_found": "Yedek dosyası bulunamadı; saklama süresi dolmuş olabilir."
+    "system_backup_not_found": "Yedek dosyası bulunamadı; saklama süresi dolmuş olabilir.",
+    "studies_not_found": "Çalışma bulunamadı. Silinmiş olabilir.",
+    "studies_name_taken": "Bu kulüpte aynı adda bir çalışma var.",
+    "studies_invalid": "Çalışmada geçersiz bir seçim var (test, grup, zaman ya da sporcu).",
+    "studies_changed": "Çalışma siz düzenlerken başka biri tarafından değiştirildi. Son hâlini açıp yeniden deneyin.",
+    "studies_time_in_use": "Ölçümü olan bir zaman çıkarılamaz.",
+    "studies_time_in_draft": "Bu zaman için yarım kalan bir ölçüm var; önce onu kaydedin ya da silin.",
+    "studies_has_open_draft": "Bu çalışmada yarım kalan bir ölçüm var; önce onu kaydedin ya da silin.",
+    "studies_session_name_taken": "Yeni adla aynı adda başka bir oturum var. Çalışmaya ya da zamana başka bir ad verin.",
+    "interest_incomplete": "Bütün sorular yanıtlanmalı.",
+    "interest_invalid_date": "Anket tarihi gelecekte ya da doğumdan önce olamaz.",
+    "interest_not_found": "Anket bulunamadı. Silinmiş olabilir."
   },
   "workspace": {
     "label": "Çalışma alanı (kulüp)",
@@ -747,7 +763,9 @@
       "not_in_draft": "oturumda seçili değil",
       "unknown_variable": "bu testin değişkeni değil",
       "not_a_number": "sayı değil",
-      "closed_test": "kullanıma kapatılmış; yeni oturuma eklenemez"
+      "closed_test": "kullanıma kapatılmış; yeni oturuma eklenemez",
+      "unknown_study": "çalışma silinmiş; taslağı silip yeniden başlatın",
+      "unknown_time": "bu ölçüm zamanı çalışmada yok"
     },
     "warningsTitle": "{count, plural, one {# olağandışı değer} other {# olağandışı değer}}",
     "derivedNotes": "Hesaplama notları",
@@ -821,7 +839,11 @@
     "tableHint": "Değer girilen satır ölçülmüş sayılır; \"Gelmedi\" işaretlenen satırın değerleri silinir.",
     "detailSummary": "{athletes, plural, one {# sporcu} other {# sporcu}}, {records, plural, one {# kayıt} other {# kayıt}}.",
     "correctRecords": "Kayıtları düzelt",
-    "noRecords": "Bu oturumda kayıt yok."
+    "noRecords": "Bu oturumda kayıt yok.",
+    "studyBanner": "Bu ölçüm “{study}” çalışmasının “{time}” zamanı için. Oturumun adı çalışmadan gelir.",
+    "studyGroup": "Çalışma grubu",
+    "joins": "Bu zamanın oturumu zaten var ({date}); kayıtlar ona eklenecek.",
+    "joinsRepeated": "Aynı sporcu ve test için o oturumda zaten kayıt olan: {count}. Yeni kayıtlar eskisinin yerine geçmez; ikisi de kalır."
   },
   "corrections": {
     "pageTitle": "Kayıt düzelt",
@@ -1266,10 +1288,9 @@
     "athlete": "Sporcu",
     "noAthletes": "Bu kulüpte henüz sporcu yok.",
     "language": "Rapor dili",
-    "languageHint": "Veli raporu seçilen dilde hazırlanır; test adları kataloğun dilinde kalır.",
+    "languageHint": "Rapor seçilen dilde hazırlanır.",
     "roster": "Sporcu listesini ek olarak ekle",
     "rosterHint": "Ad, yaş, cinsiyet ve ölçüldüğü oturumlar. Değer ve sıra yok.",
-    "turkishOnly": "Bu rapor şimdilik yalnız Türkçe hazırlanır.",
     "frameTitle": "{report} önizlemesi: {name}",
     "downloadPdf": "PDF olarak indir (A4)",
     "preparingPdf": "PDF hazırlanıyor…",
@@ -1767,7 +1788,12 @@
       "c_battery": "Batarya künyesi",
       "c_visual": "Görsel üstündeki yazılar",
       "impersonation": "Kullanıcı gibi görme",
-      "r_email": "E-postalar"
+      "r_email": "E-postalar",
+      "r_coach": "Antrenör raporu",
+      "r_club": "Kulüp raporu",
+      "studies": "Çalışmalar",
+      "interest": "İlgi anketi",
+      "swft": "SWFT giriş ekranı"
     },
     "areaCatalog": "Test kataloğu",
     "catalogHint": "Test adları, protokoller ve görsellerin üstündeki yazılar. Türkçesi “Katalog ve normlar” sayfasından değişir; değişen satırın çevirisi eksik sayılır ve çevrilene kadar Türkçesi gösterilir. Kaynakça özgün dilinde kalır.",
@@ -1944,6 +1970,152 @@
       "athlete_importHint": "Excel ya da CSV dosyasından toplu sporcu kaydı.",
       "server_pdf": "PDF indirme",
       "server_pdfHint": "Raporlar kapalıyken de ekranda okunabilir. Sunucu zorlanıyorsa geçici olarak kapatın."
+    }
+  },
+  "studies": {
+    "title": "Çalışmalar",
+    "hint": "Aynı testleri belirli zamanlarda (ör. ön test, son test) yinelediğiniz araştırma düzeni.",
+    "new": "Yeni çalışma",
+    "editTitle": "Çalışmayı düzenle",
+    "back": "Ölçüm oturumlarına dön",
+    "summary": "{tests} test · {groups} grup · {athletes} sporcu",
+    "notMeasured": "Henüz ölçülmedi",
+    "measured": "{date} · {athletes} sporcu, {records} kayıt",
+    "start": "Ölçümü başlat",
+    "measureMore": "Eksikleri ölç",
+    "openSession": "Oturumu aç",
+    "edit": "Düzenle",
+    "delete": "Çalışmayı sil",
+    "deleteTitle": "Çalışma silinsin mi?",
+    "deleteBody": "Çalışmanın düzeni (gruplar, zamanlar, atamalar) silinir. Yapılmış oturumlar ve ölçümler kalır.",
+    "deleted": "Çalışma silindi.",
+    "saved": "Çalışma kaydedildi.",
+    "notFound": "Çalışma bulunamadı",
+    "unresolved": "Eski kayıttan {count} atama bir sporcuyla eşleşmedi; kaydedince bu atamalar düşer.",
+    "name": "Çalışmanın adı",
+    "nameHint": "Oturumların adında görünür: “{example}”.",
+    "times": "Ölçüm zamanları",
+    "timesHint": "Her zaman ayrı bir oturum olur. Ölçümü olan zaman çıkarılamaz; adı değiştirilebilir.",
+    "addTime": "Zaman ekle",
+    "timeN": "{n}. ölçüm zamanı",
+    "pre": "Ön test",
+    "post": "Son test",
+    "groups": "Gruplar",
+    "groupsHint": "Tek gruplu çalışmada bir grup yeterlidir. Sporcular gruplara aşağıda atanır.",
+    "addGroup": "Grup ekle",
+    "groupN": "{n}. grup",
+    "remove": "Çıkar: {name}",
+    "locked": "ölçümü var",
+    "assign": "Sporcuları gruplara ata",
+    "assignHint": "Ölçüm başlatılınca atanmış sporcular listeye hazır gelir.",
+    "assignNoGroups": "Sporcu atamak için önce en az bir grup ekleyin.",
+    "unassigned": "Atanmadı",
+    "assignVisible": "Görünenleri ata:",
+    "chooseGroup": "Grup seçin",
+    "save": "Çalışmayı kaydet",
+    "reload": "Son hâlini aç",
+    "need": {
+      "name": "Çalışmaya bir ad verin.",
+      "tests": "En az bir test seçin.",
+      "times": "En az bir ölçüm zamanı yazın.",
+      "unique": "Grup adları ve zaman adları birbirinden farklı olmalı."
+    }
+  },
+  "swft": {
+    "throws": "Atış sayısı",
+    "period": "{n}. periyot",
+    "add": "{n}. periyot: atış ekle",
+    "subtract": "{n}. periyot: atış çıkar",
+    "dummy": "Sporcunun kilosuna ({weight} kg) göre manken: {dummy} kg",
+    "dummyUse": "Değere yaz",
+    "dummyUnknown": "Profilde kilo yok; manken önerilemiyor ve atış/kilo oranı hesaplanamıyor.",
+    "timer": "Test zamanlayıcısı",
+    "timerHint": "3 × 30 sn çalışma, aralarda 20 sn dinlenme; bitişte HR0, 1. dakikada HR1.",
+    "phase": {
+      "ready": "Hazır",
+      "work": "{n}. periyot: çalış",
+      "rest": "Dinlenme",
+      "recovery": "HR0’ı ölçün; 1. dakika bekleniyor",
+      "done": "HR1’i ölçün"
+    },
+    "partial": "İndeks için üç periyot ve iki nabız gerekir; eksik kalırsa yalnız girilenler kaydedilir."
+  },
+  "interest": {
+    "title": "İlgi anketi",
+    "cardHint": "Raporlar en son tarihli anketi kullanır.",
+    "new": "Yeni anket",
+    "empty": "Henüz ilgi anketi yok.",
+    "latest": "raporlarda kullanılan",
+    "answered": "{answered} madde yanıtlandı, {unknown} “bilmiyorum”",
+    "old": "Eski anket sürümü; puanı hesaplanmaz.",
+    "scoreNote": "Grup ortalaması (1–5). Yön gösterir, tanı değildir.",
+    "delete": "Anketi sil",
+    "deleteTitle": "Anket silinsin mi?",
+    "deleteBody": "{date} tarihli anketin yanıtları kalıcı olarak silinir.",
+    "deleted": "Anket silindi.",
+    "saved": "İlgi anketi kaydedildi.",
+    "back": "Sporcu profili",
+    "date": "Anket tarihi",
+    "disclaimer": "Bu, uygulamanın kendi anketidir; Flaman Spor Pusulası’nın doğrulanmış I LIKE aracı değildir. Geçerlik ve güvenirlik çalışması henüz yapılmamıştır.",
+    "howTo": "Çocuk soruları kendisi yanıtlar; okuyamıyorsa yetişkin soruyu okur ama yanıtı yönlendirmez. Hiç yapmadığı etkinlikte “Bilmiyorum / hiç yapmadım” seçilir.",
+    "question": "Bunu yapmayı ne kadar seversin?",
+    "preferenceQuestion": "Hangisini daha çok seversin?",
+    "preferenceNote": "Yalnızca bilgi için, puana girmez.",
+    "progress": "{done} / {total} soru yanıtlandı",
+    "fillRest": "Kalanları “bilmiyorum” yap",
+    "save": "Anketi kaydet",
+    "scale": {
+      "1": "Hiç sevmiyorum",
+      "2": "Pek sevmiyorum",
+      "3": "Kararsızım",
+      "4": "Seviyorum",
+      "5": "Çok seviyorum",
+      "0": "Bilmiyorum / hiç yapmadım"
+    },
+    "both": "İkisi de / fark etmez",
+    "preference": {
+      "T-TAKIM": {
+        "a": "Takımla oynamak",
+        "b": "Tek başına yapmak"
+      },
+      "T-YER": {
+        "a": "İçeride (salonda)",
+        "b": "Dışarıda (açık havada)"
+      },
+      "T-TEMAS": {
+        "a": "Rakiple temaslı",
+        "b": "Rakibe dokunmadan"
+      },
+      "T-MUZIK": {
+        "a": "Müzikle",
+        "b": "Müziksiz"
+      }
+    },
+    "item": {
+      "I2-TOP1": "Topu ayağınla sürüp rakipten kaçırmak ya da gol atmaya çalışmak",
+      "I2-TOP2": "Topu potaya atmak ya da zıplayıp fileye doğru vurmak",
+      "I2-TOP3": "Takım arkadaşlarına pas verip birlikte bir oyun kurmak",
+      "I2-TOP4": "Oyun boyunca durup kalkarak, aniden hızlanıp yön değiştirerek koşmak",
+      "I2-DAN1": "Müzik çalınca dans etmek",
+      "I2-DAN2": "Bir dansı ezberleyip başkalarının önünde sergilemek",
+      "I2-DAN3": "Müziğin ritmine uyarak sıçramak ve dönmek",
+      "I2-DAN4": "Bir hareketi aynada izleyip daha düzgün ve güzel yapmaya çalışmak",
+      "I2-JIM1": "Takla atmak, amuda kalkmak, köprü yapmak",
+      "I2-JIM2": "Barda ya da halkada asılıp sallanmak, kendini yukarı çekmek",
+      "I2-JIM3": "Dar bir yerde (denge tahtası gibi) dengede durup hareket yapmak",
+      "I2-JIM4": "Bir hareket dizisini hatasız yapana kadar tekrar tekrar çalışmak",
+      "I2-DOV1": "Minderde, kurallı bir oyun olarak itişip çekişmek, güreşmek",
+      "I2-DOV2": "Tekme ve yumruk tekniklerini bir hedefe çalışmak",
+      "I2-DOV3": "Karşındaki rakibi dikkatle izleyip onun hamlesine hızla karşılık vermek",
+      "I2-DOV4": "Kurallı bir oyunda rakibi tutup dengesini bozarak yere indirmeye çalışmak",
+      "I2-RAK1": "Raketle bir topa ya da tüye vurmak",
+      "I2-RAK2": "Filenin karşısındaki bir rakibe karşı tek başına oynamak",
+      "I2-RAK3": "Hızla gelen bir topu gözünle izleyip zamanında yetişmek",
+      "I2-RAK4": "Kısa, hızlı adımlarla sağa sola, öne arkaya atılarak topa uzanmak",
+      "I2-YUZ1": "Havuzda ya da denizde yüzmek",
+      "I2-YUZ2": "Suyun altına dalıp süzülmek",
+      "I2-YUZ3": "Havuzun bir ucundan öbürüne, uzun süre durmadan yüzmek",
+      "I2-YUZ4": "Duvardan güçlü bir itişle ya da atlayarak suya girip hızla ilerlemek"
     }
   }
 }

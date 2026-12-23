@@ -23,6 +23,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from .engine import frames, load
+from .engine.derive import derive, is_swft
 from .engine.service import athlete_history, plausibility_warning, previous_from
 from .models import Athlete, ChangeLogEntry, TestResult, TestSession
 
@@ -74,12 +75,21 @@ def legacy_row(r: TestResult, a: Athlete, session_name: str | None) -> dict[str,
     return row
 
 
+def _derived(test: str, values: dict[str, Any], prof: dict[str, Any]) -> dict[str, Any]:
+    """Eski `_turet`; SWFT'de girdisi eksik türetilen yazılmaz (`engine.derive`)."""
+    if not is_swft(test):
+        return _d()._turet(test, values, prof)
+    ortak = load("ortak")
+    weight = ortak.guvenli_float(prof.get("Kilo (kg)", 0)) if ortak._girildi(prof.get("Kilo (kg)")) else 0
+    return derive(test, values, prof, weight)[0]
+
+
 def _recompute(db: Session, r: TestResult, row: dict[str, Any], entered: dict[str, Any], prof: dict[str, Any],
                old_prof: dict[str, Any], target: Athlete, moving: bool = False) -> Preview:
     d, ortak, kayit = _d(), load("ortak"), load("kayit")
     test = str(row.get("Test", ""))
-    old_h = d._turet(test, {k: kayit.deger_metni(row.get(k)) for k in entered}, old_prof)
-    new_h = d._turet(test, {k: kayit.deger_metni(v) for k, v in entered.items()}, prof)
+    old_h = _derived(test, {k: kayit.deger_metni(row.get(k)) for k in entered}, old_prof)
+    new_h = _derived(test, {k: kayit.deger_metni(v) for k, v in entered.items()}, prof)
     changes: list[tuple[str, Any, Any]] = []
     for k, v in entered.items():
         if not d._ayni(row.get(k), v):

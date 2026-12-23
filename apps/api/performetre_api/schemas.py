@@ -439,6 +439,7 @@ class CatalogTestOut(BaseModel):
     has_visual: bool
     age_range: list[int] | None
     bulk_entry: bool
+    entry: Literal["standard", "swft"]
     # Sistem yöneticisi kullanıma kapattı: yeni oturumda seçilemez, eski kayıtlar ve raporlar etkilenmez.
     closed: bool
 
@@ -630,6 +631,18 @@ class DraftPosition(BaseModel):
     athlete_id: uuid.UUID
 
 
+StudyTime = Annotated[str, Field(min_length=1, max_length=60)]
+
+
+class DraftStudy(BaseModel):
+    """Taslak bir çalışmanın ölçüm zamanına aitse: oturumun adı "çalışma · zaman" olur (info.name kullanılmaz)."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    id: uuid.UUID
+    time: StudyTime
+
+
 class DraftPayload(BaseModel):
     """
     Taslağın içeriği (eski `oturum_taslagi.json`): testler ve sporcular SIRALIDIR (Sıradaki kipinin kuyruğu
@@ -642,6 +655,7 @@ class DraftPayload(BaseModel):
     tests: list[Annotated[str, Field(max_length=300)]] = Field(default_factory=list, max_length=40)
     athletes: list[uuid.UUID] = Field(default_factory=list, max_length=300)
     info: DraftInfo = Field(default_factory=DraftInfo)
+    study: DraftStudy | None = None
     values: dict[uuid.UUID, dict[str, dict[str, DraftValue]]] = Field(default_factory=dict)
     notes: dict[uuid.UUID, dict[str, DraftNote]] = Field(default_factory=dict)
     state: dict[uuid.UUID, dict[str, Literal["done", "absent"]]] = Field(default_factory=dict)
@@ -681,13 +695,14 @@ class DraftSummaryOut(BaseModel):
     tests: int
     athletes: int
     values: int
+    study_id: uuid.UUID | None = None
     version: int
     updated_at: datetime
 
 
 class DraftProblemOut(BaseModel):
     """Taslaktaki hatalı hücre/anahtar. code: unknown_test, not_bulk_entry, unknown_athlete, unknown_variable,
-    duplicate, not_a_number, not_in_draft."""
+    duplicate, not_a_number, not_in_draft, unknown_study, unknown_time (çalışma silinmiş ya da zamanı değişmiş)."""
 
     code: str
     athlete_id: uuid.UUID | None = None
@@ -705,8 +720,19 @@ class DerivedNoteOut(BaseModel):
     text_tr: str
 
 
+class JoinedSessionOut(BaseModel):
+    """Çalışmanın bu zamanı için oturum zaten varsa kayıtlar ona eklenir. already_recorded: o oturumda ölçümü
+    bulunan sporcu × test sayısı (engel değil; ikisi de kalır)."""
+
+    session_id: uuid.UUID
+    held_on: date | None
+    already_recorded: int
+
+
 class DraftCheckOut(BaseModel):
     """Gönderim öncesi denetim (yazmaz): kaç kayıt oluşacak, olağandışı değerler, hatalı hücreler."""
+
+    joins: JoinedSessionOut | None = None
 
     records: int
     athletes: int
@@ -740,6 +766,8 @@ class SessionSummaryOut(BaseModel):
     administrator: str
     athlete_count: int
     result_count: int
+    study_id: uuid.UUID | None = None
+    study_name: str | None = None
     created_at: datetime
 
 
@@ -756,6 +784,88 @@ class SessionResultOut(BaseModel):
 class SessionDetailOut(SessionSummaryOut):
     results: list[SessionResultOut]
 
+
+
+# ── Çalışmalar (tez deseni; Faz 4f) ─────────────────────────────────────────
+
+StudyLabel = Annotated[str, Field(min_length=1, max_length=60)]
+
+
+class StudyDesignIn(StrictModel):
+    """Testler sıralıdır (saha modunda bu sırayla). assignments: sporcu → grup adı (gruplardan biri)."""
+
+    name: str = Field(min_length=1, max_length=130)
+    tests: list[Annotated[str, Field(max_length=300)]] = Field(min_length=1, max_length=40)
+    groups: list[StudyLabel] = Field(default_factory=list, max_length=12)
+    times: list[StudyLabel] = Field(min_length=1, max_length=12)
+    assignments: dict[uuid.UUID, StudyLabel] = Field(default_factory=dict, max_length=1000)
+
+
+class StudyUpdateIn(StudyDesignIn):
+    """`updated_at`: düzenlemeye başlanan sürüm (arada değiştiyse 409). renamed_times: eski ad → yeni ad."""
+
+    updated_at: datetime
+    renamed_times: dict[StudyLabel, StudyLabel] = Field(default_factory=dict, max_length=12)
+
+
+class StudyTimeOut(BaseModel):
+    name: str
+    session_id: uuid.UUID | None = None
+    held_on: date | None = None
+    athletes: int = 0
+    records: int = 0
+    draft_id: uuid.UUID | None = None
+
+
+class StudyOut(BaseModel):
+    """unresolved: eski dosyadan gelen ve kulüpte tek bir sporcuya bağlanamayan atama sayısı (adı gösterilmez)."""
+
+    id: uuid.UUID
+    club_id: uuid.UUID
+    name: str
+    tests: list[str]
+    groups: list[str]
+    times: list[StudyTimeOut]
+    assignments: dict[uuid.UUID, str]
+    unresolved: int
+    updated_at: datetime
+
+
+# ── İlgi anketi (Faz 4f) ────────────────────────────────────────────────────
+
+PreferenceSide = Literal["a", "both", "b"]
+
+
+class InterestItemOut(BaseModel):
+    code: str
+    group: str
+
+
+class InterestDefinitionOut(BaseModel):
+    """Maddeler SORULMA sırasıyla (gruplar karışık). Metinler arayüzde (`interest.item.<kod>`)."""
+
+    items: list[InterestItemOut]
+    preferences: list[str]
+
+
+class InterestSurveyIn(StrictModel):
+    """24 maddenin hepsi (1-5; 0 = bilmiyorum / hiç yapmadım) ve dört tercih."""
+
+    surveyed_on: date
+    answers: dict[str, Annotated[int, Field(ge=0, le=5)]] = Field(max_length=40)
+    preferences: dict[str, PreferenceSide] = Field(max_length=10)
+
+
+class InterestSurveyOut(BaseModel):
+    """scores: grup → ortalama (1-5) ya da None (yeterli yanıt yok). current: bugünkü anket sürümü."""
+
+    id: uuid.UUID
+    surveyed_on: date
+    current: bool
+    answered: int
+    unknown: int
+    scores: dict[str, float | None]
+    preferences: dict[str, PreferenceSide]
 
 
 # ── Kayıt düzelt (eski Paket 38s) ───────────────────────────────────────────

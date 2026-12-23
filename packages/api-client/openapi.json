@@ -5147,6 +5147,233 @@
         }
       }
     },
+    "/api/v1/clubs/{club_id}/studies": {
+      "get": {
+        "tags": [
+          "studies"
+        ],
+        "summary": "List Studies",
+        "description": "Kulübün çalışmaları, en son dokunulan önce.",
+        "operationId": "list_studies_api_v1_clubs__club_id__studies_get",
+        "parameters": [
+          {
+            "name": "club_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Club Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/StudyOut"
+                  },
+                  "title": "Response List Studies Api V1 Clubs  Club Id  Studies Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "studies"
+        ],
+        "summary": "Create Study",
+        "operationId": "create_study_api_v1_clubs__club_id__studies_post",
+        "parameters": [
+          {
+            "name": "club_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Club Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StudyDesignIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StudyOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/studies/{study_id}": {
+      "get": {
+        "tags": [
+          "studies"
+        ],
+        "summary": "Get Study",
+        "operationId": "get_study_api_v1_studies__study_id__get",
+        "parameters": [
+          {
+            "name": "study_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Study Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StudyOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "studies"
+        ],
+        "summary": "Update Study",
+        "operationId": "update_study_api_v1_studies__study_id__put",
+        "parameters": [
+          {
+            "name": "study_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Study Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StudyUpdateIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StudyOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "studies"
+        ],
+        "summary": "Delete Study",
+        "operationId": "delete_study_api_v1_studies__study_id__delete",
+        "parameters": [
+          {
+            "name": "study_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Study Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/clubs/{club_id}/results": {
       "get": {
         "tags": [
@@ -5607,6 +5834,163 @@
                 }
               }
             }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/interest-survey/definition": {
+      "get": {
+        "tags": [
+          "interest"
+        ],
+        "summary": "Definition",
+        "operationId": "definition_api_v1_interest_survey_definition_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InterestDefinitionOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/athletes/{athlete_id}/interest-surveys": {
+      "get": {
+        "tags": [
+          "interest"
+        ],
+        "summary": "List Surveys",
+        "description": "En yeni önce; ilki raporların kullandığıdır.",
+        "operationId": "list_surveys_api_v1_athletes__athlete_id__interest_surveys_get",
+        "parameters": [
+          {
+            "name": "athlete_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Athlete Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/InterestSurveyOut"
+                  },
+                  "title": "Response List Surveys Api V1 Athletes  Athlete Id  Interest Surveys Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "interest"
+        ],
+        "summary": "Add Survey",
+        "operationId": "add_survey_api_v1_athletes__athlete_id__interest_surveys_post",
+        "parameters": [
+          {
+            "name": "athlete_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Athlete Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InterestSurveyIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InterestSurveyOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/interest-surveys/{survey_id}": {
+      "delete": {
+        "tags": [
+          "interest"
+        ],
+        "summary": "Delete Survey",
+        "description": "Yanlış sporcuya ya da yanlış girilen anket için (anket düzenlenmez, yenisi eklenir).",
+        "operationId": "delete_survey_api_v1_interest_surveys__survey_id__delete",
+        "parameters": [
+          {
+            "name": "survey_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Survey Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
           },
           "422": {
             "description": "Validation Error",
@@ -6109,7 +6493,7 @@
           "reports"
         ],
         "summary": "Coach Report",
-        "description": "Antrenör raporu: teknik (Z, persentil, radar, güven); şimdilik Türkçe (eski fonksiyon aynen).",
+        "description": "Antrenör raporu: teknik (Z, persentil, radar, güven); 7 dilde.",
         "operationId": "coach_report_api_v1_athletes__athlete_id__reports_coach_get",
         "parameters": [
           {
@@ -6121,6 +6505,33 @@
               "format": "uuid",
               "title": "Athlete Id"
             }
+          },
+          {
+            "name": "lang",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "tr",
+                    "en",
+                    "de",
+                    "fr",
+                    "es",
+                    "ru",
+                    "ar"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Rapor dili; verilmezse Accept-Language, sonra tr",
+              "title": "Lang"
+            },
+            "description": "Rapor dili; verilmezse Accept-Language, sonra tr"
           },
           {
             "name": "format",
@@ -6169,7 +6580,7 @@
           "reports"
         ],
         "summary": "Club Report",
-        "description": "Kulüp raporu: sayım ve dağılım; sporcu adı yalnız istenirse ekte (değer ve sıra yok). Türkçe.",
+        "description": "Kulüp raporu: sayım ve dağılım; sporcu adı yalnız istenirse ekte (değer ve sıra yok). 7 dilde.",
         "operationId": "club_report_api_v1_clubs__club_id__reports_club_get",
         "parameters": [
           {
@@ -6193,6 +6604,33 @@
               "title": "Roster"
             },
             "description": "Sporcu listesini ek olarak ekle (ad, yaş, cinsiyet, oturumlar)"
+          },
+          {
+            "name": "lang",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "tr",
+                    "en",
+                    "de",
+                    "fr",
+                    "es",
+                    "ru",
+                    "ar"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Rapor dili; verilmezse Accept-Language, sonra tr",
+              "title": "Lang"
+            },
+            "description": "Rapor dili; verilmezse Accept-Language, sonra tr"
           },
           {
             "name": "format",
@@ -9002,6 +9440,14 @@
             "type": "boolean",
             "title": "Bulk Entry"
           },
+          "entry": {
+            "type": "string",
+            "enum": [
+              "standard",
+              "swft"
+            ],
+            "title": "Entry"
+          },
           "closed": {
             "type": "boolean",
             "title": "Closed"
@@ -9069,6 +9515,7 @@
           "has_visual",
           "age_range",
           "bulk_entry",
+          "entry",
           "closed",
           "protocol",
           "steps",
@@ -9538,6 +9985,14 @@
             "type": "boolean",
             "title": "Bulk Entry"
           },
+          "entry": {
+            "type": "string",
+            "enum": [
+              "standard",
+              "swft"
+            ],
+            "title": "Entry"
+          },
           "closed": {
             "type": "boolean",
             "title": "Closed"
@@ -9557,6 +10012,7 @@
           "has_visual",
           "age_range",
           "bulk_entry",
+          "entry",
           "closed"
         ],
         "title": "CatalogTestOut"
@@ -11143,6 +11599,16 @@
       },
       "DraftCheckOut": {
         "properties": {
+          "joins": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/JoinedSessionOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "records": {
             "type": "integer",
             "title": "Records"
@@ -11381,6 +11847,16 @@
           "info": {
             "$ref": "#/components/schemas/DraftInfo"
           },
+          "study": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DraftStudy"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "values": {
             "additionalProperties": {
               "additionalProperties": {
@@ -11511,7 +11987,30 @@
           "code"
         ],
         "title": "DraftProblemOut",
-        "description": "Taslaktaki hatalı hücre/anahtar. code: unknown_test, not_bulk_entry, unknown_athlete, unknown_variable,\nduplicate, not_a_number, not_in_draft."
+        "description": "Taslaktaki hatalı hücre/anahtar. code: unknown_test, not_bulk_entry, unknown_athlete, unknown_variable,\nduplicate, not_a_number, not_in_draft, unknown_study, unknown_time (çalışma silinmiş ya da zamanı değişmiş)."
+      },
+      "DraftStudy": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "time": {
+            "type": "string",
+            "maxLength": 60,
+            "minLength": 1,
+            "title": "Time"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "time"
+        ],
+        "title": "DraftStudy",
+        "description": "Taslak bir çalışmanın ölçüm zamanına aitse: oturumun adı \"çalışma · zaman\" olur (info.name kullanılmaz)."
       },
       "DraftSubmitIn": {
         "properties": {
@@ -11601,6 +12100,18 @@
           "values": {
             "type": "integer",
             "title": "Values"
+          },
+          "study_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Study Id"
           },
           "version": {
             "type": "integer",
@@ -12364,6 +12875,49 @@
         ],
         "title": "ImportTableOut"
       },
+      "InterestDefinitionOut": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/InterestItemOut"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "preferences": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Preferences"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "preferences"
+        ],
+        "title": "InterestDefinitionOut",
+        "description": "Maddeler SORULMA sırasıyla (gruplar karışık). Metinler arayüzde (`interest.item.<kod>`)."
+      },
+      "InterestItemOut": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "group": {
+            "type": "string",
+            "title": "Group"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "group"
+        ],
+        "title": "InterestItemOut"
+      },
       "InterestOut": {
         "properties": {
           "likes": {
@@ -12415,6 +12969,111 @@
           "scores"
         ],
         "title": "InterestOut"
+      },
+      "InterestSurveyIn": {
+        "properties": {
+          "surveyed_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Surveyed On"
+          },
+          "answers": {
+            "additionalProperties": {
+              "type": "integer",
+              "maximum": 5.0,
+              "minimum": 0.0
+            },
+            "type": "object",
+            "maxProperties": 40,
+            "title": "Answers"
+          },
+          "preferences": {
+            "additionalProperties": {
+              "type": "string",
+              "enum": [
+                "a",
+                "both",
+                "b"
+              ]
+            },
+            "type": "object",
+            "maxProperties": 10,
+            "title": "Preferences"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "surveyed_on",
+          "answers",
+          "preferences"
+        ],
+        "title": "InterestSurveyIn",
+        "description": "24 maddenin hepsi (1-5; 0 = bilmiyorum / hiç yapmadım) ve dört tercih."
+      },
+      "InterestSurveyOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "surveyed_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Surveyed On"
+          },
+          "current": {
+            "type": "boolean",
+            "title": "Current"
+          },
+          "answered": {
+            "type": "integer",
+            "title": "Answered"
+          },
+          "unknown": {
+            "type": "integer",
+            "title": "Unknown"
+          },
+          "scores": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "type": "object",
+            "title": "Scores"
+          },
+          "preferences": {
+            "additionalProperties": {
+              "type": "string",
+              "enum": [
+                "a",
+                "both",
+                "b"
+              ]
+            },
+            "type": "object",
+            "title": "Preferences"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "surveyed_on",
+          "current",
+          "answered",
+          "unknown",
+          "scores",
+          "preferences"
+        ],
+        "title": "InterestSurveyOut",
+        "description": "scores: grup → ortalama (1-5) ya da None (yeterli yanıt yok). current: bugünkü anket sürümü."
       },
       "InvitationCreateIn": {
         "properties": {
@@ -12658,6 +13317,39 @@
           "token"
         ],
         "title": "InvitationTokenIn"
+      },
+      "JoinedSessionOut": {
+        "properties": {
+          "session_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Session Id"
+          },
+          "held_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Held On"
+          },
+          "already_recorded": {
+            "type": "integer",
+            "title": "Already Recorded"
+          }
+        },
+        "type": "object",
+        "required": [
+          "session_id",
+          "held_on",
+          "already_recorded"
+        ],
+        "title": "JoinedSessionOut",
+        "description": "Çalışmanın bu zamanı için oturum zaten varsa kayıtlar ona eklenir. already_recorded: o oturumda ölçümü\nbulunan sporcu × test sayısı (engel değil; ikisi de kalır)."
       },
       "LinkedAthleteOut": {
         "properties": {
@@ -14359,6 +15051,29 @@
             "type": "integer",
             "title": "Result Count"
           },
+          "study_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Study Id"
+          },
+          "study_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Study Name"
+          },
           "created_at": {
             "type": "string",
             "format": "date-time",
@@ -14569,6 +15284,29 @@
           "result_count": {
             "type": "integer",
             "title": "Result Count"
+          },
+          "study_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Study Id"
+          },
+          "study_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Study Name"
           },
           "created_at": {
             "type": "string",
@@ -14964,6 +15702,283 @@
         ],
         "title": "StrengthOut",
         "description": "Nitelik başına normatif seviye ortalaması (1–6); durum simge + sözcükle gösterilir. Yön göstericidir."
+      },
+      "StudyDesignIn": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 130,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "tests": {
+            "items": {
+              "type": "string",
+              "maxLength": 300
+            },
+            "type": "array",
+            "maxItems": 40,
+            "minItems": 1,
+            "title": "Tests"
+          },
+          "groups": {
+            "items": {
+              "type": "string",
+              "maxLength": 60,
+              "minLength": 1
+            },
+            "type": "array",
+            "maxItems": 12,
+            "title": "Groups"
+          },
+          "times": {
+            "items": {
+              "type": "string",
+              "maxLength": 60,
+              "minLength": 1
+            },
+            "type": "array",
+            "maxItems": 12,
+            "minItems": 1,
+            "title": "Times"
+          },
+          "assignments": {
+            "additionalProperties": {
+              "type": "string",
+              "maxLength": 60,
+              "minLength": 1
+            },
+            "propertyNames": {
+              "format": "uuid"
+            },
+            "type": "object",
+            "maxProperties": 1000,
+            "title": "Assignments"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "tests",
+          "times"
+        ],
+        "title": "StudyDesignIn",
+        "description": "Testler sıralıdır (saha modunda bu sırayla). assignments: sporcu → grup adı (gruplardan biri)."
+      },
+      "StudyOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "club_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Club Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "tests": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Tests"
+          },
+          "groups": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Groups"
+          },
+          "times": {
+            "items": {
+              "$ref": "#/components/schemas/StudyTimeOut"
+            },
+            "type": "array",
+            "title": "Times"
+          },
+          "assignments": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "propertyNames": {
+              "format": "uuid"
+            },
+            "type": "object",
+            "title": "Assignments"
+          },
+          "unresolved": {
+            "type": "integer",
+            "title": "Unresolved"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "club_id",
+          "name",
+          "tests",
+          "groups",
+          "times",
+          "assignments",
+          "unresolved",
+          "updated_at"
+        ],
+        "title": "StudyOut",
+        "description": "unresolved: eski dosyadan gelen ve kulüpte tek bir sporcuya bağlanamayan atama sayısı (adı gösterilmez)."
+      },
+      "StudyTimeOut": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "session_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Session Id"
+          },
+          "held_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Held On"
+          },
+          "athletes": {
+            "type": "integer",
+            "title": "Athletes",
+            "default": 0
+          },
+          "records": {
+            "type": "integer",
+            "title": "Records",
+            "default": 0
+          },
+          "draft_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Draft Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "title": "StudyTimeOut"
+      },
+      "StudyUpdateIn": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 130,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "tests": {
+            "items": {
+              "type": "string",
+              "maxLength": 300
+            },
+            "type": "array",
+            "maxItems": 40,
+            "minItems": 1,
+            "title": "Tests"
+          },
+          "groups": {
+            "items": {
+              "type": "string",
+              "maxLength": 60,
+              "minLength": 1
+            },
+            "type": "array",
+            "maxItems": 12,
+            "title": "Groups"
+          },
+          "times": {
+            "items": {
+              "type": "string",
+              "maxLength": 60,
+              "minLength": 1
+            },
+            "type": "array",
+            "maxItems": 12,
+            "minItems": 1,
+            "title": "Times"
+          },
+          "assignments": {
+            "additionalProperties": {
+              "type": "string",
+              "maxLength": 60,
+              "minLength": 1
+            },
+            "propertyNames": {
+              "format": "uuid"
+            },
+            "type": "object",
+            "maxProperties": 1000,
+            "title": "Assignments"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          },
+          "renamed_times": {
+            "additionalProperties": {
+              "type": "string",
+              "maxLength": 60,
+              "minLength": 1
+            },
+            "propertyNames": {
+              "maxLength": 60,
+              "minLength": 1
+            },
+            "type": "object",
+            "maxProperties": 12,
+            "title": "Renamed Times"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "tests",
+          "times",
+          "updated_at"
+        ],
+        "title": "StudyUpdateIn",
+        "description": "`updated_at`: düzenlemeye başlanan sürüm (arada değiştiyse 409). renamed_times: eski ad → yeni ad."
       },
       "SystemHealthOut": {
         "properties": {

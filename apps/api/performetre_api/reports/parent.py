@@ -30,6 +30,9 @@ BRAND_MARK = (
     'cx="23" cy="8.5" r="2.6" fill="#E8A83A" stroke="#fff" stroke-width="1.5"/></svg>')
 
 
+BEST_TRIAL = "En iyi deneme"
+
+
 def _e(x: Any) -> str:
     return _html.escape("" if x is None else str(x))
 
@@ -74,12 +77,20 @@ class ParentReport:
         self.m = Messages(locale)
         self.E = _engine()
         self.brand_html = brand_html
-        self.c = translator.text  # test ve değişken adları
+        self.catalog_text = translator.text
         b = v.get("bilgi") or {}
         self.adult = bool(self.E.A.yetiskin_mi(b))
         self.sep = self.m.t("list.separator")
 
     # ── küçük yardımcılar ──
+    def c(self, name: str) -> str:
+        """Test ya da değişken adı, rapor dilinde. "En iyi deneme (…)" motorun etiketidir: ayraç içi "Deneme 1"den."""
+        name = str(name)
+        if name.startswith(BEST_TRIAL):
+            detail = re.search(r"\s*\([^()]*\)$", self.catalog_text(f"Deneme 1{name[len(BEST_TRIAL):]}"))
+            return self.m.t("tests.bestTrial") + (detail[0] if detail else "")
+        return self.catalog_text(name)
+
     def t(self, key: str, **a) -> str:
         return self.m.t(key, adult=self.adult, **a) if "{adult" in self.m.raw(key) else self.m.t(key, **a)
 
@@ -495,14 +506,6 @@ def brand_html(locale: str = "tr", org_name: str = "", logo: str | None = None) 
     mark = f'<img src="{_e(logo)}" alt="" style="height:44px;max-width:160px;object-fit:contain">' if logo else BRAND_MARK
     return (f'<div class="sp-kimlik">{mark}<div><b>{_e(org_name or m.t("brand.name"))}</b>'
             f'<span>{_e(m.t("brand.tagline"))}</span></div></div>')
-
-
-def rebrand(html: str, brand: str | None = None) -> str:
-    """Eski motorun raporlarındaki (antrenör, kulüp) "Ölçüt" kimliğini Performetre kimliğiyle değiştirir.
-
-    Yalnız başlık bloğu değişir (eski `tema.kimlik_html()` çıktısı birebir aranır); içerik ve hesap aynıdır.
-    """
-    return html.replace(load("tema").kimlik_html(), brand or brand_html("tr"), 1)
 
 
 def parent_report_html(v: dict, locale: str = "tr", brand_html: str | None = None,

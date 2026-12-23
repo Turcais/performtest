@@ -2,7 +2,7 @@
 
 import { ApiError, type Athlete, type CatalogTest, type Draft, type DraftCheck } from "@performetre/api-client";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, ArrowRight, CircleAlert, CircleCheck, CloudOff, Flag, Loader2, RefreshCw, TriangleAlert } from "lucide-react";
+import { ArrowLeft, ArrowRight, CircleAlert, CircleCheck, CloudOff, Flag, FlaskConical, Info, Loader2, RefreshCw, TriangleAlert } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 import { useEffect, useMemo, useState } from "react";
 import { useCatalogText } from "@/components/work/catalog-text";
@@ -89,6 +89,9 @@ function FieldMode({ draft }: { draft: Draft }) {
   const athleteList = roster.data?.items ?? [];
   const athletes = useMemo<Record<string, Athlete>>(() => Object.fromEntries(athleteList.map((a) => [a.id, a])), [athleteList]);
 
+  const studyId = payload.study?.id;
+  const study = useQuery({ queryKey: ["study", studyId], queryFn: () => api.studies.get(studyId!), enabled: !!studyId, retry: false }).data;
+
   const [step, setStep] = useState<Step>(() => (!draft.payload.tests?.length ? 1 : !draft.payload.athletes?.length ? 2 : 4));
   const [mode, setMode] = useState<"next" | "table">("next");
   useEffect(() => {
@@ -132,6 +135,7 @@ function FieldMode({ draft }: { draft: Draft }) {
       sync.markSubmitted();
       void qc.invalidateQueries({ queryKey: ["sessions", draft.club_id] });
       void qc.invalidateQueries({ queryKey: ["drafts", draft.club_id] });
+      void qc.invalidateQueries({ queryKey: ["studies", draft.club_id] });
       toast.success(t("sessions.submitted", { records: r.records, name: r.session_name }));
       router.push(`/sessions/${r.session_id}`);
     } catch (e) {
@@ -158,11 +162,14 @@ function FieldMode({ draft }: { draft: Draft }) {
       </Button>
       <PageHeader
         eyebrow={t("sessions.fieldMode")}
-        title={payload.info?.name || t("sessions.untitled")}
+        title={(study && payload.study ? `${study.name} · ${payload.study.time}` : payload.info?.name) || t("sessions.untitled")}
         description={t("sessions.draftSummary", { tests: payload.tests.length, athletes: payload.athletes.length, values: valueCount(payload) })}
         actions={<SyncBadge status={sync.status} offlineSince={sync.status === "offline"} />}
       />
 
+      {study && payload.study ? (
+        <Banner tone="info" icon={<FlaskConical />}>{t("sessions.studyBanner", { study: study.name, time: payload.study.time })}</Banner>
+      ) : null}
       {sync.status === "offline" ? (
         <Banner tone="warning" icon={<CloudOff />}>{t("sessions.sync.offlineBanner")}</Banner>
       ) : null}
@@ -207,7 +214,7 @@ function FieldMode({ draft }: { draft: Draft }) {
       </nav>
 
       {step === 1 ? <TestsStep payload={payload} update={update} tests={tests} /> : null}
-      {step === 2 ? (roster.isLoading ? <Skeleton className="h-64" /> : <AthletesStep payload={payload} update={update} athletes={athleteList} />) : null}
+      {step === 2 ? (roster.isLoading ? <Skeleton className="h-64" /> : <AthletesStep payload={payload} update={update} athletes={athleteList} study={study} />) : null}
       {step === 3 ? <InfoStep payload={payload} update={update} /> : null}
       {step === 4 ? (
         <>
@@ -259,13 +266,19 @@ function FieldMode({ draft }: { draft: Draft }) {
                 <div><dt className="text-xs text-muted">{t("sessions.colAthletes")}</dt><dd className="font-medium tabular">{check.athletes}</dd></div>
                 <div><dt className="text-xs text-muted">{t("sessions.colRecords")}</dt><dd className="font-medium tabular">{check.records}</dd></div>
               </dl>
+              {check.joins ? (
+                <Banner tone="info" icon={<Info />}>
+                  <p>{t("sessions.joins", { date: day(check.joins.held_on) })}</p>
+                  {check.joins.already_recorded ? <p className="pt-1">{t("sessions.joinsRepeated", { count: check.joins.already_recorded })}</p> : null}
+                </Banner>
+              ) : null}
               {check.problems.length ? (
                 <div className="flex flex-col gap-2 rounded-lg bg-danger-soft p-4 text-sm" role="alert">
                   <p className="flex items-center gap-2 font-semibold text-danger"><CircleAlert className="size-4" aria-hidden="true" />{t("sessions.problemsTitle")}</p>
                   <ul className="list-disc ps-5">
                     {check.problems.map((p, i) => (
                       <li key={i}>
-                        {[p.athlete_id ? names[p.athlete_id] : null, p.test && c.name(p.test), p.variable && c.name(p.variable)].filter(Boolean).join(" · ")}: {t(`sessions.problem.${p.code as "not_a_number"}`)}
+                        {[p.athlete_id ? names[p.athlete_id] : null, p.test && c.name(p.test), p.variable && c.name(p.variable)].filter(Boolean).join(" · ") || (study?.name ?? t("sessions.studyGroup"))}: {t(`sessions.problem.${p.code as "not_a_number"}`)}
                       </li>
                     ))}
                   </ul>

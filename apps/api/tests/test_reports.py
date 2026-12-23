@@ -2,7 +2,8 @@
 Raporlar (Faz 3):
 - ICU biçimleyici (çoğul kuralları, select, kesme işareti, HTML kaçışı),
 - 7 dilin rapor metinleri aynı anahtar ve aynı argümanlarla,
-- Türkçe veli raporu ESKİ `veli_raporu_html` ile bayt bayt aynı (marka satırı hariç): 17 demo + 5 regresyon sporcusu,
+- Türkçe veli, antrenör ve kulüp raporu ESKİ motorun raporuyla bayt bayt aynı (marka satırı hariç): 17 demo + 5
+  regresyon sporcusu; motorun cümle olarak ürettiği her not çevrilir (Türkçe kalıntı yok),
 - her dilde eksiksiz çıktı, Arapçada sağdan sola,
 - uçlar: yetki matrisi, güvenlik başlıkları, velinin raporu personelin gördüğüyle aynı (kulüp havuzu).
 """
@@ -19,16 +20,33 @@ from fastapi.testclient import TestClient
 from sqlalchemy import select
 
 from performetre_api.cli import run_import
-from performetre_api.engine import load
+from performetre_api.engine import catalog_text, load
 from performetre_api.legacy.xlsx_source import read_folder
 from performetre_api.models import Athlete, Club, Guardianship, Membership
-from performetre_api.reports import icu
+from performetre_api.reports import icu, notes
+from performetre_api.reports.club import club_report_html
+from performetre_api.reports.coach import coach_report_html
 from performetre_api.reports.messages import LOCALES, Messages, catalog, messages_root
 from performetre_api.reports.parent import parent_report_html
 
 from .conftest import login, make_user, owner_session
 
 REPO = Path(__file__).resolve().parents[3]
+
+
+# Türkçe harf ya da yalnız Türkçede geçen sözcük: çevrilmiş raporda kalıntı arar (özel ad ve kaynakça hariç)
+_TURKISH = re.compile(r"[ığşİĞŞ]|\b(ve|yaş|için|daha|yok|[Dd]eneme|sporcu|normu)\b")
+
+
+def _text_nodes(html: str) -> list[str]:
+    html = re.sub(r"<style>.*?</style>", "", html, flags=re.S)
+    return re.findall(r">([^<]+)<", html) + re.findall(r'(?:aria-label|title|alt)="([^"]+)"', html)
+
+
+def _club_frames(folder: Path) -> tuple[pd.DataFrame, pd.DataFrame]:
+    results = load("katalog_islemleri").test_tablosu_duzelt(pd.read_excel(folder / "test_sonuclari.xlsx"))
+    results["Tarih_dt"] = pd.to_datetime(results["Tarih"], format="%d.%m.%Y", errors="coerce")
+    return pd.read_excel(folder / "sporcular.xlsx"), results
 
 
 # ── ICU ──────────────────────────────────────────────────────────────────────
@@ -172,6 +190,66 @@ def test_adult_wording_in_every_locale(demo_data):
         assert word.lower() not in parent_report_html(adult, locale).lower(), locale
 
 
+# ── Antrenör ve kulüp raporu ─────────────────────────────────────────────────
+
+
+def _assert_coach_identical(data: dict[str, dict]):
+    legacy, mark = load("raporlar"), load("tema").kimlik_html()
+    for name, v in data.items():
+        assert coach_report_html(v, "tr", mark) == legacy.antrenor_raporu_html(v), name
+
+
+def test_turkish_coach_report_identical_to_legacy_demo(demo_data):
+    _assert_coach_identical(demo_data)
+
+
+def test_turkish_coach_report_identical_to_legacy_regression(reg_data):
+    _assert_coach_identical(reg_data)
+
+
+@pytest.mark.parametrize("source", ["demo", "empty"])
+def test_turkish_club_report_identical_to_legacy(source):
+    legacy, mark = load("kulup_raporu"), load("tema").kimlik_html()
+    frames = _club_frames(REPO / "tohum_veri") if source == "demo" else (pd.DataFrame(), pd.DataFrame())
+    club = {"ad": "Kulüp <X>", "sehir": "Ankara"}
+    for roster in (False, True):
+        assert club_report_html(club, *frames, "tr", mark, roster=roster) == \
+            legacy.kulup_raporu_html(club, *frames, sporcu_listesi=roster)
+
+
+def _assert_no_turkish(html: str, locale: str, names: set[str]):
+    assert f'lang="{locale}"' in html and (locale != "ar" or 'dir="rtl"' in html)
+    for node in _text_nodes(html):
+        assert "{" not in node and "}" not in node, (locale, node)
+        text = node
+        for n in names:
+            text = text.replace(n, "")
+        # Kaynakça ve serbest yazılmış branş çevrilmez
+        if not re.search(r"\(\d{4}\)|Güreş \(Serbest\)", text):
+            assert not _TURKISH.search(text), (locale, node)
+
+
+@pytest.mark.parametrize("locale", [x for x in LOCALES if x != "tr"])
+def test_coach_and_club_reports_leave_no_turkish(demo_data, reg_data, locale):
+    tr = catalog_text.Translator(locale, catalog_text.builtin(locale))
+    people = {**demo_data, **reg_data}
+    names = {n for full in people for n in (full, *full.split())}
+    for v in people.values():
+        _assert_no_turkish(coach_report_html(v, locale, translator=tr), locale, names)
+    athletes, results = _club_frames(REPO / "tohum_veri")
+    html = club_report_html({"ad": "X"}, athletes, results, locale, translator=tr, roster=True)
+    _assert_no_turkish(html, locale, names | {"Ön Test", "Son Test"})
+
+
+def test_engine_notes_translate_with_their_values():
+    en, de = Messages("en"), Messages("de")
+    note = "9 yaş için norm satırı yok — en yakın 10 yaş normu kullanıldı · Kadın normu yok — erkek normu kullanıldı"
+    assert notes.translate(en, note) == en.t("coach.note.ageNearest", age="9", used="10") + " · " + en.t("coach.note.maleNorm")
+    z = "Kadın normu yok — erkek normu kullanıldı (Z +1.64)"
+    assert notes.translate(de, z).endswith("(Z +1,64)")
+    assert notes.translate(en, "Bilinmeyen not") == "Bilinmeyen not"
+
+
 # ── Uçlar ────────────────────────────────────────────────────────────────────
 
 
@@ -252,13 +330,25 @@ def test_coach_and_club_reports(reg_club):
     assert "Can B" not in club.text  # sporcu adı yalnız ekte
     assert "Can B" in coach.get(f"/api/v1/clubs/{ids['club']}/reports/club", params={"roster": True}).text
     # Başlıkta eski "Ölçüt" kimliği yerine Performetre kimliği (içerik eski motorun aynısı)
-    from performetre_api.engine import load
+    from performetre_api.engine import catalog_text, load
     from performetre_api.reports.parent import brand_html
     for page in (r.text, club.text):
         assert brand_html("tr") in page and load("tema").kimlik_html() not in page
 
 
 # ── PDF (sunucuda başsız Chromium) ──────────────────────────────────────────
+
+
+def test_coach_and_club_reports_language(reg_club):
+    ids, client_for = reg_club
+    coach = client_for("coach@example.org")
+    coach_url, club_url = f"/api/v1/athletes/{ids['child']}/reports/coach", f"/api/v1/clubs/{ids['club']}/reports/club"
+    r = coach.get(coach_url, params={"lang": "en"})
+    assert r.headers["content-language"] == "en" and "Can B — Coach report" in r.text and "Performetre" in r.text
+    assert "Regresyon — Vereinsbericht" in coach.get(club_url, params={"lang": "de"}).text
+    assert "Rapport du club" in coach.get(club_url, headers={"accept-language": "fr"}).text
+    assert 'dir="rtl"' in coach.get(coach_url, params={"lang": "ar"}).text
+    assert coach.get(club_url, params={"lang": "xx"}).status_code == 422
 
 
 def test_pdf_reports(reg_club, monkeypatch):

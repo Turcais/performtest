@@ -15,6 +15,7 @@ import type { WorkClub } from "@/components/shell/club-context";
 import { Link, useRouter } from "@/i18n/navigation";
 import { api } from "@/lib/api-browser";
 import { useApiErrorToast } from "@/lib/use-api-error";
+import { StudiesCard } from "@/components/studies/studies-card";
 import { clearBackup } from "./draft-sync";
 
 export function SessionsScreen() {
@@ -56,6 +57,7 @@ function Sessions({ club }: { club: WorkClub }) {
       clearBackup(id);
       toast.success(t("sessions.draftDeleted"));
       void qc.invalidateQueries({ queryKey: ["drafts", club.id] });
+      void qc.invalidateQueries({ queryKey: ["studies", club.id] });
     } catch (e) {
       showError(e);
     } finally {
@@ -100,6 +102,8 @@ function Sessions({ club }: { club: WorkClub }) {
             </ul>
           </Card>
         ) : null}
+
+        <StudiesCard club={club} />
 
         <Card>
           <CardHeader><CardTitle>{t("sessions.saved")}</CardTitle></CardHeader>

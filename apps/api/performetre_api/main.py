@@ -18,7 +18,7 @@ from .config import get_settings
 from .db import database_role_problems, get_engine
 from .errors import install_error_handlers
 from .middleware import BodySizeLimitMiddleware, RequestContextMiddleware
-from .routers import admin, athlete_import, athletes, auth, catalog, catalog_admin, comparison, corrections, privacy, reports, sessions, system, system_admin, team, texts
+from .routers import admin, athlete_import, athletes, auth, catalog, catalog_admin, comparison, corrections, interest, privacy, reports, sessions, studies, system, system_admin, team, texts
 
 
 log = logging.getLogger("performetre.startup")
@@ -86,7 +86,9 @@ def create_app() -> FastAPI:
     app.include_router(catalog.router)
     app.include_router(athlete_import.router)
     app.include_router(sessions.router)
+    app.include_router(studies.router)
     app.include_router(corrections.router)
+    app.include_router(interest.router)
     app.include_router(privacy.router)
     app.include_router(reports.router)
     app.include_router(comparison.router)

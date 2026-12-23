@@ -17,6 +17,7 @@ import { Link } from "@/i18n/navigation";
 import { api } from "@/lib/api-browser";
 import { useApiErrorToast } from "@/lib/use-api-error";
 import { AthletePrivacyCard } from "@/components/privacy/athlete-privacy";
+import { InterestCard } from "@/components/interest/interest-card";
 import { AthleteFormDialog, useOptionLabel } from "./athlete-form";
 
 export function AthleteDetailScreen({ id }: { id: string }) {
@@ -115,6 +116,7 @@ function Detail({ athlete: a }: { athlete: Athlete }) {
         </CardContent>
       </Card>
       <MeasurementsCard athleteId={a.id} />
+      <InterestCard athlete={a} />
       <AthletePrivacyCard athlete={a} />
       <AthleteFormDialog
         clubId={a.club_id}

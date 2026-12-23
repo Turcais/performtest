@@ -99,6 +99,12 @@ export type DraftProblem = S["DraftProblemOut"];
 export type DraftSubmitResult = S["DraftSubmitOut"];
 export type NoteTag = NonNullable<S["DraftNote"]["tags"]>[number];
 export type SessionWarning = S["SessionWarningOut"];
+export type Study = S["StudyOut"];
+export type StudyInput = S["StudyDesignIn"];
+export type StudyUpdate = S["StudyUpdateIn"];
+export type InterestDefinition = S["InterestDefinitionOut"];
+export type InterestSurvey = S["InterestSurveyOut"];
+export type InterestSurveyInput = S["InterestSurveyIn"];
 export type SessionSummary = S["SessionSummaryOut"];
 export type SessionDetail = S["SessionDetailOut"];
 export type CorrectionResult = S["CorrectionResultOut"];
@@ -451,6 +457,20 @@ export function createApiClient(opts: ClientOptions) {
       list: (clubId: string) => request<SessionSummary[]>("GET", `/api/v1/clubs/${enc(clubId)}/sessions`),
       get: (id: string) => request<SessionDetail>("GET", `/api/v1/sessions/${enc(id)}`),
     },
+    studies: {
+      list: (clubId: string) => request<Study[]>("GET", `/api/v1/clubs/${enc(clubId)}/studies`),
+      get: (id: string) => request<Study>("GET", `/api/v1/studies/${enc(id)}`),
+      create: (clubId: string, body: StudyInput) => request<Study>("POST", `/api/v1/clubs/${enc(clubId)}/studies`, { body }),
+      update: (id: string, body: StudyUpdate) => request<Study>("PUT", `/api/v1/studies/${enc(id)}`, { body }),
+      remove: (id: string) => request<void>("DELETE", `/api/v1/studies/${enc(id)}`),
+    },
+    interest: {
+      definition: () => request<InterestDefinition>("GET", "/api/v1/interest-survey/definition"),
+      list: (athleteId: string) => request<InterestSurvey[]>("GET", `/api/v1/athletes/${enc(athleteId)}/interest-surveys`),
+      create: (athleteId: string, body: InterestSurveyInput) =>
+        request<InterestSurvey>("POST", `/api/v1/athletes/${enc(athleteId)}/interest-surveys`, { body }),
+      remove: (id: string) => request<void>("DELETE", `/api/v1/interest-surveys/${enc(id)}`),
+    },
     corrections: {
       results: (clubId: string, query: { session_id?: string; no_session?: boolean; athlete_id?: string; deleted?: boolean } = {}) =>
         request<CorrectionResult[]>("GET", `/api/v1/clubs/${enc(clubId)}/results`, { query }),
@@ -468,18 +488,19 @@ export function createApiClient(opts: ClientOptions) {
         request<ChangeLogEntry[]>("GET", `/api/v1/clubs/${enc(clubId)}/change-log`, { query }),
     },
     reports: {
-      /** Veli raporu (7 dil). Antrenör ve kulüp raporu şimdilik Türkçe (eski motorun aynısı). */
+      /** Üç rapor da 7 dilde. */
       parent: (athleteId: string, lang?: Locale) =>
         text("GET", `/api/v1/athletes/${enc(athleteId)}/reports/parent`, { query: { lang } }),
       parentPdf: (athleteId: string, lang?: Locale) =>
         download("GET", `/api/v1/athletes/${enc(athleteId)}/reports/parent`, { query: { lang, format: "pdf" } }),
-      coach: (athleteId: string) => text("GET", `/api/v1/athletes/${enc(athleteId)}/reports/coach`),
-      coachPdf: (athleteId: string) =>
-        download("GET", `/api/v1/athletes/${enc(athleteId)}/reports/coach`, { query: { format: "pdf" } }),
-      club: (clubId: string, roster = false) =>
-        text("GET", `/api/v1/clubs/${enc(clubId)}/reports/club`, { query: { roster } }),
-      clubPdf: (clubId: string, roster = false) =>
-        download("GET", `/api/v1/clubs/${enc(clubId)}/reports/club`, { query: { roster, format: "pdf" } }),
+      coach: (athleteId: string, lang?: Locale) =>
+        text("GET", `/api/v1/athletes/${enc(athleteId)}/reports/coach`, { query: { lang } }),
+      coachPdf: (athleteId: string, lang?: Locale) =>
+        download("GET", `/api/v1/athletes/${enc(athleteId)}/reports/coach`, { query: { lang, format: "pdf" } }),
+      club: (clubId: string, roster = false, lang?: Locale) =>
+        text("GET", `/api/v1/clubs/${enc(clubId)}/reports/club`, { query: { roster, lang } }),
+      clubPdf: (clubId: string, roster = false, lang?: Locale) =>
+        download("GET", `/api/v1/clubs/${enc(clubId)}/reports/club`, { query: { roster, lang, format: "pdf" } }),
     },
     comparison: {
       athletesOptions: (clubId: string, body: CompareAthletesSelection) =>

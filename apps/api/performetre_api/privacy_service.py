@@ -26,6 +26,7 @@ from sqlalchemy.orm import Session
 
 from . import corrections_service as corrections
 from .db import _RLS_KEY, RlsContext, set_rls_context
+from . import studies_service
 from .engine import load
 from .models import (
     Athlete, AuditEvent, ChangeLogEntry, Club, Guardianship, InterestSurvey, Invitation, SessionDraft, Study,
@@ -119,6 +120,7 @@ def export_athlete(db: Session, a: Athlete) -> tuple[bytes, str]:
             "location": r.location, "measures": r.measures, "notes": r.notes, "recorded_at": _plain(r.created_at),
             "deleted_at": _plain(r.deleted_at)} for r in results],
         "interest_surveys": [{"date": _plain(s.surveyed_on), "survey": s.survey, "answers": s.answers} for s in surveys],
+        "studies": studies_service.studies_of(db, a),
         "changes": [{"at": _plain(e.occurred_at), "action": e.action, "field": e.field, "old": logged(e.old_value),
                      "new": logged(e.new_value), "note": e.note} for e in log],
         "linked_guardian_accounts": _count(db, Guardianship, Guardianship.athlete_id == a.id),
@@ -159,7 +161,7 @@ def _swap(x: Any, names: set[str], new: str) -> Any:
 
 def _rename_in_studies(db: Session, a: Athlete, clubs: set[uuid.UUID], names: list[str], new: str) -> int:
     """
-    Çalışma tasarımı sporcuyu adıyla anar (eski biçim). Kulüpte aynı adlı başka sporcu varsa ad kime ait
+    Dosyadan aktarılmış, henüz düzenlenmemiş çalışma sporcuyu adıyla anar (yeni biçimde kimliğiyle). Kulüpte aynı adlı başka sporcu varsa ad kime ait
     bilinemez: dokunulmaz ve sayısı döner (elle bakılır).
     """
     ambiguous = 0
@@ -302,6 +304,7 @@ def merge(db: Session, target: Athlete, source: Athlete, actor: uuid.UUID, apply
         inv.athlete_ids = list(dict.fromkeys(target.id if x == source.id else x for x in inv.athlete_ids))
     out["ambiguous_studies"] = _rename_in_studies(db, source, {source.club_id}, _names(source),
                                                   f"{target.first_name} {target.last_name}")
+    studies_service.reassign_athlete(db, source.club_id, source.id, target.id)
     _clear_draft_notes(db, source.id)  # source kimliği silinince bu nota bir daha ulaşılamaz
     if source.extra:
         target.extra = {**source.extra, **(target.extra or {})}
@@ -342,6 +345,7 @@ def transfer(db: Session, a: Athlete, club: Club) -> dict[str, int]:
     guardians = _count(db, Guardianship, Guardianship.athlete_id == a.id)
     db.execute(delete(Guardianship).where(Guardianship.athlete_id == a.id))
     _drop_from_invitations(db, a.id)
+    studies_service.reassign_athlete(db, a.club_id, a.id, None)
     session_ids = set(db.scalars(select(TestResult.session_id).where(TestResult.athlete_id == a.id).distinct()))
     mapping = {sid: _target_session(db, db.get(TestSession, sid), club, old).id for sid in session_ids if sid}
     db.flush()

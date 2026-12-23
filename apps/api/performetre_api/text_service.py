@@ -549,6 +549,11 @@ def catalog_translator(db: Session, locale: str) -> catalog_text.Translator:
 _applied = 0
 
 
+def interface_text(db: Session, locale: str, key: str) -> str | None:
+    """Arayüz metni (düzeltme uygulanmış): raporda da kullanılan seçenek adları için (ör. branş)."""
+    return usable_overrides(db, "messages", locale).get(locale, {}).get(key) or builtin("messages", locale).get(key)
+
+
 def ensure_reports_current(db: Session) -> None:
     """Rapor üreten uçlardan önce: son düzeltmeler bu süreçte değilse yükler. Sözlük tek atamayla değişir; başlamış
     rapor eski sözlüğüyle biter."""

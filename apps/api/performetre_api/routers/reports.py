@@ -1,5 +1,5 @@
 """
-/api/v1 — raporlar (Faz 3): veli raporu (7 dil), antrenör raporu ve kulüp raporu (Türkçe, eski motorun aynısı).
+/api/v1 — raporlar: veli, antrenör ve kulüp raporu, 7 dilde (Türkçesi eski motorun raporuyla bayt bayt aynı).
 
 Yanıt bağımsız bir HTML belgesidir (A4 yazdırma CSS'i içinde). Tarayıcıda tek başına açılsa bile betik
 çalışmaz: `Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; img-src data:; sandbox`.
@@ -23,16 +23,18 @@ from fastapi.responses import HTMLResponse, Response
 from sqlalchemy import select
 
 from .. import audit, text_service
+from ..athletes_service import SPORTS
 from ..auth import DB, CurrentPrincipal, Principal, deny
 from ..db import RlsContext, new_session, set_rls_context
-from ..engine import load
 from ..engine.overlay import EngineRoute, applied_release, version_label
 from ..engine.service import load_club_data, report_data
 from ..errors import ApiError, not_found
 from ..models import Athlete, Club, ClubRole, Guardianship
 from ..reports import pdf
+from ..reports.club import club_report_html
+from ..reports.coach import coach_report_html
 from ..reports.messages import DEFAULT_LOCALE, LOCALES, Messages
-from ..reports.parent import brand_html, parent_report_html, rebrand
+from ..reports.parent import brand_html, parent_report_html
 from ..settings_service import BrandSettings, ensure_feature, load as load_setting, logo_data_uri
 
 
@@ -46,6 +48,7 @@ router = APIRouter(prefix="/api/v1", tags=["reports"], route_class=EngineRoute,
 
 Locale = Literal["tr", "en", "de", "fr", "es", "ru", "ar"]
 Format = Literal["html", "pdf"]
+LANG_QUERY = Query(default=None, description="Rapor dili; verilmezse Accept-Language, sonra tr")
 FORMAT_QUERY = Query(default="html", description="html: ekranda gösterim; pdf: A4 PDF (sunucuda başsız Chromium)")
 
 REPORT_CSP = ("default-src 'none'; style-src 'unsafe-inline'; img-src data:; frame-ancestors 'none'; "
@@ -141,7 +144,7 @@ def _club_scope_report_data(principal: Principal, athlete: Athlete) -> dict:
 @router.get("/athletes/{athlete_id}/reports/parent", response_class=HTMLResponse)
 def parent_report(
     athlete_id: uuid.UUID, request: Request, principal: CurrentPrincipal, db: DB,
-    lang: Locale | None = Query(default=None, description="Rapor dili; verilmezse Accept-Language, sonra tr"),
+    lang: Locale | None = LANG_QUERY,
     format: Format = FORMAT_QUERY,
 ) -> Response:
     athlete = _athlete(db, athlete_id)
@@ -166,19 +169,29 @@ def parent_report(
     return out
 
 
+def _sport_name(db: DB, locale: str, name: str | None) -> str | None:
+    """Sporcunun branşı kayıtta Türkçedir; listedeyse arayüzdeki çevirisi, değilse yazıldığı gibi."""
+    code = next((c for c, tr in SPORTS if tr == name), None)
+    return text_service.interface_text(db, locale, f"athleteOptions.sports.{code}") if code and locale != "tr" else None
+
+
 @router.get("/athletes/{athlete_id}/reports/coach", response_class=HTMLResponse)
 def coach_report(athlete_id: uuid.UUID, request: Request, principal: CurrentPrincipal, db: DB,
-                 format: Format = FORMAT_QUERY) -> Response:
-    """Antrenör raporu: teknik (Z, persentil, radar, güven); şimdilik Türkçe (eski fonksiyon aynen)."""
+                 lang: Locale | None = LANG_QUERY, format: Format = FORMAT_QUERY) -> Response:
+    """Antrenör raporu: teknik (Z, persentil, radar, güven); 7 dilde."""
     athlete = _athlete(db, athlete_id)
     if not principal.has_club_role(athlete.club_id, ClubRole.COACH):
         raise deny(request, principal, "club_role_required:coach", athlete.club_id)
     _check_format(db, format)
+    locale = negotiate(lang, request.headers.get("accept-language"))
     v = report_data(load_club_data(db, athlete.club_id), athlete.id)
-    out = report_response(stamped(rebrand(load("raporlar").antrenor_raporu_html(v), _brand(db, "tr")), "tr"), "tr", format,
-                          ("Antrenor_raporu", athlete.first_name, athlete.last_name))
+    html = coach_report_html(v, locale, brand_html=_brand(db, locale),
+                             translator=text_service.catalog_translator(db, locale),
+                             sport=_sport_name(db, locale, v["bilgi"].get("Spor Dalı")))
+    out = report_response(stamped(html, locale), locale, format,
+                          (Messages(locale).t("coach.fileStem"), athlete.first_name, athlete.last_name))
     if format == "pdf":
-        _record_pdf(db, request, principal, "coach", "tr", athlete.club_id, athlete.id)
+        _record_pdf(db, request, principal, "coach", locale, athlete.club_id, athlete.id)
     return out
 
 
@@ -186,22 +199,24 @@ def coach_report(athlete_id: uuid.UUID, request: Request, principal: CurrentPrin
 def club_report(
     club_id: uuid.UUID, request: Request, principal: CurrentPrincipal, db: DB,
     roster: bool = Query(default=False, description="Sporcu listesini ek olarak ekle (ad, yaş, cinsiyet, oturumlar)"),
-    format: Format = FORMAT_QUERY,
+    lang: Locale | None = LANG_QUERY, format: Format = FORMAT_QUERY,
 ) -> Response:
-    """Kulüp raporu: sayım ve dağılım; sporcu adı yalnız istenirse ekte (değer ve sıra yok). Türkçe."""
+    """Kulüp raporu: sayım ve dağılım; sporcu adı yalnız istenirse ekte (değer ve sıra yok). 7 dilde."""
     if not principal.has_club_role(club_id, ClubRole.COACH):
         raise deny(request, principal, "club_role_required:coach", club_id)
     _check_format(db, format)
     club = db.get(Club, club_id)
     if club is None:
         raise not_found("clubs.not_found")
+    locale = negotiate(lang, request.headers.get("accept-language"))
     data = load_club_data(db, club_id)
     df = data.test.copy()
     if not df.empty:
         df["Tarih_dt"] = pd.to_datetime(df["Tarih"], format="%d.%m.%Y", errors="coerce")
-    bilgi = {"ad": club.name, "sehir": club.city or ""}
-    html = load("kulup_raporu").kulup_raporu_html(bilgi, data.sporcular, df, sporcu_listesi=roster)
-    out = report_response(stamped(rebrand(html, _brand(db, "tr")), "tr"), "tr", format, ("Kulup_raporu", club.name))
+    html = club_report_html({"ad": club.name, "sehir": club.city or ""}, data.sporcular, df, locale,
+                            brand_html=_brand(db, locale), roster=roster,
+                            translator=text_service.catalog_translator(db, locale))
+    out = report_response(stamped(html, locale), locale, format, (Messages(locale).t("club.fileStem"), club.name))
     if format == "pdf":
-        _record_pdf(db, request, principal, "club", "tr", club_id)
+        _record_pdf(db, request, principal, "club", locale, club_id)
     return out

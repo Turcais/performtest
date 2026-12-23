@@ -56,6 +56,9 @@ COMPONENT_CODES = {
     "kas dayanıklılığı": "muscular_endurance",
     "kardiyo": "cardio",
 }
+# Kendi giriş ekranı olan testler: eski uygulamada toplu girişe kapalıydı (TOPLU_GIRIS_DISI); saha modunda bu
+# ekranla ölçülür, türetilenler `derive`'dan gelir.
+SPECIAL_ENTRY = {"Special Wrestling Fitness Test (SWFT)": "swft"}
 NORM_CODES = {"norm": "norm", "orneklem": "sample", None: "none"}
 
 
@@ -90,7 +93,8 @@ def _item(entry: dict[str, Any]) -> dict[str, Any]:
         "norm": NORM_CODES[norm.test_norm_var_mi(name)],
         "has_visual": _canonical(name) in g.TEST_GORSELLERI or name in g.TEST_GORSELLERI,
         "age_range": list(age) if age else None,
-        "bulk_entry": name not in kayit.TOPLU_GIRIS_DISI,
+        "bulk_entry": name not in kayit.TOPLU_GIRIS_DISI or name in SPECIAL_ENTRY,
+        "entry": SPECIAL_ENTRY.get(name, "standard"),
         "closed": name in closed_tests(),
     }
 

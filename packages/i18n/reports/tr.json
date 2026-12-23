@@ -140,7 +140,8 @@
     "balanceBackwards": "Denge tahtasında geriye yürüme",
     "jumpingSideways": "Yana çift ayak sıçrama",
     "movingSideways": "Yana platform değiştirme",
-    "wallThrowCatch": "Topu duvara atıp yakalama"
+    "wallThrowCatch": "Topu duvara atıp yakalama",
+    "bestTrial": "En iyi deneme"
   },
   "sportGroups": {
     "ball": {
@@ -273,5 +274,302 @@
       "title": "Performetre deneme iletisi",
       "body": "Bu iletiyi gördüyseniz e-posta ayarları çalışıyor. Bir şey yapmanız gerekmez."
     }
+  },
+  "coach": {
+    "docTitle": "Antrenör raporu — {name}",
+    "title": "{name} — Antrenör raporu",
+    "fileStem": "Antrenor_raporu",
+    "profile": "Yaş (profil): {age} · Cinsiyet: {sex} · Branş: {sport} · Boy: {height} cm · Kilo: {weight} kg",
+    "s1": "1. Güven düzeyi ve dayanağı",
+    "s2": "2. Test sonuçları — yaş/cinsiyet persentili ve Z",
+    "s3": "3. Sınır durumları",
+    "s4": "4. Radar — Z profili",
+    "s5": "5. Branşa yönlendirme",
+    "s6": "6. Eksik testler ve ölçüm tarihleri",
+    "s7": "7. Kullanılan norm kaynakları",
+    "s8": "8. Terimler",
+    "training": "<b>Haftalık organize antrenman:</b> {volume}{recorded, select, none {} other { (profile kayıt: {recorded})}}.",
+    "volume": {
+      "high": "Haftada 5 saat ve üzeri",
+      "mid": "Haftada 1-5 saat",
+      "low": "Haftada 1 saat veya daha az",
+      "unknown": "Bilinmiyor"
+    },
+    "trust": {
+      "high": "Opstoel ve ark. (2015) modelinde haftada 5 saat ve üzeri antrenman yapan 81 çocuğun %85.2'si kendi branş grubuna doğru sınıflandı (5 grup; bu hacimde dövüş sporları yoktu).",
+      "mid": "Opstoel ve ark. (2015) modelinde haftada 1-5 saat antrenman yapan 252 çocukta doğru sınıflama %48.8'de kaldı ve model anlamlı değildi. Bu hacimde profil, branşı güvenilir biçimde ayırt etmiyor.",
+      "low": "Opstoel ve ark. (2015) modelinde haftada 1 saat veya daha az antrenman yapan 184 çocukta doğru sınıflama %48.4'te kaldı ve model anlamlı değildi. Bu hacimde profil, branşı güvenilir biçimde ayırt etmiyor."
+    },
+    "trustUnknown": "Antrenman süresi kayıtlı değil; güven düzeyi belirlenemez. Opstoel ve ark. (2015): doğru sınıflama 5+ saat %85.2 (n=81), 1-5 saat %48.8 (n=252), ≤1 saat %48.4 (n=184).",
+    "basis": "Dayanak: Opstoel ve ark. (2015) diskriminant modeli. Uygulamadaki eşleştirme onların modeli değildir (katsayılar yayımlanmadı); havuzlanmış grup içi SD ile ortalama standart uzaklık. Simülasyon: doğru grup %{first} ilk sırada, %{top} ilk üçte (şans %{chanceFirst} / %{chanceTop}).",
+    "noNormResults": "Yaş bazlı normu olan test kaydı yok.",
+    "zNote": "Z persentil sırasından türetilir (Z = ters normal(persentil)); performans yönlü (+ = akranlarından iyi). Antropometrik ölçüler nötrdür, iyi/kötü yorumu yapılmaz. P5–P95 bantlı normlarda Z en fazla ±1.64, P20–P80 bantlılarda ±0.84.",
+    "compositeMissing": "<b>{name}:</b> hesaplanmadı — eksik: {tests}.",
+    "testCount": "{count} test",
+    "compositeAbout": {
+      "ktk": "Dört KTK3+ testinin yaş/cinsiyet persentil sırasından türetilen Z skorlarının ortalaması (Coppens ve ark., 2021 Flaman normları). Resmi KTK3+ motor bölümü (MQ) değildir; MQ sınıfları (70/85/115/130) bu skora uygulanmaz."
+    },
+    "colMeasurement": "Ölçüm",
+    "colStatus": "Durum",
+    "noLimits": "Sınır durumu yok: hiçbir değer bant dışında değil, tüm normlar sporcunun yaşında ve cinsiyetinde mevcut, bileşikten çıkarılan test yok.",
+    "oldRecords": "Eski kayıtlar",
+    "radarLabel": "Z profili radarı",
+    "radarZero": "0 = akran ort.",
+    "radarNote": "Kalın halka Z = 0 (akran ortalaması). Değerler ±3 aralığına sınırlıdır.",
+    "radarTooFew": "Radar için normu olan en az 3 performans testi gerekli (şu an {count}).",
+    "layerTitle": "Branş grubu katmanı (fiziksel profilin yakın olduğu {three, select, true {üç grup} other {gruplar}})",
+    "colVariable": "Değişken",
+    "colAthleteZ": "Sporcu (değer / Z)",
+    "colGroupZ": "{group} (ort. / Z)",
+    "layerNote": "Grup çizgileri, Opstoel ve ark. (2015) grup ortalamasının sporcunun kendi norm hücresindeki (aynı test, aynı yaş, aynı cinsiyet) Z'sidir; yani \"o gruptaki ortalama bir çocuk bu sporcunun akranları arasında nerede durur\". Grup ortalamaları erkek-kız karışık olduğundan cinsiyet farkı düzeltilmemiştir. Ortalamanın Z'si, grup üyelerinin Z'lerinin ortalamasıyla aynı şey değildir.",
+    "layerRemoved": "Radardan çıkarılan değişkenler: {list}; boy, kilo, VKİ, oturma yüksekliği (antropometrik).",
+    "layerNotDrawn": "Grup katmanı çizilmedi: {reason}",
+    "layerIndistinct": "Grup katmanı çizilmedi: fiziksel profil gruplar arasında ayırt edilemiyor (yayılım eşiğin altında; bkz. 5. bölüm).",
+    "interestTitle": "İlgi (anket)",
+    "surveyName": "Uygulamanın kendi ilgi anketi (sürüm 2, 24 madde)",
+    "colGroup": "Grup",
+    "colMean": "Ortalama (1-5)",
+    "colLabel": "Etiket",
+    "interest": {
+      "veryHigh": "Çok seviyor",
+      "high": "Seviyor",
+      "undecided": "Kararsız",
+      "low": "Pek sevmiyor",
+      "unknown": "Bilinmiyor"
+    },
+    "preferences": "Tercihleri: {list}",
+    "preference": {
+      "team": "Takımla oynamak",
+      "alone": "Tek başına yapmak",
+      "indoor": "İçeride (salonda)",
+      "outdoor": "Dışarıda (açık havada)",
+      "contact": "Rakiple temaslı",
+      "noContact": "Rakibe dokunmadan",
+      "music": "Müzikle",
+      "noMusic": "Müziksiz"
+    },
+    "noSurvey": "Anket yok.",
+    "physicalTitle": "Fiziksel profil (sırasız ilk üç)",
+    "colDistance": "Ort. standart uzaklık",
+    "distanceNote": "Uzaklık farkları yorumlanmamalı: grup merkezleri arası 0.11-0.20 standart birim. {count} değişken kullanıldı.",
+    "spread": "Yayılım (en uzak − en yakın grup): {value}. Eşik {limit}.",
+    "indistinct": "Yayılım eşiğin altında: fiziksel profil gruplar arasında ayırt edilemiyor; veli raporunda grup adı gösterilmedi.",
+    "spreadMethod": "Yöntem: her gruptan 6000 sanal çocuk (grup ortalaması ve SD'si, normal, bağımsız), aynı 11 değişken ve aynı uzaklık formülü; doğru grubun ilk üç (+ eşit uzaklıktakiler) içinde olma oranı yayılıma göre aşağıdadır. Değişkenler arası korelasyon bilinmediği için gerçek doğruluk farklı olabilir.",
+    "simSpread": "Yayılım",
+    "simCorrect": "Doğru grup pencerede",
+    "simShare": "Çocukların payı",
+    "simNote": "Şans düzeyi %{chance}; çocukların %{below}'i eşiğin altında.",
+    "overlap": "Kesişim: {groups}",
+    "directionNote": "İlgi ve fiziksel profil tek skorda birleştirilmez. Fiziksel profil bilgilendiricidir, eleyici değildir. Grup değerleri erkek-kız karışık; cinsiyet düzeltilemedi. Bu, uygulamanın kendi anketidir; Flaman Spor Pusulası'nın doğrulanmış I LIKE aracı değildir. Geçerlik ve güvenirlik çalışması henüz yapılmamıştır.",
+    "colFor": "Ne için",
+    "colMissing": "Eksik",
+    "matchRow": "Branş eşleştirmesi (11 performans değişkeni)",
+    "unmatchedRow": "Eşleştirmeye hiç girmeyen (protokol eşleşmedi)",
+    "noNormRow": "Kayıtlı ama yaş normu olmayan testler",
+    "none": "yok",
+    "colRecorded": "Kayıtlı test",
+    "colCount": "Ölçüm sayısı",
+    "colLast": "Son ölçüm",
+    "noTests": "Kayıtlı test yok.",
+    "devTitle": "Kendi gelişimi ve grup içi konum",
+    "positionTitle": "Grup içi konum",
+    "changeNone": "Değişmedi",
+    "change": "{amount} {verb, select, shorter {kısaldı} longer {uzadı} decreased {azaldı} other {arttı}}{verdict, select, better { — daha iyi} lower { — bir önceki ölçümden düşük} other {}}",
+    "sexInline": "{sex, select, female {kadın} other {erkek}}",
+    "pool": "Havuz: {sex}, {min}-{max} yaş, {variable}",
+    "poolValue": "Değer {value} {unit} · grup ortalaması {mean} {unit} · ortalamanın {side, select, above {üstü} below {altı} other {ortası}}",
+    "lowerBetter": "Bu testte düşük değer daha iyidir.",
+    "noDirection": "Bu ölçümün iyi yönü tanımlı değil (tanımlayıcı ölçü).",
+    "poolPercentile": "Grup içi yüzdelik ≈ {p} ({quarter, select, low {grubun alt çeyreği} high {grubun üst çeyreği} other {grubun orta yarısı}}).",
+    "poolTooSmall": "Yeterli karşılaştırma verisi yok.",
+    "stripLabel": "Konum şeridi",
+    "gaugeLevel": "seviye {level}/6",
+    "gaugePosition": "konum {level}/6",
+    "performancePercentile": "Performans persentili",
+    "peersBetter": "akranlarının ~{pct} iyi",
+    "peersHigher": "akranlarının ~{pct} yüksek",
+    "neutral": "nötr",
+    "rawPercentile": "ham persentil P{p}",
+    "cardSource": "{age} yaş normu · ölçüm {date}",
+    "table": "Tablo {no}",
+    "testAge": "test yaşı {age}",
+    "category": {
+      "superior": "Üstün",
+      "excellent": "Mükemmel",
+      "good": "İyi",
+      "aboveAverage": "Ortalama Üstü",
+      "average": "Ortalama",
+      "medium": "Orta",
+      "belowAverage": "Ortalama Altı",
+      "low": "Düşük",
+      "weak": "Zayıf",
+      "veryLow": "Çok Düşük",
+      "averageLower": "Ortalama (alt yarı)",
+      "averageUpper": "Ortalama (üst yarı)",
+      "high": "Yüksek",
+      "veryHigh": "Çok Yüksek",
+      "healthyZone": "Sağlıklı Uygunluk Zonu",
+      "needsWork": "Gelişim Gerekli",
+      "unknown": "Bilinmiyor"
+    },
+    "measure": {
+      "height": "Boy",
+      "sittingHeight": "Oturma yüksekliği",
+      "weight": "Vücut ağırlığı",
+      "bodyFat": "Vücut yağ yüzdesi",
+      "bmi": "Vücut kitle indeksi",
+      "shuttle20": "20 m mekik koşusu",
+      "shoulder": "Omuz esnekliği",
+      "sitReach": "Otur-uzan",
+      "shuttle10x5": "10x5 m mekik koşusu",
+      "standingJump": "Durarak uzun atlama",
+      "cmj": "Aktif sıçrama (CMJ)",
+      "sitUp": "Mekik (30 sn)",
+      "kneePushUp": "Diz üstü şınav (30 sn)",
+      "jumpSideways": "Yana sıçrama (KTK)",
+      "moveSideways": "Yana platform değiştirme (KTK)",
+      "balance": "Dengede geriye yürüme (KTK)",
+      "dribble": "Top sektirme (BOT-2)"
+    },
+    "note": {
+      "outBelow": "P{p} altında — tablonun dışında; konum sınırda tutuldu",
+      "outAbove": "P{p} üstünde — tablonun dışında; konum sınırda tutuldu",
+      "clampBest": "Akranlarının en iyi %{p}'inin de üstünde — Z sınırda tutuldu (gerçek konum daha iyi olabilir)",
+      "clampLowest": "Akranlarının en zayıf %{p}'inin de altında — Z sınırda tutuldu (gerçek konum daha zayıf olabilir)",
+      "tie": "Değer birden fazla persentil bandına eşit (taban/tavan etkisi) — bu bantların ortası kullanıldı",
+      "ageOutside": "{age} yaş için norm yok — {used} yaş normu kullanıldı (yaş aralığı dışı norm kullanımı)",
+      "ageOutsideShort": "⚠️ {age} yaş için norm yok — {used} yaş normu kullanıldı",
+      "ageNearest": "{age} yaş için norm satırı yok — en yakın {used} yaş normu kullanıldı",
+      "quarterMean": "Doğum tarihi bilinmediği için dört doğum çeyreğinin ortalaması kullanıldı (çocuk sayısıyla ağırlıklı; yaklaşık değer; profil yaşıyla).",
+      "quarterMissing": "Bu yaş/cinsiyet için çeyrek tablosu yok — dört çeyreğin ortalaması kullanıldı.",
+      "quarterCell": "TSYT hücresi: {age} yaş (doğum yılına göre), {quarter}. doğum çeyreği",
+      "maleNorm": "Kadın normu yok — erkek normu kullanıldı",
+      "ktkFloor": "6-7 yaşta göz-el koordinasyonu taban etkisi nedeniyle bileşiğe katılmadı ({age} yaş {sex} normunda medyan {median} yakalama). Testin kendi Z'si tabloda ve radarda duruyor.",
+      "oldAge": "Test günündeki yaş kaydedilmemiş; profildeki güncel yaş kullanıldı.",
+      "matchExcluded": "9-11 yaş dışında ölçüldüğü için branş eşleştirmesine girmedi",
+      "noSexZ": "Sporcu profilinde cinsiyet bulunamadı; Z skoru hesaplanamaz.",
+      "matchNoAge": "Sporcu profilinde yaş yok.",
+      "matchAge": "Karşılaştırma yapılamaz: branş grubu profilleri {min}-{max} yaş çocuklardan elde edildi (Opstoel ve ark., 2015); sporcu {age} yaşında.",
+      "matchTooFew": "Karşılaştırma için en az {min} performans testi gerekli; şu an {count} test var.",
+      "layerNoSex": "Sporcu profilinde cinsiyet yok.",
+      "layerAge": "branş grubu profilleri {min}-{max} yaş çocuklardan elde edildi (Opstoel ve ark., 2015); sporcu {age} yaşında.",
+      "layerTooFew": "Grup katmanı için sporcuda ve grupta ortak, Z'ye çevrilebilen en az 3 değişken gerekli; şu an {count}.",
+      "outNoMeasure": "sporcuda ölçüm yok",
+      "outAge": "ölçüm {min}-{max} yaş dışında (grup profilleri {min}-{max} yaş)",
+      "outNoZ": "sporcunun değeri Z'ye çevrilemedi",
+      "outNoGroupZ": "grup ortalaması Z'ye çevrilemedi",
+      "outProtocol": "protokol eşleşmedi",
+      "outNoNorm": "yaş/cinsiyet normu yok",
+      "outTrials": "denemelerin normları birbirinden farklı"
+    },
+    "term": {
+      "zScore": {
+        "name": "Z skoru",
+        "text": "Çocuğun aynı yaş ve cinsiyetteki akranlarına göre nerede durduğunu gösterir. 0 akran ortalamasıdır. +1 ortalamanın bir standart sapma üstü, −1 bir standart sapma altı demektir. Bu uygulamada Z persentilden hesaplanır ve her testte + yön \"daha iyi\" demektir (süre gibi düşük değerin iyi olduğu testlerde işaret çevrilir)."
+      },
+      "performancePercentile": {
+        "name": "Performans persentili",
+        "text": "Persentilin her testte \"büyük = iyi\" olacak şekilde yazılmış hali. P70, çocuğun akranlarının yaklaşık %70'inden iyi olduğu anlamına gelir. Süre gibi düşük değerin iyi olduğu testlerde sıra ters çevrilir (100 − ham persentil). Boy, kilo gibi vücut ölçülerinde iyi/kötü olmadığı için ham sıra gösterilir: P70, akranlarının %70'inden uzun ya da ağır demektir."
+      },
+      "percentile": {
+        "name": "Persentil",
+        "text": "Akranlar sıraya dizilse çocuğun nerede duracağını gösterir. 100 akranı düşünün: P70, 70'inin altında, 30'unun üstünde kalan değer demektir; P50 tam ortadır. Ham persentil sayının büyüklüğüne göredir: süre gibi düşük değerin iyi olduğu testlerde yüksek ham persentil daha yavaş demektir. Ekranda bu yüzden performans persentili gösterilir; ham persentil yalnızca antrenör raporunun teknik tablosundadır."
+      },
+      "p5p95": {
+        "name": "P5 / P95",
+        "text": "Norm tablosunun uç sınırları. P5 akranların en zayıf %5'inin, P95 en iyi %5'inin sınırıdır; çocukların %90'ı bu ikisinin arasında kalır. Süre testlerinde de aynı anlamdadır: P95 en hızlı %5'in süresidir. (Vücut ölçülerinde P5 en kısa/hafif, P95 en uzun/ağır %5.)"
+      },
+      "limit": {
+        "name": "Sınır değer (P5 altı / P95 üstü)",
+        "text": "Ölçüm norm tablosunun en uç sınırının dışında kalıyorsa tablo daha ötesini göstermez. Uygulama değeri sınırda tutar: Z en fazla ±1.64 olur (P20-P80 tablolarında ±0.84). Gerçek konum daha da uçta olabilir; ekranda \"sınırda tutuldu\" notu çıkar."
+      },
+      "norm": {
+        "name": "Norm",
+        "text": "Karşılaştırma tablosu: aynı yaş ve cinsiyetteki çok sayıda çocuğun bu testte aldığı değerlerin dağılımı. Bir sonucun \"iyi\" ya da \"zayıf\" olduğu bu tabloya bakılarak söylenir. Her normun kaynağı ve kaç çocuktan elde edildiği ekranda yazar. Norm, ancak testin uygulanış biçimi normun ölçüldüğü biçimle aynıysa kullanılır."
+      },
+      "lowerBetter": {
+        "name": "Düşük-iyi test",
+        "text": "Değeri düştükçe performansın iyi olduğu test: koşu ve mekik süreleri, düşme sayısı, omuz esnekliğinde el aralığı gibi. Bu testlerde Z'nin işareti çevrilir; böylece her testte + iyi, − zayıf demektir."
+      },
+      "neutral": {
+        "name": "Nötr (tanımlayıcı) ölçüm",
+        "text": "Boy, kilo, VKİ, oturma yüksekliği gibi vücut ölçüleri. Performans değildir; \"iyi\" ya da \"zayıf\" denmez, yalnızca akranlara göre konum gösterilir ve gri renkle yazılır. Bileşik skorlara ve branş eşleştirmesine girmez."
+      },
+      "floorCeiling": {
+        "name": "Taban / tavan etkisi",
+        "text": "Test çok zor ya da çok kolay olduğu için çocukların çoğunun en düşük (taban) ya da en yüksek (tavan) puanda toplanması. Örneğin 6-7 yaşta çoğu çocuk duvara atıp yakalamada neredeyse hiç yakalayamaz; tek bir yakalama sıralamayı çok değiştirir. Bu durumda küçük puan farkları yanıltıcıdır."
+      },
+      "birthQuarter": {
+        "name": "Doğum çeyreği",
+        "text": "Çocuğun yılın hangi çeyreğinde doğduğu: 1. çeyrek Ocak-Mart, 2. çeyrek Nisan-Haziran, 3. çeyrek Temmuz-Eylül, 4. çeyrek Ekim-Aralık. Aynı yaş grubunda yılın başında doğan çocuk sonunda doğandan neredeyse bir yıl büyük olabilir; bu fark özellikle küçük yaşta test sonuçlarına yansır (göreceli yaş etkisi). TSYT normları bu yüzden her yaşı dört çeyreğe ayırır. Uygulama, sporcunun doğum tarihi kayıtlıysa onun çeyreğinin tablosunu kullanır (yaş = test yılı − doğum yılı); kayıtlı değilse dört çeyreğin ortalamasını kullanır ve bunu ekranda yazar."
+      },
+      "meanZ": {
+        "name": "Ortalama Z",
+        "text": "Dört KTK3+ koordinasyon testinin Z skorlarının ortalaması. 0 akran ortalamasıdır. Resmi MQ değildir ve persentile çevrilmez; dört testin genel tablosunu tek sayıda özetler. 6-7 yaşta göz-el koordinasyonu taban etkisi nedeniyle ortalamaya katılmayabilir."
+      },
+      "trust": {
+        "name": "Güven düzeyi",
+        "text": "Fiziksel profilin spor grubunu ne kadar doğru gösterebildiği. Dayanak araştırmada (Opstoel ve ark., 2015) haftada 5 saat ve üzeri antrenman yapan çocukların %85'i doğru gruba yerleşti; 5 saatten az antrenmanda bu oran %49'da kaldı, yani tahminden pek iyi değildi. Bu yüzden haftalık antrenman süresi sporcu profiline kaydedilir."
+      },
+      "meanDistance": {
+        "name": "Ortalama standart uzaklık",
+        "text": "Çocuğun test sonuçlarının bir spor grubunun ortalamasına ne kadar uzak olduğunun tek sayılık özeti (standart sapma cinsinden). 0 grubun ortalamasıyla aynı demektir; küçük sayı daha yakın demektir. Gruplar birbirine çok yakın olduğu için 0.1-0.2'lik farklar yorumlanmamalıdır."
+      },
+      "pooledSd": {
+        "name": "Havuzlanmış standart sapma",
+        "text": "Altı spor grubunun her birinin kendi içindeki dağılımının, grup büyüklüğüne göre ağırlıklandırılıp birleştirilmiş hali. Gruplarla karşılaştırırken her gruba aynı ölçüyle bakmayı sağlar; her grubun kendi dağılımı kullanılsaydı dağınık gruplar yapay olarak \"yakın\" görünürdü."
+      },
+      "groupLayer": {
+        "name": "Branş grubu katmanı",
+        "text": "Radarda sporcunun çizgisinin yanına, seçilen spor grubundaki ortalama bir çocuğun çizgisi eklenir. Grup ortalaması sporcunun kendi norm tablosundan (aynı test, yaş, cinsiyet) geçirilir; normu olmayan değişken radarda gösterilmez."
+      }
+    }
+  },
+  "club": {
+    "docTitle": "Kulüp raporu — {name}",
+    "title": "{name} — Kulüp raporu",
+    "fileStem": "Kulup_raporu",
+    "registered": "Kayıtlı sporcu: {count}",
+    "intro": "Bu rapor kulübün toplu durumunu gösterir; hiçbir çocuğun adı ve tek tek değeri yoktur. Sayılar karar değil, antrenörlerle konuşmayı başlatacak bilgidir.",
+    "athletesTitle": "Sporcular: yaş bandı ve cinsiyet",
+    "colBand": "Yaş bandı",
+    "colFemale": "Kadın",
+    "colMale": "Erkek",
+    "colUnspecified": "Belirtilmemiş",
+    "colTotal": "Toplam",
+    "ageUnknown": "Bilinmiyor",
+    "noAthletes": "Kayıtlı sporcu yok.",
+    "sessionsTitle": "Oturumlar",
+    "colSession": "Oturum",
+    "colDate": "Tarih",
+    "colAthletes": "Sporcu sayısı",
+    "noSessions": "Kayıtlı oturum yok.",
+    "testsTitle": "Testler: kaç sporcu ölçüldü, normlara göre nerede",
+    "colTest": "Test",
+    "colMeasured": "Ölçülen sporcu",
+    "colBelow": "▼ Aralığın altında",
+    "colWithin": "● Aralığın içinde",
+    "colAbove": "▲ Aralığın üstünde",
+    "colNoPosition": "Konum yok",
+    "noNorm": "{count} (norm kıyası yok)",
+    "positionNote": "Konum, her sporcunun son ölçümünün aynı yaş ve cinsiyetteki çocuklar/sporcular için yayımlanmış değerlere göre yeridir (veli raporundaki aralık diliyle; birden çok denemede en iyi deneme). “Üstünde/altında” yön bildirir, iyi ya da kötü anlamına gelmez: süre testlerinde düşük değer daha iyidir. Konum verilmeyenler: bu kayıtlar için normu olmayan test (“norm kıyası yok”), sporcunun yaşı normun kapsamı dışında, ya da veli raporundaki gibi dayanıklılık (uzun koşu) ve vücut ölçüsü testleri. Yüzdelik kullanılmaz; sporcular sıralanmaz.",
+    "noResults": "Kayıtlı test sonucu yok.",
+    "changeTitle": "Oturumlar arası değişim",
+    "colVariable": "Değişken",
+    "colN": "n",
+    "colDirection": "Yön",
+    "colMeanDiff": "Ortalama fark",
+    "colStatistic": "İstatistik (Wilcoxon)",
+    "bodyMeasure": "vücut ölçüsü: istatistik testi yok",
+    "tooFewChanged": "değişen sporcu {k} < {min}: yalnız tanımlayıcı",
+    "multiComponent": "Çok bileşenli testler (ör. {list}) bu özete girmez.",
+    "changeNote": "İlk ve son oturumda ölçülen aynı sporcular karşılaştırılır (fark = son − ilk). 11 yaş altında (son ölçüm günündeki yaşla) yalnız “arttı / azaldı” yazılır. Değeri değişen sporcu 6'dan azsa istatistik testi yapılmaz, yalnız tanımlayıcı değer verilir. Her testte uygulamanın ana sonucu kullanılır: KTK toplamı, “En İyi” değer ya da denemelerin en iyisi. Vücut ölçülerinde (boy, kilo, oturma yüksekliği, kulaç) istatistik testi yapılmaz, yalnız ortalama fark verilir.",
+    "noChange": "Karşılaştırmak için aynı sporcuların ölçüldüğü en az iki oturum gerekli.",
+    "rosterTitle": "Ek: Sporcu listesi",
+    "rosterNote": "Yalnız ad, yaş, cinsiyet ve ölçüldüğü oturumlar; değer ve sıra yoktur.",
+    "colName": "Ad Soyad",
+    "colAge": "Yaş",
+    "colSex": "Cinsiyet",
+    "colSessionsMeasured": "Ölçüldüğü oturumlar"
   }
 }

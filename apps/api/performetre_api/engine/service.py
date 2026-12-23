@@ -16,6 +16,7 @@ from sqlalchemy.orm import Session
 
 from ..models import Athlete, InterestSurvey, TestResult, TestSession
 from . import frames, load
+from .derive import derive
 
 SEX_TR = frames.SEX_TR
 
@@ -138,10 +139,7 @@ def evaluate_entry(db: Session, athlete: Athlete, test_name: str, values: dict[s
     first, last = frames.athlete_keys([athlete])[athlete.id]
     bilgi = frames.athlete_row(athlete, first, last)
     kilo = float(athlete.weight_kg) if athlete.weight_kg is not None else 0.0
-    if norm.kanonik_test(test_name) == norm.SWFT_TEST:
-        derived, notes = norm.swft_turetilmis(values, kilo), []
-    else:
-        derived, notes = norm.turetilmis_degerler(test_name, values, bilgi, kilo)
+    derived, notes = derive(test_name, values, bilgi, kilo)
     birth = bilgi["Doğum Tarihi"]
     age = ortak.tam_yas(birth, measured_on) or bilgi["Yaş"]
     onceki = previous_measurements(db, athlete, test_name, measured_on, exclude_result_id)

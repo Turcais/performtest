@@ -5,7 +5,7 @@ Test Oturumu (saha modu): taslak denetimi ve taslaktan sonuç kaydına çeviri.
   - sayı girdisi: virgül ya da nokta ondalık, boşluk yok sayılır; sayı değilse hata (`sayi_girdisi`),
     kayda `deger_metni` biçimiyle ("17", "18.5") girer; metin değişkenleri ("(Sağ/Sol)" …) olduğu gibi;
   - sporcunun bir testte en az bir dolu değeri varsa o test kaydedilir (kısmi kayıt normaldir);
-  - türetilen değerler `norm.turetilmis_degerler`, test yaşı ve kayıt `kayit.test_kaydi_olustur`;
+  - türetilen değerler `norm.turetilmis_degerler` (SWFT'de `engine.derive`), test yaşı ve kayıt `kayit.test_kaydi_olustur`;
   - olağandışı değer `kayit.makullukte_ayrinti` (önceki ölçümler dosyadan değil veritabanından);
   - test notu (hazır etiketler + serbest metin) `ortak.not_metni` ile "Notlar"a.
 Uyarı kaydı ENGELLEMEZ; kullanıcı onaylayınca yazılır (eski "Yine de kaydet").
@@ -21,11 +21,13 @@ from typing import Any
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from . import studies_service
 from .engine import catalog, frames, load
+from .engine.derive import derive
 from .engine.service import athlete_history, plausibility_warning, previous_from
 from .legacy.plan import clean, is_blank
 from .legacy.xlsx_source import META_COLUMNS
-from .models import Athlete, TestResult, TestSession
+from .models import Athlete, Study, TestResult, TestSession
 from .schemas import DraftNote, DraftPayload
 
 # Hazır not etiketleri: istemci kodu → eski Türkçe ad (ortak.NOT_CIPLERI ile aynı sıra; test denetler).
@@ -111,9 +113,22 @@ def structural_problems(db: Session, club_id: uuid.UUID, p: DraftPayload,
             variables = set(tests.get(t, {}).get("variables", []))
             out += [{"code": "unknown_variable", "athlete_id": a, "test": t, "variable": v}
                     for v in vals if t in tests and v not in variables]
+    if p.study:
+        s = study_of(db, club_id, p)
+        if s is None:
+            out.append({"code": "unknown_study"})
+        elif p.study.time not in studies_service.read_design(db, s).times:
+            out.append({"code": "unknown_time"})
     if p.position and (p.position.test not in chosen_t or p.position.athlete_id not in chosen_a):
         out.append({"code": "not_in_draft", "athlete_id": p.position.athlete_id, "test": p.position.test})
     return out[:MAX_PROBLEMS]
+
+
+def study_of(db: Session, club_id: uuid.UUID, p: DraftPayload, lock: bool = False) -> Study | None:
+    if p.study is None:
+        return None
+    stmt = select(Study).where(Study.id == p.study.id, Study.club_id == club_id)
+    return db.scalars(stmt.with_for_update() if lock else stmt).one_or_none()
 
 
 # ── Taslak → kayıtlar ───────────────────────────────────────────────────────
@@ -130,7 +145,6 @@ class Built:
 
 def build_records(db: Session, club_id: uuid.UUID, p: DraftPayload, today: date) -> Built:
     """Eski `taslak_kayitlari` (yazmadan). Kayıt sözlükleri eski xlsx satırının aynısıdır (Sporcu adı dahil)."""
-    norm = load("norm")
     kayit = load("kayit")
     ortak = load("ortak")
     katalog = load("katalog_islemleri")
@@ -168,7 +182,7 @@ def build_records(db: Session, club_id: uuid.UUID, p: DraftPayload, today: date)
                 degerler[d] = v
             if not any(degerler.values()):
                 continue
-            hesaplanan, h_uyari = norm.turetilmis_degerler(test, degerler, bilgi, kilo)
+            hesaplanan, h_uyari = derive(test, degerler, bilgi, kilo)
             built.derived_notes += [{"athlete_id": aid, "test": test, "text_tr": u} for u in h_uyari]
             tum = {**degerler, **{k: v for k, v in hesaplanan.items() if isinstance(v, (int, float))}}
             onceki = previous_from(history[aid], test, tarih)
@@ -221,11 +235,18 @@ def unique_session_name(db: Session, club_id: uuid.UUID, wanted: str) -> str:
 
 def write_session(db: Session, club_id: uuid.UUID, p: DraftPayload, built: Built, user_id: uuid.UUID,
                   now: datetime) -> TestSession:
-    """Oturumu ve sonuçları yazar (çağıran işlemi tamamlar). Sonuç sırası eski dosyadaki satır sırasıdır."""
-    name = unique_session_name(db, club_id, p.info.name.strip() or default_session_name(now))
-    session = TestSession(club_id=club_id, name=name, held_on=built.held_on, location=p.info.location.strip(),
-                          administrator=p.info.administrator.strip(), created_by=user_id)
-    db.add(session)
+    """Oturumu ve sonuçları yazar (çağıran işlemi tamamlar). Sonuç sırası eski dosyadaki satır sırasıdır.
+    Çalışmada aynı ölçüm zamanı ikinci kez ölçülürse (gelmeyenler başka gün) kayıtlar var olan oturuma eklenir."""
+    study = study_of(db, club_id, p, lock=True)  # kilit: aynı zamanı iki tablet birden gönderirse tek oturum
+    session = studies_service.linked_session(db, study, p.study.time) if study else None
+    if session is None:
+        wanted = studies_service.session_name(study.name, p.study.time) if study else p.info.name.strip()
+        session = TestSession(club_id=club_id, name=unique_session_name(db, club_id, wanted or default_session_name(now)),
+                              held_on=built.held_on, location=p.info.location.strip(),
+                              administrator=p.info.administrator.strip(), created_by=user_id)
+        db.add(session)
+    if study:
+        session.study_id = study.id
     db.flush()
     for athlete, rec in built.records:
         db.add(TestResult(

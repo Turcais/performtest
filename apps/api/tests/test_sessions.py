@@ -137,12 +137,11 @@ def test_structural_validation(world):
     a, _, ids, client_for = world
     coach = client_for("coach@example.org")
     url = f"/api/v1/clubs/{a.id}/session-drafts"
-    bad = {"tests": [SPRINT, "Special Wrestling Fitness Test (SWFT)", "Yok böyle"], "athletes": [str(ids["Elif"])],
+    bad = {"tests": [SPRINT, "Yok böyle"], "athletes": [str(ids["Elif"])],
            "values": {str(ids["Elif"]): {SPRINT: {"Mesafe": "3"}, REACH: {"Deneme 1 (cm)": "3"}}}}
     codes = {(p["code"], p.get("test"), p.get("variable"))
              for p in coach.post(url, json={"payload": bad}).json()["error"]["details"]["problems"]}
-    assert codes == {("not_bulk_entry", "Special Wrestling Fitness Test (SWFT)", None),
-                     ("unknown_test", "Yok böyle", None), ("not_in_draft", REACH, None),
+    assert codes == {("unknown_test", "Yok böyle", None), ("not_in_draft", REACH, None),
                      ("unknown_variable", SPRINT, "Mesafe")}
     assert coach.post(url, json={"payload": {"tests": [SPRINT], "extra": 1}}).status_code == 422
     assert coach.post(url, json={"payload": {"values": {str(ids["Elif"]): {SPRINT: {"Süre (sn)": "1" * 41}}}}}

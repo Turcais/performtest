@@ -3,11 +3,10 @@
 import type { Athlete, DownloadedFile } from "@performetre/api-client";
 import { localeInfo, locales, type Locale } from "@performetre/i18n";
 import { useQueries, useQuery } from "@tanstack/react-query";
-import { Building2, ClipboardList, FileDown, HeartHandshake, Info, Languages, Lock, RotateCw, UserRound } from "lucide-react";
+import { Building2, ClipboardList, FileDown, HeartHandshake, Info, Lock, RotateCw, UserRound } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useMemo, useState, type ReactNode } from "react";
-import { Notice } from "@/components/comparison/shared";
 import { useActiveClub, type WorkClub } from "@/components/shell/club-context";
 import { useSessionUser } from "@/components/shell/session-context";
 import { Button } from "@/components/ui/button";
@@ -95,20 +94,19 @@ function StaffReports({ club }: { club: WorkClub }) {
                 </Select>
               </Field>
             ) : (
-              <label className="flex min-h-11 items-center gap-3 text-sm md:col-span-2">
+              <label className="flex min-h-11 items-center gap-3 text-sm">
                 <input type="checkbox" className="size-5 shrink-0 accent-[var(--pf-primary)]" checked={roster}
                   onChange={(e) => setRoster(e.target.checked)} />
                 <span>{t("roster")}<span className="block text-xs text-muted">{t("rosterHint")}</span></span>
               </label>
             )}
-            {tab === "parent" ? <LanguageField value={lang} onChange={setLang} /> : null}
+            <LanguageField value={lang} onChange={setLang} />
           </CardContent>
         </Card>
-        {tab !== "parent" && uiLocale !== "tr" ? <Notice icon={<Languages />}>{t("turkishOnly")}</Notice> : null}
         {athletes.isLoading ? <Skeleton className="h-96" /> : tab === "club" ? (
-          <ReportViewer key={`club-${roster}`} queryKey={["report", "club", club.id, roster]}
+          <ReportViewer key={`club-${roster}`} queryKey={["report", "club", club.id, roster, lang]}
             title={t("frameTitle", { report: t("tabs.club"), name: club.name })}
-            html={() => api.reports.club(club.id, roster)} pdf={() => api.reports.clubPdf(club.id, roster)} />
+            html={() => api.reports.club(club.id, roster, lang)} pdf={() => api.reports.clubPdf(club.id, roster, lang)} />
         ) : !athlete ? (
           <Card><EmptyState icon={<UserRound />} title={t("noAthletes")} /></Card>
         ) : tab === "parent" ? (
@@ -116,9 +114,9 @@ function StaffReports({ club }: { club: WorkClub }) {
             title={t("frameTitle", { report: t("tabs.parent"), name: fullName(athlete) })}
             html={() => api.reports.parent(athlete.id, lang)} pdf={() => api.reports.parentPdf(athlete.id, lang)} />
         ) : (
-          <ReportViewer queryKey={["report", "coach", athlete.id]}
+          <ReportViewer queryKey={["report", "coach", athlete.id, lang]}
             title={t("frameTitle", { report: t("tabs.coach"), name: fullName(athlete) })}
-            html={() => api.reports.coach(athlete.id)} pdf={() => api.reports.coachPdf(athlete.id)} />
+            html={() => api.reports.coach(athlete.id, lang)} pdf={() => api.reports.coachPdf(athlete.id, lang)} />
         )}
       </section>
     </>

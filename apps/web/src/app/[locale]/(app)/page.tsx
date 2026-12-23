@@ -23,7 +23,7 @@ const MODULES = [
   { key: "moduleReports", phase: 3 },
 ] as const;
 /** Tamamlanan son faz (docs/YOL_HARITASI.md). */
-const DONE_PHASE = 3;
+const DONE_PHASE = 4;
 
 function greetingKey(date: Date) {
   const hour = Number(new Intl.DateTimeFormat("en-GB", { hour: "numeric", hour12: false, timeZone: "Europe/Istanbul" }).format(date));

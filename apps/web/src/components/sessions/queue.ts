@@ -1,9 +1,11 @@
 import type { DraftPayload, NoteTag } from "@performetre/api-client";
 
 /** Taslak içeriği, bütün alanları dolu (API varsayılanları istemcide de uygulanır). */
-export type Payload = Required<Omit<DraftPayload, "position" | "info">> & {
+export type Payload = Required<Omit<DraftPayload, "position" | "info" | "study">> & {
   info: { name: string; held_on?: string | null; location: string; administrator: string };
   position?: DraftPayload["position"];
+  /** Çalışmanın ölçüm zamanı; doluysa oturumun adı çalışmadan gelir. */
+  study?: DraftPayload["study"];
 };
 
 export function normalize(p: DraftPayload): Payload {
@@ -15,6 +17,7 @@ export function normalize(p: DraftPayload): Payload {
     notes: p.notes ?? {},
     state: p.state ?? {},
     position: p.position ?? null,
+    study: p.study ?? null,
   };
 }
 

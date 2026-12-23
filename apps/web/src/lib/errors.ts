@@ -5,6 +5,17 @@ import { ApiError } from "@performetre/api-client";
  * Bilinmeyen kodlar genel hata metnine düşer (ham İngilizce mesaj gösterilmez).
  */
 const KNOWN = new Set([
+  "studies.not_found",
+  "studies.name_taken",
+  "studies.invalid",
+  "studies.changed",
+  "studies.time_in_use",
+  "studies.time_in_draft",
+  "studies.has_open_draft",
+  "studies.session_name_taken",
+  "interest.incomplete",
+  "interest.invalid_date",
+  "interest.not_found",
   "auth.invalid_credentials",
   "auth.locked",
   "auth.required",

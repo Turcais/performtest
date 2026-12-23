@@ -15,6 +15,7 @@ import {
   NOTE_TAGS, cellState, cellValues, currentCell, nextPending, parseEntry, queue, textOptions,
   withNote, withState, withValues, type Cell, type Payload,
 } from "./queue";
+import { SwftPanel } from "./swft-panel";
 
 type Update = (fn: (p: Payload) => Payload) => void;
 type Ctx = {
@@ -158,6 +159,8 @@ export function NextMode({ payload, update, tests, athletes, measuredOn, onFinis
   const numeric = variables.filter((v) => !textOptions(v));
   const choice = variables.filter((v) => textOptions(v));
 
+  const special = tests[cell.test]?.entry === "swft";
+
   const complete = () => {
     update((p) => {
       const done = withState(p, here, "done");
@@ -238,8 +241,11 @@ export function NextMode({ payload, update, tests, athletes, measuredOn, onFinis
       <Card>
         <CardContent className="flex flex-col gap-5 pt-6">
           <h2 className="text-2xl font-semibold tracking-[-0.01em] sm:text-3xl">{athlete ? fullName(athlete) : "—"}</h2>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            {numeric.map((v, i) => {
+          {special ? (
+            <SwftPanel key={cellKey} values={values} setValue={setValue} weight={athlete?.weight_kg ?? null} onEnter={() => void next()} />
+          ) : null}
+          <div className={cn("grid grid-cols-1 gap-4 sm:grid-cols-2", special && "hidden")}>
+            {special ? null : numeric.map((v, i) => {
               const bad = Number.isNaN(parseEntry(values[v]));
               return (
                 <label key={v} className="flex flex-col gap-1.5">
@@ -273,14 +279,14 @@ export function NextMode({ payload, update, tests, athletes, measuredOn, onFinis
               </div>
             </fieldset>
           ))}
-          {numeric.length ? (
+          {numeric.length && !special ? (
             <Stopwatch onUse={(s) => setValue(focused.current && numeric.includes(focused.current) ? focused.current : (numeric.find((v) => !values[v]?.trim()) ?? numeric[0]!), s)} />
           ) : null}
           {Object.keys(derived).length ? (
             <div className="flex flex-wrap gap-3" role="status">
               {Object.entries(derived).map(([k, v]) => (
                 <div key={k} className="rounded-lg bg-sunken px-3 py-2">
-                  <p className="text-xs text-muted">{k} · {t("sessions.automatic")}</p>
+                  <p className="text-xs text-muted">{c.name(k)} · {t("sessions.automatic")}</p>
                   <p className="text-lg font-semibold tabular">{num(v)}</p>
                 </div>
               ))}
