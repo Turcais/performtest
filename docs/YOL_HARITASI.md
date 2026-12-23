@@ -236,6 +236,8 @@ Kapsamın tamamı:
 - **Durum (23 Aralık 2026): sunucusuz yapılabilen bölüm tamam** (586 API testi). Bulgular, düzeltmeler ve kabul edilen riskler `docs/GUVENLIK.md`; kurulum ve işletim `docs/KURULUM_VE_ISLETIM.md`; sürüm notları `docs/SURUM_NOTLARI.md`; yük testi `araclar/yuk_testi.py`.
 - **Kalan (sunucu, alan adı ve SMTP bilgisi gelince)**: gerçek kurulum + Caddy/HTTPS denetimi, gerçek e-posta denemesi, ZAP ve imaj taraması, kapı taraması. Karar bekleyen: SWFT indeksinin ölçeği (4f).
 
+**Demo ve tanıtım ✅ (Aralık 2026):** müşteri demosu yayında (`docs/DEMO.md`). Oturumsuz ziyaretçi ana adreste tanıtım sayfasını görür (`/welcome`, 7 dil): yaşa göre değişen örnek ölçüm (yayımlanmış normla), üç kullanıcının ekranları, dört adım, kurallar.
+
 ### Faz 7 — Mobil (React Native / Expo)
 - `apps/mobile`: saha modu öncelikli; `packages/i18n`, `packages/tokens`, `packages/api-client` aynen kullanılır; bearer oturum, güvenli depolama (Keychain/Keystore), çevrimdışı kuyruk.
 

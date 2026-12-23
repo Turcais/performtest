@@ -15,6 +15,8 @@
 **Sistem yöneticisi**: kulüpler, kullanıcılar, test kataloğu ve norm editörü, metin/çeviri editörü, marka, e-posta, özellik
 anahtarları, sağlık, yedekler, denetim kaydı, iki adımlı doğrulama.
 
+**Tanıtım sayfası**: oturumu olmayan ziyaretçi ana adreste Performetre'nin ne olduğunu, kime yaradığını ve örnek ekranları görür; buradan oturum açar.
+
 **Diller**: Türkçe, İngilizce, Almanca, Fransızca, İspanyolca, Rusça, Arapça (sağdan sola). Açık ve koyu tema.
 
 ### Bu sürümde olmayanlar

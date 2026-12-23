@@ -1794,7 +1794,8 @@
       "r_club": "Club report",
       "studies": "Studies",
       "interest": "Interest survey",
-      "swft": "SWFT entry screen"
+      "swft": "SWFT entry screen",
+      "landing": "Landing page"
     },
     "areaCatalog": "Test catalogue",
     "catalogHint": "Test names, protocols and the labels on the drawings. The Turkish text is changed on the “Catalogue and norms” page; the translation of a changed line then counts as missing and Turkish is shown until it is translated. References stay in their original language.",
@@ -2118,5 +2119,85 @@
       "I2-YUZ3": "Swimming from one end of the pool to the other for a long time without stopping",
       "I2-YUZ4": "Moving fast through the water after a strong push off the wall or a dive"
     }
+  },
+  "landing": {
+    "pageTitle": "{name}: athlete testing, age-based norm comparison and reports",
+    "metaDescription": "Athlete performance measurement for clubs: field recording, comparison with published norms by age and sex, and reports for coaches and parents.",
+    "whatIs": "What is {name}?",
+    "headline": "The same result means something different at every age.",
+    "intro": "{name} is where sports clubs record athlete tests in the field, compare the results with published norms by age and sex, and prepare separate reports for the coach, the parent and the club.",
+    "explorer": {
+      "chartLabel": "Standing long jump distance by age: the range of peers and the selected value",
+      "sex": "Sex",
+      "girl": "Girl",
+      "boy": "Boy",
+      "age": "Age",
+      "distance": "Standing long jump",
+      "result": "Most {sex, select, girl {girls} other {boys}} aged {age} jump {low}–{high} cm. {value} cm is {pos, select, below {below} above {above} other {within}} that range.",
+      "source": "Change the age and the same distance lands somewhere else. The shaded area covers about 90 of 100 peers (5th–95th percentile). Source: Tomkinson et al., 2023, British Journal of Sports Medicine.",
+      "value": "{value} cm"
+    },
+    "audienceTitle": "Coach, club and parent each see the same measurement from their own side",
+    "audience": {
+      "coach": {
+        "title": "The coach records on a phone, in the field",
+        "body": "The app shows the next athlete and attempt; the coach types the value and moves on. Unusual values trigger a warning. An unfinished session can be picked up later.",
+        "shot": "Measurement screen on a phone: the next athlete and the attempt fields"
+      },
+      "club": {
+        "title": "The club sees the whole team",
+        "body": "How many athletes are in each age band, which tests were done, what changed between two sessions? The club report sums this up without naming athletes. Administrators also invite coaches and parents from here.",
+        "shot": "Club report: athlete counts by age band and sex, and testing sessions"
+      },
+      "parent": {
+        "title": "Parents read their child’s report in their own language",
+        "body": "The activities the child enjoys sit next to the sport groups their physical traits resemble. Results are described by the range of peers, not by scores or labels. The report can be viewed in seven languages and downloaded as a PDF.",
+        "shot": "Parent report on a phone: activities the child enjoys and similar sport groups"
+      }
+    },
+    "stepsTitle": "Four steps from field to report",
+    "steps": {
+      "choose": {
+        "title": "Choose the tests",
+        "body": "Pick tests and athletes from the catalogue. Every test comes with its protocol and illustration."
+      },
+      "measure": {
+        "title": "Measure in the field",
+        "body": "Enter values athlete by athlete. The draft saves itself."
+      },
+      "compare": {
+        "title": "Compare with peers",
+        "body": "For tests with norms, the value is placed by age and sex."
+      },
+      "share": {
+        "title": "Share the report",
+        "body": "Separate reports for coach, parent and club, on screen or as a PDF."
+      }
+    },
+    "principlesTitle": "Rules a system that works with children should follow",
+    "principles": {
+      "noRanking": {
+        "title": "Young children are not ranked",
+        "body": "Under age 11 there is no ranking within the group and no “better” or “worse” label."
+      },
+      "noNames": {
+        "title": "Parents see only their own child",
+        "body": "A parent report never contains another child’s name or values."
+      },
+      "notDecision": {
+        "title": "The report does not decide",
+        "body": "Results start a conversation with the coach and family; they are not a sport choice or a selection decision."
+      },
+      "sources": {
+        "title": "Every norm has a stated source",
+        "body": "Comparisons rely on published research. When a test has no norm, we say so."
+      },
+      "isolation": {
+        "title": "Each club’s data is separate",
+        "body": "A club cannot see another club’s athletes. Cross-club comparison uses only aggregate values from clubs that have agreed to it."
+      }
+    },
+    "closingTitle": "Have an account? Start now",
+    "closingBody": "New accounts are opened by invitation from a club administrator. If you were invited, use the link you received."
   }
 }

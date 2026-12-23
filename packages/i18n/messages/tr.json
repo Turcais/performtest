@@ -1794,7 +1794,8 @@
       "r_club": "Kulüp raporu",
       "studies": "Çalışmalar",
       "interest": "İlgi anketi",
-      "swft": "SWFT giriş ekranı"
+      "swft": "SWFT giriş ekranı",
+      "landing": "Tanıtım sayfası"
     },
     "areaCatalog": "Test kataloğu",
     "catalogHint": "Test adları, protokoller ve görsellerin üstündeki yazılar. Türkçesi “Katalog ve normlar” sayfasından değişir; değişen satırın çevirisi eksik sayılır ve çevrilene kadar Türkçesi gösterilir. Kaynakça özgün dilinde kalır.",
@@ -2118,5 +2119,85 @@
       "I2-YUZ3": "Havuzun bir ucundan öbürüne, uzun süre durmadan yüzmek",
       "I2-YUZ4": "Duvardan güçlü bir itişle ya da atlayarak suya girip hızla ilerlemek"
     }
+  },
+  "landing": {
+    "pageTitle": "{name}: Sporcu testleri, yaşa göre norm karşılaştırması ve raporlar",
+    "metaDescription": "Kulüpler için sporcu performans ölçümü: sahada kayıt, yaşa ve cinsiyete göre yayımlanmış normlarla karşılaştırma, antrenör ve veli raporları.",
+    "whatIs": "{name} nedir?",
+    "headline": "Aynı ölçüm, her yaşta başka şey anlatır.",
+    "intro": "{name}, spor kulüplerinin sporcu testlerini sahada kaydettiği, sonuçları yaşa ve cinsiyete göre yayımlanmış normlarla karşılaştırdığı ve antrenöre, veliye, kulübe ayrı raporlar hazırladığı platformdur.",
+    "explorer": {
+      "chartLabel": "Yaşa göre durarak uzun atlama mesafesi: yaşıtların aralığı ve seçilen değer",
+      "sex": "Cinsiyet",
+      "girl": "Kız",
+      "boy": "Erkek",
+      "age": "Yaş",
+      "distance": "Durarak uzun atlama",
+      "result": "{age} yaşındaki {sex, select, girl {kızların} other {erkeklerin}} çoğu {low}–{high} cm atlıyor. {value} cm bu aralığın {pos, select, below {altında} above {üstünde} other {içinde}}.",
+      "source": "Yaşı değiştirin, aynı mesafenin yeri değişsin. Renkli alan 100 yaşıttan yaklaşık 90’ını kapsar (5.–95. persentil). Kaynak: Tomkinson ve ark., 2023, British Journal of Sports Medicine.",
+      "value": "{value} cm"
+    },
+    "audienceTitle": "Antrenör, kulüp ve veli aynı ölçüme kendi açısından bakar",
+    "audience": {
+      "coach": {
+        "title": "Antrenör sahada telefonundan kaydeder",
+        "body": "Uygulama sıradaki sporcuyu ve denemeyi gösterir; antrenör değeri yazar, geçer. Olağandışı bir değer girilirse uyarır. Yarım kalan oturuma sonradan devam edilir.",
+        "shot": "Telefonda ölçüm ekranı: sıradaki sporcu ve deneme alanları"
+      },
+      "club": {
+        "title": "Kulüp takımın bütününü görür",
+        "body": "Hangi yaşta kaç sporcu var, hangi testler yapıldı, iki oturum arasında ne değişti? Kulüp raporu bunları sporcu adı vermeden özetler. Yönetici antrenörleri ve velileri de buradan davet eder.",
+        "shot": "Kulüp raporu: yaş bandı ve cinsiyete göre sporcu sayıları, oturumlar"
+      },
+      "parent": {
+        "title": "Veli, çocuğunun raporunu kendi dilinde okur",
+        "body": "Çocuğun sevdiği etkinlikler ile fiziksel özelliklerinin benzediği spor grupları yan yana durur. Sonuçlar puan ya da etiketle değil, yaşıtların aralığıyla anlatılır. Rapor yedi dilde görüntülenir ve PDF olarak indirilir.",
+        "shot": "Telefonda veli raporu: çocuğun sevdiği etkinlikler ve yakın spor grupları"
+      }
+    },
+    "stepsTitle": "Sahadan rapora dört adım",
+    "steps": {
+      "choose": {
+        "title": "Testleri seçin",
+        "body": "Katalogdan testleri ve sporcuları seçin. Her testin protokolü ve görseli yanınızda."
+      },
+      "measure": {
+        "title": "Sahada ölçün",
+        "body": "Değerleri sporcu sırasıyla girin. Taslak kendiliğinden kaydedilir."
+      },
+      "compare": {
+        "title": "Yaşıtlarıyla karşılaştırın",
+        "body": "Normu olan testlerde değerin yaşa ve cinsiyete göre yeri hesaplanır."
+      },
+      "share": {
+        "title": "Raporu paylaşın",
+        "body": "Antrenör, veli ve kulüp için ayrı rapor; ekranda ya da PDF olarak."
+      }
+    },
+    "principlesTitle": "Çocuklarla çalışan bir sistemin uyması gereken kurallar",
+    "principles": {
+      "noRanking": {
+        "title": "Küçük çocuklar sıralanmaz",
+        "body": "11 yaş altında grup içi sıralama ve “daha iyi” ya da “daha kötü” etiketi yoktur."
+      },
+      "noNames": {
+        "title": "Veli yalnız kendi çocuğunu görür",
+        "body": "Veli raporunda başka bir çocuğun adı ya da değeri yer almaz."
+      },
+      "notDecision": {
+        "title": "Rapor karar vermez",
+        "body": "Sonuçlar antrenör ve aileyle konuşmayı başlatır; branş seçimi ya da eleme kararı değildir."
+      },
+      "sources": {
+        "title": "Her normun kaynağı bellidir",
+        "body": "Karşılaştırmalar yayımlanmış araştırmalara dayanır. Normu olmayan testte bunu açıkça yazarız."
+      },
+      "isolation": {
+        "title": "Kulüplerin verisi ayrıdır",
+        "body": "Bir kulüp başka kulübün sporcularını göremez. Kulüpler arası karşılaştırma yalnız onay veren kulüplerin toplu değerleriyle yapılır."
+      }
+    },
+    "closingTitle": "Hesabınız varsa hemen başlayın",
+    "closingBody": "Yeni hesaplar kulüp yöneticisinin davetiyle açılır. Davet aldıysanız size gelen bağlantıyı kullanın."
   }
 }

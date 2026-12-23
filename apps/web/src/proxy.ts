@@ -1,7 +1,7 @@
 /**
  * Next.js 16 vekili (eski adıyla middleware):
  * 1) Dil öneki (/tr, /en, … /ar) — next-intl.
- * 2) Oturum çerezi yoksa giriş sayfasına yönlendirme (yalnız kullanıcı deneyimi;
+ * 2) Oturum çerezi yoksa dil kökünde tanıtım sayfası (/tr adresinde kalır), öbür sayfalarda giriş sayfasına yönlendirme (yalnız kullanıcı deneyimi;
  *    asıl doğrulama sunucu düzeninde API'ye sorularak yapılır).
  * 3) İçerik güvenliği politikası: betikler yalnız bu isteğe özel nonce ile çalışır. Next.js nonce'u istek
  *    başlığındaki politikadan okur ve kendi betiklerine ekler; araya sokulan bir <script> çalışmaz.
@@ -12,7 +12,7 @@ import { type NextRequest, NextResponse } from "next/server";
 import { routing } from "./i18n/routing";
 
 const intl = createMiddleware(routing);
-const PUBLIC_PATHS = new Set(["/login", "/invite"]);
+const PUBLIC_PATHS = new Set(["/login", "/invite", "/welcome"]);
 const SESSION_COOKIES = ["__Host-pf_session", "pf_session"];
 
 const isDev = process.env.NODE_ENV !== "production";
@@ -42,15 +42,20 @@ export default function proxy(request: NextRequest) {
 }
 
 function route(request: NextRequest): NextResponse {
+  const [, root, ...tail] = request.nextUrl.pathname.split("/");
+  const signedIn = SESSION_COOKIES.some((c) => request.cookies.has(c));
+  if (isLocale(root) && !tail.join("") && !signedIn) {
+    request.headers.set("X-NEXT-INTL-LOCALE", root);
+    return NextResponse.rewrite(new URL(`/${root}/welcome`, request.url), { request: { headers: request.headers } });
+  }
   const response = intl(request);
   if (response.headers.get("location")) return response; // dil yönlendirmesi önce
 
   const [, maybeLocale, ...rest] = request.nextUrl.pathname.split("/");
   if (!isLocale(maybeLocale)) return response;
   const path = `/${rest.join("/")}`.replace(/\/$/, "") || "/";
-  const hasSession = SESSION_COOKIES.some((c) => request.cookies.has(c));
 
-  if (!PUBLIC_PATHS.has(path) && !hasSession) {
+  if (!PUBLIC_PATHS.has(path) && !signedIn) {
     const url = new URL(`/${maybeLocale}/login`, request.url);
     if (path !== "/") url.searchParams.set("next", path);
     return NextResponse.redirect(url);

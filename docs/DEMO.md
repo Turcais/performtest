@@ -10,7 +10,7 @@ Yalnız **hayali sporcular** içerir. Gerçek sporcu verisi girilmemelidir: bura
   var olan veriye dokunmaz.
 - Yayın dalı `claude/trusting-babbage-g9sd03`: bu dala her gönderim demoyu yeniden yayınlar.
 - Proje ayarları: Framework Preset **Services**, Root Directory **boş**, Node 22. Kök klasör `frontend` olursa eski arayüz yayınlanır.
-- Supabase bağlantısı oturum havuzuyla: `aws-1-eu-central-1.pooler.supabase.com:5432`, kullanıcı `<rol>.<proje kodu>`.
+- Supabase bağlantısı oturum havuzuyla: `aws-1-eu-central-1.pooler.supabase.com:5432`, kullanıcı `<rol>.<proje kodu>`. Kurulum (göç, demo verisi) bu havuzu, API ise işlem havuzunu (`:6543`, `PERFORMETRE_DB_TRANSACTION_POOLER`) kullanır: oturum havuzunun 15 bağlantı sınırı eşzamanlı kullanımda 500/503 üretiyordu.
 
 | Hesap | Rol |
 |---|---|

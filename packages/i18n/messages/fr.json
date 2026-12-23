@@ -1794,7 +1794,8 @@
       "r_club": "Rapport du club",
       "studies": "Études",
       "interest": "Questionnaire d’intérêt",
-      "swft": "Saisie SWFT"
+      "swft": "Saisie SWFT",
+      "landing": "Page de présentation"
     },
     "areaCatalog": "Catalogue de tests",
     "catalogHint": "Noms des tests, protocoles et légendes des dessins. Le texte turc se modifie sur la page « Catalogue et normes » ; la traduction d'une ligne modifiée est alors considérée comme manquante et le turc s'affiche jusqu'à sa traduction. Les références restent dans leur langue d'origine.",
@@ -2118,5 +2119,85 @@
       "I2-YUZ3": "Nager longtemps sans s’arrêter d’un bout à l’autre de la piscine",
       "I2-YUZ4": "Avancer vite dans l’eau après une forte poussée du mur ou un plongeon"
     }
+  },
+  "landing": {
+    "pageTitle": "{name} : tests des athlètes, comparaison aux normes par âge et rapports",
+    "metaDescription": "Mesure de la performance pour les clubs : saisie sur le terrain, comparaison aux normes publiées selon l’âge et le sexe, rapports pour l’entraîneur et les parents.",
+    "whatIs": "Qu’est-ce que {name} ?",
+    "headline": "Un même résultat ne dit pas la même chose à chaque âge.",
+    "intro": "Avec {name}, les clubs sportifs saisissent leurs tests sur le terrain, comparent les résultats aux normes publiées selon l’âge et le sexe, et préparent des rapports distincts pour l’entraîneur, les parents et le club.",
+    "explorer": {
+      "chartLabel": "Saut en longueur sans élan selon l’âge : plage des enfants du même âge et valeur choisie",
+      "sex": "Sexe",
+      "girl": "Fille",
+      "boy": "Garçon",
+      "age": "Âge",
+      "distance": "Saut en longueur sans élan",
+      "result": "La plupart des {sex, select, girl {filles} other {garçons}} de {age} ans sautent {low}–{high} cm. {value} cm se situe {pos, select, below {en dessous de} above {au-dessus de} other {dans}} cette plage.",
+      "source": "Changez l’âge : la même distance se place ailleurs. La zone colorée couvre environ 90 jeunes du même âge sur 100 (5e–95e centile). Source : Tomkinson et al., 2023, British Journal of Sports Medicine.",
+      "value": "{value} cm"
+    },
+    "audienceTitle": "L’entraîneur, le club et les parents voient la même mesure, chacun de son point de vue",
+    "audience": {
+      "coach": {
+        "title": "L’entraîneur saisit sur le terrain, depuis son téléphone",
+        "body": "L’application affiche l’athlète et l’essai suivants ; l’entraîneur note la valeur et continue. Une valeur inhabituelle déclenche un avertissement. Une séance interrompue peut être reprise plus tard.",
+        "shot": "Écran de mesure sur téléphone : athlète suivant et champs des essais"
+      },
+      "club": {
+        "title": "Le club voit toute l’équipe",
+        "body": "Combien d’athlètes par tranche d’âge, quels tests réalisés, quels changements entre deux séances ? Le rapport du club le résume sans nommer les athlètes. L’administrateur invite aussi les entraîneurs et les parents depuis cet espace.",
+        "shot": "Rapport du club : nombre d’athlètes par tranche d’âge et par sexe, séances de tests"
+      },
+      "parent": {
+        "title": "Les parents lisent le rapport de leur enfant dans leur langue",
+        "body": "Les activités que l’enfant aime figurent à côté des groupes de sports dont ses caractéristiques physiques se rapprochent. Les résultats sont décrits par la plage des enfants du même âge, sans note ni étiquette. Le rapport existe en sept langues et en PDF.",
+        "shot": "Rapport pour les parents sur téléphone : activités appréciées et groupes de sports proches"
+      }
+    },
+    "stepsTitle": "Du terrain au rapport en quatre étapes",
+    "steps": {
+      "choose": {
+        "title": "Choisissez les tests",
+        "body": "Sélectionnez tests et athlètes dans le catalogue. Chaque test a son protocole et son illustration."
+      },
+      "measure": {
+        "title": "Mesurez sur le terrain",
+        "body": "Saisissez les valeurs athlète par athlète. Le brouillon s’enregistre tout seul."
+      },
+      "compare": {
+        "title": "Comparez au même âge",
+        "body": "Pour les tests qui ont une norme, la valeur est située selon l’âge et le sexe."
+      },
+      "share": {
+        "title": "Partagez le rapport",
+        "body": "Un rapport distinct pour l’entraîneur, les parents et le club, à l’écran ou en PDF."
+      }
+    },
+    "principlesTitle": "Les règles que doit suivre un système qui travaille avec des enfants",
+    "principles": {
+      "noRanking": {
+        "title": "Les jeunes enfants ne sont pas classés",
+        "body": "Avant 11 ans, il n’y a ni classement dans le groupe ni étiquette « meilleur » ou « moins bon »."
+      },
+      "noNames": {
+        "title": "Les parents ne voient que leur enfant",
+        "body": "Un rapport pour les parents ne contient jamais le nom ou les valeurs d’un autre enfant."
+      },
+      "notDecision": {
+        "title": "Le rapport ne décide pas",
+        "body": "Les résultats ouvrent la discussion avec l’entraîneur et la famille ; ils ne sont ni un choix de sport ni une décision de sélection."
+      },
+      "sources": {
+        "title": "Chaque norme a une source indiquée",
+        "body": "Les comparaisons reposent sur des recherches publiées. Si un test n’a pas de norme, nous le disons."
+      },
+      "isolation": {
+        "title": "Les données de chaque club sont séparées",
+        "body": "Un club ne voit pas les athlètes d’un autre club. La comparaison entre clubs n’utilise que les valeurs globales des clubs qui ont donné leur accord."
+      }
+    },
+    "closingTitle": "Vous avez un compte ? Commencez",
+    "closingBody": "Les nouveaux comptes sont ouverts sur invitation de l’administrateur du club. Si vous avez été invité, utilisez le lien reçu."
   }
 }

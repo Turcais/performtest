@@ -158,3 +158,17 @@ def test_file_with_catalogue_round_trips(root, fmt):
     assert (r.json()["changes"], r.json()["problems"], r.json()["unknown"]) == ([], [], 0)
     assert KEY.encode() not in root.get(f"{T}/export", params={"locale": "tr", "format": "json"}).content
     assert entry(root, KEY, "ru", "catalog")["status"] == "unreviewed"
+
+
+def test_landing_norm_copy_matches_engine():
+    """Tanıtım sayfasındaki örnek (web, jump-norm.json) motordaki yayımlanmış normun birebir kopyasıdır."""
+    import json
+    from pathlib import Path
+
+    from veri.normlar_yas import NORMATIF_YAS
+
+    path = Path(__file__).resolve().parents[3] / "apps/web/src/components/landing/jump-norm.json"
+    ages = NORMATIF_YAS["Durarak Uzun Atlama › Deneme 1 (cm)"]["yaslar"]
+    assert json.loads(path.read_text("utf-8")) == [
+        {"age": a, "girl": [ages[a]["Kadın"][p] for p in ("P5", "P50", "P95")],
+         "boy": [ages[a]["Erkek"][p] for p in ("P5", "P50", "P95")]} for a in sorted(ages)]

@@ -1794,7 +1794,8 @@
       "r_club": "Vereinsbericht",
       "studies": "Studien",
       "interest": "Interessenfragebogen",
-      "swft": "SWFT-Eingabe"
+      "swft": "SWFT-Eingabe",
+      "landing": "Startseite"
     },
     "areaCatalog": "Testkatalog",
     "catalogHint": "Testnamen, Protokolle und Beschriftungen der Zeichnungen. Der türkische Text wird auf der Seite „Katalog und Normen“ geändert; die Übersetzung einer geänderten Zeile gilt dann als fehlend, und bis zur Übersetzung erscheint Türkisch. Quellenangaben bleiben in der Originalsprache.",
@@ -2118,5 +2119,85 @@
       "I2-YUZ3": "Lange ohne Pause von einem Beckenende zum anderen schwimmen",
       "I2-YUZ4": "Nach kräftigem Abstoß von der Wand oder einem Sprung schnell durchs Wasser gleiten"
     }
+  },
+  "landing": {
+    "pageTitle": "{name}: Athletentests, altersbezogener Normvergleich und Berichte",
+    "metaDescription": "Leistungsmessung für Vereine: Erfassung auf dem Platz, Vergleich mit veröffentlichten Normwerten nach Alter und Geschlecht, Berichte für Trainer und Eltern.",
+    "whatIs": "Was ist {name}?",
+    "headline": "Dasselbe Ergebnis bedeutet in jedem Alter etwas anderes.",
+    "intro": "Mit {name} erfassen Sportvereine ihre Tests direkt auf dem Platz, vergleichen die Ergebnisse mit veröffentlichten Normwerten nach Alter und Geschlecht und erstellen eigene Berichte für Trainer, Eltern und Verein.",
+    "explorer": {
+      "chartLabel": "Standweitsprung nach Alter: Bereich der Gleichaltrigen und gewählter Wert",
+      "sex": "Geschlecht",
+      "girl": "Mädchen",
+      "boy": "Junge",
+      "age": "Alter",
+      "distance": "Standweitsprung",
+      "result": "Die meisten {sex, select, girl {Mädchen} other {Jungen}} im Alter von {age} Jahren springen {low}–{high} cm. {value} cm liegen {pos, select, below {unter diesem} above {über diesem} other {in diesem}} Bereich.",
+      "source": "Ändern Sie das Alter, und dieselbe Weite liegt an einer anderen Stelle. Die Fläche umfasst etwa 90 von 100 Gleichaltrigen (5.–95. Perzentil). Quelle: Tomkinson et al., 2023, British Journal of Sports Medicine.",
+      "value": "{value} cm"
+    },
+    "audienceTitle": "Trainer, Verein und Eltern sehen dieselbe Messung aus ihrer Sicht",
+    "audience": {
+      "coach": {
+        "title": "Der Trainer erfasst auf dem Platz mit dem Handy",
+        "body": "Die App zeigt den nächsten Athleten und Versuch; der Trainer gibt den Wert ein und geht weiter. Bei ungewöhnlichen Werten warnt sie. Ein unterbrochener Testtermin lässt sich später fortsetzen.",
+        "shot": "Messansicht auf dem Handy: nächster Athlet und Felder für die Versuche"
+      },
+      "club": {
+        "title": "Der Verein sieht das ganze Team",
+        "body": "Wie viele Athleten gibt es je Altersgruppe, welche Tests wurden durchgeführt, was hat sich zwischen zwei Terminen verändert? Der Vereinsbericht fasst das ohne Namen zusammen. Hier werden auch Trainer und Eltern eingeladen.",
+        "shot": "Vereinsbericht: Anzahl der Athleten nach Altersgruppe und Geschlecht, Testtermine"
+      },
+      "parent": {
+        "title": "Eltern lesen den Bericht ihres Kindes in ihrer Sprache",
+        "body": "Die Aktivitäten, die das Kind mag, stehen neben den Sportgruppen, denen seine körperlichen Merkmale ähneln. Ergebnisse werden über den Bereich der Gleichaltrigen beschrieben, nicht mit Punkten oder Etiketten. Der Bericht ist in sieben Sprachen und als PDF verfügbar.",
+        "shot": "Elternbericht auf dem Handy: beliebte Aktivitäten und ähnliche Sportgruppen"
+      }
+    },
+    "stepsTitle": "In vier Schritten vom Platz zum Bericht",
+    "steps": {
+      "choose": {
+        "title": "Tests auswählen",
+        "body": "Wählen Sie Tests und Athleten aus dem Katalog. Zu jedem Test gehören Protokoll und Abbildung."
+      },
+      "measure": {
+        "title": "Auf dem Platz messen",
+        "body": "Geben Sie die Werte der Reihe nach ein. Der Entwurf wird automatisch gespeichert."
+      },
+      "compare": {
+        "title": "Mit Gleichaltrigen vergleichen",
+        "body": "Bei Tests mit Normwerten wird der Wert nach Alter und Geschlecht eingeordnet."
+      },
+      "share": {
+        "title": "Bericht teilen",
+        "body": "Eigene Berichte für Trainer, Eltern und Verein, am Bildschirm oder als PDF."
+      }
+    },
+    "principlesTitle": "Regeln für ein System, das mit Kindern arbeitet",
+    "principles": {
+      "noRanking": {
+        "title": "Junge Kinder werden nicht gereiht",
+        "body": "Unter 11 Jahren gibt es keine Rangfolge in der Gruppe und kein Etikett „besser“ oder „schlechter“."
+      },
+      "noNames": {
+        "title": "Eltern sehen nur ihr eigenes Kind",
+        "body": "Ein Elternbericht enthält nie Namen oder Werte eines anderen Kindes."
+      },
+      "notDecision": {
+        "title": "Der Bericht entscheidet nicht",
+        "body": "Ergebnisse eröffnen das Gespräch mit Trainer und Familie; sie sind keine Sportartwahl und keine Auswahlentscheidung."
+      },
+      "sources": {
+        "title": "Jeder Normwert hat eine genannte Quelle",
+        "body": "Vergleiche beruhen auf veröffentlichter Forschung. Fehlt ein Normwert, sagen wir das."
+      },
+      "isolation": {
+        "title": "Die Daten jedes Vereins sind getrennt",
+        "body": "Ein Verein sieht die Athleten anderer Vereine nicht. Der vereinsübergreifende Vergleich nutzt nur zusammengefasste Werte von Vereinen, die zugestimmt haben."
+      }
+    },
+    "closingTitle": "Sie haben ein Konto? Legen Sie los",
+    "closingBody": "Neue Konten werden auf Einladung des Vereinsadministrators eröffnet. Wenn Sie eingeladen wurden, nutzen Sie den erhaltenen Link."
   }
 }

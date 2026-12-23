@@ -8,8 +8,9 @@ import { LocaleSwitcher } from "@/components/shell/locale-switcher";
 import { BrandMark, BrandName, Logo } from "@/components/shell/logo";
 import { ServiceDown } from "@/components/shell/service-down";
 import { ThemeToggle } from "@/components/shell/theme-toggle";
-import { redirect } from "@/i18n/navigation";
+import { Link, redirect } from "@/i18n/navigation";
 import { getSession } from "@/lib/api-server";
+import { getBrand } from "@/lib/brand";
 import { readTheme } from "@/lib/theme";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -22,7 +23,7 @@ export default async function LoginPage() {
   const { user, down } = await getSession();
   if (user) return redirect({ href: "/", locale });
   const t = await getTranslations();
-  const theme = await readTheme();
+  const [theme, brand] = await Promise.all([readTheme(), getBrand()]);
 
   return (
     <div className="grid min-h-dvh lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]">
@@ -80,6 +81,11 @@ export default async function LoginPage() {
                 <LoginForm />
               </Suspense>
             )}
+            <p className="mt-8 text-center">
+              <Link href="/welcome" className="inline-flex min-h-11 items-center text-sm font-medium text-primary underline-offset-4 hover:underline">
+                {t("landing.whatIs", { name: brand.org_name || "Performetre" })}
+              </Link>
+            </p>
           </div>
         </main>
         <footer className="px-4 pb-6 text-center text-xs text-subtle lg:hidden">

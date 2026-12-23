@@ -1794,7 +1794,8 @@
       "r_club": "Informe del club",
       "studies": "Estudios",
       "interest": "Cuestionario de intereses",
-      "swft": "Entrada SWFT"
+      "swft": "Entrada SWFT",
+      "landing": "Página de presentación"
     },
     "areaCatalog": "Catálogo de pruebas",
     "catalogHint": "Nombres de pruebas, protocolos y rótulos de los dibujos. El texto turco se cambia en la página «Catálogo y normas»; la traducción de una línea modificada pasa a considerarse pendiente y se muestra el turco hasta traducirla. Las referencias quedan en su idioma original.",
@@ -2118,5 +2119,85 @@
       "I2-YUZ3": "Nadar mucho rato sin parar de un extremo a otro de la piscina",
       "I2-YUZ4": "Avanzar rápido en el agua tras un fuerte impulso en la pared o un salto"
     }
+  },
+  "landing": {
+    "pageTitle": "{name}: pruebas a deportistas, comparación con normas por edad e informes",
+    "metaDescription": "Medición del rendimiento para clubes: registro en el campo, comparación con normas publicadas por edad y sexo, e informes para entrenadores y familias.",
+    "whatIs": "¿Qué es {name}?",
+    "headline": "Un mismo resultado significa algo distinto a cada edad.",
+    "intro": "Con {name}, los clubes deportivos registran sus pruebas en el campo, comparan los resultados con normas publicadas por edad y sexo, y preparan informes distintos para el entrenador, la familia y el club.",
+    "explorer": {
+      "chartLabel": "Salto de longitud sin carrera por edad: rango de su misma edad y valor elegido",
+      "sex": "Sexo",
+      "girl": "Niña",
+      "boy": "Niño",
+      "age": "Edad",
+      "distance": "Salto de longitud sin carrera",
+      "result": "La mayoría de {sex, select, girl {las chicas} other {los chicos}} de {age} años salta {low}–{high} cm. {value} cm está {pos, select, below {por debajo de} above {por encima de} other {dentro de}} ese rango.",
+      "source": "Cambie la edad y la misma distancia caerá en otro lugar. La zona sombreada abarca a unos 90 de cada 100 de su misma edad (percentiles 5–95). Fuente: Tomkinson et al., 2023, British Journal of Sports Medicine.",
+      "value": "{value} cm"
+    },
+    "audienceTitle": "El entrenador, el club y la familia ven la misma medición, cada uno desde su lado",
+    "audience": {
+      "coach": {
+        "title": "El entrenador registra en el campo, desde el móvil",
+        "body": "La aplicación muestra el siguiente deportista e intento; el entrenador anota el valor y continúa. Si el valor es inusual, avisa. Una sesión a medias se puede retomar después.",
+        "shot": "Pantalla de medición en el móvil: siguiente deportista y campos de los intentos"
+      },
+      "club": {
+        "title": "El club ve a todo el equipo",
+        "body": "¿Cuántos deportistas hay por franja de edad, qué pruebas se hicieron, qué cambió entre dos sesiones? El informe del club lo resume sin nombrar a nadie. El administrador también invita desde aquí a entrenadores y familias.",
+        "shot": "Informe del club: número de deportistas por franja de edad y sexo, y sesiones"
+      },
+      "parent": {
+        "title": "La familia lee el informe en su idioma",
+        "body": "Las actividades que le gustan al niño o la niña aparecen junto a los grupos deportivos a los que se parecen sus rasgos físicos. Los resultados se explican con el rango de su misma edad, sin notas ni etiquetas. El informe está en siete idiomas y en PDF.",
+        "shot": "Informe para la familia en el móvil: actividades preferidas y grupos deportivos afines"
+      }
+    },
+    "stepsTitle": "Del campo al informe en cuatro pasos",
+    "steps": {
+      "choose": {
+        "title": "Elija las pruebas",
+        "body": "Seleccione pruebas y deportistas del catálogo. Cada prueba incluye su protocolo e ilustración."
+      },
+      "measure": {
+        "title": "Mida en el campo",
+        "body": "Introduzca los valores deportista a deportista. El borrador se guarda solo."
+      },
+      "compare": {
+        "title": "Compare con su misma edad",
+        "body": "En las pruebas con norma, el valor se sitúa según la edad y el sexo."
+      },
+      "share": {
+        "title": "Comparta el informe",
+        "body": "Informes distintos para entrenador, familia y club, en pantalla o en PDF."
+      }
+    },
+    "principlesTitle": "Las reglas que debe cumplir un sistema que trabaja con menores",
+    "principles": {
+      "noRanking": {
+        "title": "No se clasifica a los más pequeños",
+        "body": "Por debajo de los 11 años no hay clasificación en el grupo ni etiquetas de «mejor» o «peor»."
+      },
+      "noNames": {
+        "title": "La familia solo ve a su hijo o hija",
+        "body": "El informe para la familia nunca incluye el nombre ni los valores de otro menor."
+      },
+      "notDecision": {
+        "title": "El informe no decide",
+        "body": "Los resultados abren la conversación con el entrenador y la familia; no son una elección de deporte ni una decisión de selección."
+      },
+      "sources": {
+        "title": "Cada norma indica su fuente",
+        "body": "Las comparaciones se basan en investigaciones publicadas. Si una prueba no tiene norma, lo decimos."
+      },
+      "isolation": {
+        "title": "Los datos de cada club están separados",
+        "body": "Un club no puede ver a los deportistas de otro. La comparación entre clubes usa solo valores agregados de los clubes que han dado su consentimiento."
+      }
+    },
+    "closingTitle": "¿Tiene cuenta? Empiece ahora",
+    "closingBody": "Las cuentas nuevas se abren por invitación del administrador del club. Si le han invitado, use el enlace recibido."
   }
 }
