@@ -7,7 +7,7 @@ import secrets
 
 from starlette.middleware.base import BaseHTTPMiddleware, RequestResponseEndpoint
 from starlette.requests import Request
-from starlette.responses import Response
+from starlette.responses import JSONResponse, Response
 
 from .config import get_settings
 
@@ -43,7 +43,13 @@ class RequestContextMiddleware(BaseHTTPMiddleware):
         request.state.client_ip = client_ip(request)
         request.state.user_agent = request.headers.get("user-agent", "")[:400]
 
-        response = await call_next(request)
+        if b"%00" in request.scope.get("query_string", b"") or "\x00" in request.url.path or "%00" in request.url.path:
+            # NUL hiçbir geçerli istekte olmaz; akışla yanıt veren uçlar dahil hepsi için burada reddedilir.
+            response: Response = JSONResponse({"error": {
+                "code": "common.validation", "message": "Validation failed", "details": {"fields": []},
+                "request_id": request.state.request_id}}, status_code=422)
+        else:
+            response = await call_next(request)
 
         h = response.headers
         h["X-Request-ID"] = request.state.request_id

@@ -48,6 +48,8 @@ from ..security.tokens import hash_token
 
 router = APIRouter(prefix="/api/v1/auth", tags=["auth"])
 
+ATTEMPT_KEEP_DAYS = 30
+
 
 def me_out(db, user: User) -> MeOut:
     return MeOut(
@@ -75,6 +77,14 @@ def principal_me(db, principal: Principal) -> MeOut:
     return out
 
 
+def _serialize_attempts(db, email: str) -> None:
+    """
+    Aynı hesaba eşzamanlı denemeleri sıraya koyar (işlem sonuna kadar): yoksa paralel istekler, hiçbiri henüz
+    kaydedilmemişken sayılır ve kilit aşılırdı.
+    """
+    db.execute(select(func.pg_advisory_xact_lock(func.hashtextextended("login:" + email, 0))))
+
+
 def _recent_failures(db, *, email: str | None = None, ip: str | None = None) -> int:
     settings = get_settings()
     since = utcnow() - timedelta(minutes=settings.login_window_minutes)
@@ -95,10 +105,12 @@ def login(body: LoginIn, request: Request, response: Response, db: DB) -> LoginO
         {"retry_after_minutes": settings.login_window_minutes},
         headers={"Retry-After": str(settings.login_window_minutes * 60)},
     )
+    _serialize_attempts(db, body.email)
     # Sınır hem hesap hem IP başına: dağıtık parola denemesi de yavaşlar.
     if _recent_failures(db, email=body.email) >= settings.login_max_failures_per_account or (
         ip and _recent_failures(db, ip=ip) >= settings.login_max_failures_per_ip
     ):
+        db.rollback()  # kilidi ve bağlantıyı bırak: aşağıdaki kayıt ayrı bağlantı açar
         audit.record_independent(request, "auth.login", outcome="denied", actor_email=body.email, details={"reason": "locked"})
         raise locked_error
 
@@ -131,6 +143,9 @@ def login(body: LoginIn, request: Request, response: Response, db: DB) -> LoginO
         user.password_hash = hash_password(body.password)
     user.last_login_at = utcnow()
     db.add(LoginAttempt(email=body.email, ip=ip, succeeded=True))
+    # Kilit için gereği kalmamış denemeler (e-posta ve IP içerir) ve süresi dolmuş oturumlar birikmesin.
+    db.execute(delete(LoginAttempt).where(LoginAttempt.created_at < utcnow() - timedelta(days=ATTEMPT_KEEP_DAYS)))
+    db.execute(delete(AuthSession).where(AuthSession.expires_at < utcnow()))
     token = create_session(db, request, user, body.client)
     audit.record(db, request, "auth.login", actor_id=user.id, actor_email=user.email, details={"client": body.client, "mfa": second})
     db.commit()
@@ -183,12 +198,7 @@ def update_me(body: MeUpdateIn, request: Request, principal: CurrentPrincipal, d
 
 @router.post("/password", status_code=status.HTTP_204_NO_CONTENT)
 def change_password(body: PasswordChangeIn, request: Request, principal: CurrentPrincipal, db: DB) -> Response:
-    user = db.get(User, principal.id)
-    assert user is not None
-    if not verify_password(body.current_password, user.password_hash):
-        audit.record_independent(request, "auth.password_change", outcome="failure", actor_id=user.id,
-                                 actor_email=user.email, details={"reason": "bad_current"})
-        raise ApiError(400, "auth.current_password_wrong", "Current password is incorrect")
+    user = _reauth(db, request, principal, body.current_password, "auth.password_change")
     if body.new_password == body.current_password:
         raise ApiError(422, "common.validation", "Validation failed", {"fields": [{"field": "new_password", "type": "password.same_as_old"}]})
     problems = password_problems(body.new_password, email=user.email, full_name=user.full_name)
@@ -212,6 +222,7 @@ def _reauth(db, request: Request, principal: CurrentPrincipal, password: str, ac
     """Güvenlik ayarı değişmeden önce parola yeniden istenir (açık kalmış oturum tek başına yetmez)."""
     user = db.get(User, principal.id)
     assert user is not None
+    _serialize_attempts(db, user.email)
     if _recent_failures(db, email=user.email) >= get_settings().login_max_failures_per_account:
         raise ApiError(429, "auth.locked", "Too many failed attempts",
                        {"retry_after_minutes": get_settings().login_window_minutes})

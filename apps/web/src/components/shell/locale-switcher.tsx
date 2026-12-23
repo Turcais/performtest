@@ -32,7 +32,7 @@ export function LocaleSwitcher({ persist = false, showLabel = false }: { persist
   return (
     <Dropdown>
       <DropdownTrigger asChild>
-        <Button variant="ghost" size={showLabel ? "md" : "icon"} aria-label={t("language")} loading={pending}>
+        <Button variant="ghost" size={showLabel ? "md" : "icon"} aria-label={showLabel ? `${t("language")}: ${localeInfo[locale].nativeName}` : t("language")} loading={pending}>
           {pending ? null : <Languages aria-hidden="true" />}
           {showLabel ? <span>{localeInfo[locale].nativeName}</span> : null}
         </Button>

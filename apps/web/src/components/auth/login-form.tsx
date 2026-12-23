@@ -1,13 +1,14 @@
 "use client";
 
 import { ApiError } from "@performetre/api-client";
-import { CircleAlert, CircleCheck, Eye, EyeOff, LockKeyhole } from "lucide-react";
+import { CircleAlert, CircleCheck, LockKeyhole } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 import { api } from "@/lib/api-browser";
 import { errorKey } from "@/lib/errors";
 
@@ -22,7 +23,6 @@ export function LoginForm() {
   const params = useSearchParams();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [show, setShow] = useState(false);
   const [busy, setBusy] = useState(false);
   // Parola doğrulandı, ikinci adım bekleniyor.
   const [needCode, setNeedCode] = useState(false);
@@ -111,27 +111,13 @@ export function LoginForm() {
       </Field>
 
       <Field label={t("auth.password")} required>
-        <div className="relative">
-          <Input
-            type={show ? "text" : "password"}
-            name="password"
-            autoComplete="current-password"
-            dir="ltr"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            className="pe-12"
-            required
-          />
-          <button
-            type="button"
-            onClick={() => setShow((s) => !s)}
-            className="absolute inset-y-0 end-0 flex w-11 items-center justify-center rounded-e-md text-subtle hover:text-fg"
-            aria-label={show ? t("auth.hidePassword") : t("auth.showPassword")}
-            aria-pressed={show}
-          >
-            {show ? <EyeOff className="size-[1.125rem]" aria-hidden="true" /> : <Eye className="size-[1.125rem]" aria-hidden="true" />}
-          </button>
-        </div>
+        <PasswordInput
+          name="password"
+          autoComplete="current-password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          required
+        />
       </Field>
 
       <Button type="submit" size="lg" loading={busy} disabled={!email || !password} className="mt-1 w-full">

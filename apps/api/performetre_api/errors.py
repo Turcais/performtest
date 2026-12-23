@@ -16,7 +16,7 @@ from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from psycopg.errors import ReadOnlySqlTransaction
-from sqlalchemy.exc import InternalError
+from sqlalchemy.exc import DataError, InternalError
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 log = logging.getLogger("performetre.errors")
@@ -83,6 +83,13 @@ def install_error_handlers(app: FastAPI) -> None:
         if isinstance(exc.orig, ReadOnlySqlTransaction):  # kimliğe bürünmüşken yazma denemesi
             return JSONResponse(_body(request, "auth.impersonation_read_only", "Read-only while impersonating"), status_code=403)
         return await _unhandled(request, exc)
+
+    @app.exception_handler(DataError)
+    async def _bad_data(request: Request, exc: DataError) -> JSONResponse:
+        """Veritabanının saklayamayacağı değer (NUL karakteri, sınır dışı sayı): istemcinin hatasıdır, 500 değil."""
+        log.warning("rejected by database: %s", type(exc.orig).__name__,
+                    extra={"request_id": getattr(request.state, "request_id", "")})
+        return JSONResponse(_body(request, "common.validation", "Validation failed", {"fields": []}), status_code=422)
 
     @app.exception_handler(Exception)
     async def _unhandled(request: Request, exc: Exception) -> JSONResponse:

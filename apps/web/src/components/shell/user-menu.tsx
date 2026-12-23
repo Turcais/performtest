@@ -42,10 +42,9 @@ export function UserMenu() {
     <Dropdown>
       <DropdownTrigger
         className="flex min-h-11 items-center gap-2.5 rounded-lg px-1.5 text-start hover:bg-sunken sm:pe-2.5"
-        aria-label={t("common.settings")}
       >
         <Avatar name={user.full_name} />
-        <span className="hidden min-w-0 flex-col leading-tight md:flex">
+        <span className="flex min-w-0 flex-col leading-tight max-md:sr-only">
           <span className="max-w-40 truncate text-sm font-medium text-fg">{user.full_name}</span>
           <span className="max-w-52 truncate text-xs text-muted">{roleSummary(t, user)}</span>
         </span>

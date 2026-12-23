@@ -108,6 +108,7 @@
     "contains_email": "Das Passwort darf Ihre E-Mail-Adresse nicht enthalten.",
     "contains_name": "Das Passwort darf Ihren Namen nicht enthalten.",
     "too_simple": "Das Passwort ist zu einfach; verwenden Sie vielfältigere Zeichen.",
+    "too_common": "Dieses Passwort ist sehr verbreitet und leicht zu erraten; wählen Sie ein anderes.",
     "same_as_old": "Das neue Passwort darf nicht mit dem alten übereinstimmen."
   },
   "dashboard": {

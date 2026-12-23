@@ -222,7 +222,7 @@ def _assert_no_turkish(html: str, locale: str, names: set[str]):
     for node in _text_nodes(html):
         assert "{" not in node and "}" not in node, (locale, node)
         text = node
-        for n in names:
+        for n in sorted(names, key=len, reverse=True):  # önce uzunlar: "B" "Barış"ı bozmasın
             text = text.replace(n, "")
         # Kaynakça ve serbest yazılmış branş çevrilmez
         if not re.search(r"\(\d{4}\)|Güreş \(Serbest\)", text):

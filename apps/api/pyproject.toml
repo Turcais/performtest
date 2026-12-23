@@ -32,6 +32,9 @@ dev = ["pytest>=8", "httpx>=0.27"]
 [tool.setuptools.packages.find]
 include = ["performetre_api*"]
 
+[tool.setuptools.package-data]
+performetre_api = ["security/*.txt"]
+
 [build-system]
 requires = ["setuptools>=69"]
 build-backend = "setuptools.build_meta"

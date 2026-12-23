@@ -108,6 +108,7 @@
     "contains_email": "Parola e-posta adresinizi içermemeli.",
     "contains_name": "Parola adınızı içermemeli.",
     "too_simple": "Parola çok basit; daha çeşitli karakterler kullanın.",
+    "too_common": "Bu parola çok yaygın kullanılıyor ve kolayca tahmin edilir; başka bir parola seçin.",
     "same_as_old": "Yeni parola eskisiyle aynı olamaz."
   },
   "dashboard": {

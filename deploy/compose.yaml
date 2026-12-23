@@ -12,8 +12,14 @@
 # Caddy'nin yazdığı X-Forwarded-For'dan okunur; iç servislere dışarıdan ulaşılabilseydi bu başlık taklit edilebilirdi.
 name: performetre
 
+# Günlükler diski doldurmasın: hizmet başına en çok 5 × 10 MB.
+x-logging: &logging
+  driver: json-file
+  options: {max-size: "10m", max-file: "5"}
+
 services:
   db:
+    logging: *logging
     image: postgres:16-alpine
     restart: unless-stopped
     environment:
@@ -36,6 +42,7 @@ services:
 
   # Tek seferlik: göçleri tablo sahibi rolle uygular ve çıkar. API ancak bu başarıyla bitince başlar.
   migrate:
+    logging: *logging
     build:
       context: ..
       dockerfile: apps/api/Dockerfile
@@ -63,6 +70,7 @@ services:
     cap_drop: [ALL]
 
   api:
+    logging: *logging
     image: performetre-api:${PERFORMETRE_VERSION:-latest}
     restart: unless-stopped
     depends_on:
@@ -80,6 +88,7 @@ services:
 
   # Yeni hacim root'a ait açılır; yedek hizmeti root değildir. Tek seferlik.
   backup-init:
+    logging: *logging
     image: postgres:16-alpine
     restart: "no"
     entrypoint: ["/bin/sh", "-c", "chown postgres:postgres /backups && chmod 0755 /backups"]
@@ -89,6 +98,7 @@ services:
 
   # Günlük ve istenen yedek (Sistem → Yedek). Dosyalar `backups` hacmindedir: sunucu dışına ayrıca kopyalayın.
   backup:
+    logging: *logging
     image: postgres:16-alpine
     restart: unless-stopped
     depends_on:
@@ -114,6 +124,7 @@ services:
 
   # Yalnız elle: docker compose run --rm restore <dosya> [--swap]  (adımlar backup/restore.sh başında)
   restore:
+    logging: *logging
     image: postgres:16-alpine
     profiles: [tools]
     user: postgres
@@ -133,6 +144,7 @@ services:
     cap_drop: [ALL]
 
   web:
+    logging: *logging
     build:
       context: ..
       dockerfile: apps/web/Dockerfile
@@ -150,6 +162,7 @@ services:
     cap_drop: [ALL]
 
   caddy:
+    logging: *logging
     image: caddy:2-alpine
     restart: unless-stopped
     depends_on:

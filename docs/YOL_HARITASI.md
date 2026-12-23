@@ -233,6 +233,8 @@ Kapsamın tamamı:
 - **Güvenlik testleri**: OWASP ASVS 4.0 Düzey 2 kontrol listesi; otomatik testler (yetki matrisi × uç nokta, IDOR, CSRF, oturum sabitleme, kaba kuvvet, XSS/SVG enjeksiyonu, toplu atama, dosya yükleme); OWASP ZAP taraması; bağımlılık taraması (`pip-audit`, `pnpm audit`); gizli anahtar taraması; konteyner taraması.
 - Yük testi (saha oturumu eşzamanlı 50 antrenör), Lighthouse ≥ 95 erişilebilirlik, WCAG 2.2 AA denetimi, Arapça RTL görsel denetimi.
 - Yedekten geri yükleme tatbikatı, kurulum ve işletim belgesi, sürüm notları.
+- **Durum (23 Aralık 2026): sunucusuz yapılabilen bölüm tamam** (586 API testi). Bulgular, düzeltmeler ve kabul edilen riskler `docs/GUVENLIK.md`; kurulum ve işletim `docs/KURULUM_VE_ISLETIM.md`; sürüm notları `docs/SURUM_NOTLARI.md`; yük testi `araclar/yuk_testi.py`.
+- **Kalan (sunucu, alan adı ve SMTP bilgisi gelince)**: gerçek kurulum + Caddy/HTTPS denetimi, gerçek e-posta denemesi, ZAP ve imaj taraması, kapı taraması. Karar bekleyen: SWFT indeksinin ölçeği (4f).
 
 ### Faz 7 — Mobil (React Native / Expo)
 - `apps/mobile`: saha modu öncelikli; `packages/i18n`, `packages/tokens`, `packages/api-client` aynen kullanılır; bearer oturum, güvenli depolama (Keychain/Keystore), çevrimdışı kuyruk.
@@ -285,6 +287,6 @@ docker compose run --rm api python -m performetre_api.cli create-superadmin --em
   docker compose run --rm restore <dosya adı> --swap
   docker compose up -d
   ```
-  Betik, yedekten sonra kişisel verisi silinmiş kişileri "DİKKAT" ile listeler: bunları yeniden silin. Yerel PostgreSQL'de denendi; Docker yığınında ilk kurulumda bir kez deneyin.
+  Betik, yedekten sonra kişisel verisi silinmiş kişileri "DİKKAT" ile listeler: bunları yeniden silin. Docker yığınında denendi (Faz 6); üç ayda bir yineleyin.
 - **4e'den önceki kurulumu yükseltme**: `.env`'e `PERFORMETRE_DB_BACKUP_PASSWORD` ekleyin → `docker compose up -d db` → `docker compose exec db sh /docker-entrypoint-initdb.d/10-roles.sh` → `docker compose up -d --build`.
 - **E-posta**: *Sistem → E-posta*'ya sağlayıcınızın SMTP bilgilerini girin, kaydedin, "Deneme gönder". Gönderen alan adının SPF/DKIM kaydı yoksa davetler istenmeyen klasörüne düşebilir.

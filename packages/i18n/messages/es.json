@@ -108,6 +108,7 @@
     "contains_email": "La contraseña no debe contener su correo electrónico.",
     "contains_name": "La contraseña no debe contener su nombre.",
     "too_simple": "La contraseña es demasiado sencilla; utilice caracteres más variados.",
+    "too_common": "Esta contraseña es muy común y fácil de adivinar; elija otra.",
     "same_as_old": "La nueva contraseña no puede ser igual a la anterior."
   },
   "dashboard": {

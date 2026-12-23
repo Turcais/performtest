@@ -9,22 +9,12 @@ const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 const API_INTERNAL_URL = process.env.PERFORMETRE_API_INTERNAL_URL ?? "http://127.0.0.1:8000";
 const isDev = process.env.NODE_ENV !== "production";
 
-const csp = [
-  "default-src 'self'",
-  // Next.js satır içi başlatma betikleri için 'unsafe-inline' gerekir (nonce tabanlı CSP Faz 6'da).
-  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
-  "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob:",
-  "font-src 'self' data:",
-  `connect-src 'self'${isDev ? " ws:" : ""}`,
-  "frame-ancestors 'none'",
-  "base-uri 'self'",
-  "form-action 'self'",
-  "object-src 'none'",
-].join("; ");
+// Sayfaların CSP'si istek başına nonce ile `src/proxy.ts`'te verilir. Vekilin dışında kalan yollar (noktalı adresler:
+// statik dosyalar, bulunamayan dosya sayfası) için betiğe hiç izin vermeyen sabit politika.
+const STATIC_CSP = "default-src 'self'; script-src 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; "
+  + "font-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; object-src 'none'";
 
 const securityHeaders = [
-  { key: "Content-Security-Policy", value: csp },
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "X-Frame-Options", value: "DENY" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
@@ -47,7 +37,10 @@ const config: NextConfig = {
   reactStrictMode: true,
   transpilePackages: ["@performetre/api-client", "@performetre/i18n", "@performetre/tokens"],
   async headers() {
-    return [{ source: "/:path*", headers: securityHeaders }];
+    return [
+      { source: "/:path*", headers: securityHeaders },
+      { source: "/:file(.*\\..*)", headers: [{ key: "Content-Security-Policy", value: STATIC_CSP }] },
+    ];
   },
   async rewrites() {
     return [{ source: "/api/:path*", destination: `${API_INTERNAL_URL}/api/:path*` }];

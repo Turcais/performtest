@@ -3,6 +3,8 @@
  * 1) Dil öneki (/tr, /en, … /ar) — next-intl.
  * 2) Oturum çerezi yoksa giriş sayfasına yönlendirme (yalnız kullanıcı deneyimi;
  *    asıl doğrulama sunucu düzeninde API'ye sorularak yapılır).
+ * 3) İçerik güvenliği politikası: betikler yalnız bu isteğe özel nonce ile çalışır. Next.js nonce'u istek
+ *    başlığındaki politikadan okur ve kendi betiklerine ekler; araya sokulan bir <script> çalışmaz.
  */
 import { isLocale } from "@performetre/i18n";
 import createMiddleware from "next-intl/middleware";
@@ -13,7 +15,33 @@ const intl = createMiddleware(routing);
 const PUBLIC_PATHS = new Set(["/login", "/invite"]);
 const SESSION_COOKIES = ["__Host-pf_session", "pf_session"];
 
+const isDev = process.env.NODE_ENV !== "production";
+
+function contentSecurityPolicy(nonce: string): string {
+  return [
+    "default-src 'self'",
+    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${isDev ? " 'unsafe-eval'" : ""}`,
+    // Grafik çubuklarının genişliği style özniteliğiyle verilir (yalnız sayı).
+    "style-src 'self' 'unsafe-inline'",
+    "img-src 'self' data: blob:",
+    "font-src 'self' data:",
+    `connect-src 'self'${isDev ? " ws:" : ""}`,
+    "frame-ancestors 'none'",
+    "base-uri 'none'",
+    "form-action 'self'",
+    "object-src 'none'",
+  ].join("; ");
+}
+
 export default function proxy(request: NextRequest) {
+  const csp = contentSecurityPolicy(btoa(crypto.randomUUID()));
+  request.headers.set("Content-Security-Policy", csp);
+  const response = route(request);
+  response.headers.set("Content-Security-Policy", csp);
+  return response;
+}
+
+function route(request: NextRequest): NextResponse {
   const response = intl(request);
   if (response.headers.get("location")) return response; // dil yönlendirmesi önce
 
