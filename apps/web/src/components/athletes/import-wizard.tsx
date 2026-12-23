@@ -2,7 +2,7 @@
 
 import { ApiError, type ImportField, type ImportPreview, type ImportTable } from "@performetre/api-client";
 import { useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, CircleAlert, CircleCheck, FileSpreadsheet, TriangleAlert, Upload } from "lucide-react";
+import { ArrowLeft, CircleAlert, CircleCheck, FileSpreadsheet, Lock, TriangleAlert, Upload } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 import { useRef, useState } from "react";
 import { Badge } from "@/components/ui/badge";
@@ -14,6 +14,7 @@ import { EmptyState, PageHeader } from "@/components/ui/misc";
 import { Table, TBody, TD, TH, THead, TR } from "@/components/ui/table";
 import { WithClub } from "@/components/work/common";
 import type { WorkClub } from "@/components/shell/club-context";
+import { useSessionUser } from "@/components/shell/session-context";
 import { Link } from "@/i18n/navigation";
 import { api } from "@/lib/api-browser";
 import { cn } from "@/lib/cn";
@@ -31,6 +32,9 @@ const MAX_BYTES = 2 * 1024 * 1024;
 type Step = "upload" | "mapping" | "preview" | "done";
 
 export function ImportWizardScreen() {
+  const t = useTranslations("errors");
+  const { features } = useSessionUser();
+  if (!features.athlete_import) return <Card><EmptyState icon={<Lock />} title={t("features_disabled")} /></Card>;
   return <WithClub>{(club) => <Wizard key={club.id} club={club} />}</WithClub>;
 }
 

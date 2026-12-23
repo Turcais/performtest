@@ -13,7 +13,7 @@ export type Area = TextItem["area"];
 
 /** Menüde de adı olan bölümler o adı kullanır; ötekilerin adı `textsAdmin.section.*`. */
 const FROM_NAV = new Set(["dashboard", "athletes", "sessions", "catalog", "results", "reports", "users", "clubs", "audit",
-  "settings", "corrections", "comparison", "team", "privacy", "catalogAdmin", "textsAdmin"]);
+  "settings", "corrections", "comparison", "team", "privacy", "catalogAdmin", "textsAdmin", "system"]);
 
 export function useSectionName() {
   const t = useTranslations();

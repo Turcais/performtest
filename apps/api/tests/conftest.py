@@ -61,7 +61,7 @@ def _schema() -> None:
 
 _owner_engine = create_engine(TEST_DB, connect_args={"options": "-c timezone=UTC"})
 
-ALL_TABLES = ("text_revisions, text_overrides, catalog_releases, catalog_draft, session_drafts, change_log, interest_surveys, test_results, test_sessions, studies, guardianships, athletes, "
+ALL_TABLES = ("system_settings, brand_logo, service_status, backup_runs, text_revisions, text_overrides, catalog_releases, catalog_draft, session_drafts, change_log, interest_surveys, test_results, test_sessions, studies, guardianships, athletes, "
               "audit_events, login_attempts, auth_sessions, recovery_codes, invitations, memberships, clubs, users")
 
 

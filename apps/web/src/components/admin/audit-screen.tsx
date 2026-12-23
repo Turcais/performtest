@@ -2,7 +2,7 @@
 
 import type { AuditEvent } from "@performetre/api-client";
 import { useInfiniteQuery } from "@tanstack/react-query";
-import { Ban, CircleCheck, CircleX, Download, ScrollText } from "lucide-react";
+import { Ban, CircleCheck, CircleX, Download, Eye, ScrollText } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
@@ -75,6 +75,7 @@ export function AuditScreen() {
             <option value="athletes.">{t("audit.actionAthletes")}</option>
             <option value="catalog.">{t("audit.actionCatalog")}</option>
             <option value="texts.">{t("nav.textsAdmin")}</option>
+            <option value="system.">{t("nav.system")}</option>
             <option value="report.">{t("audit.actionReport")}</option>
           </Select>
           <Select value={outcome} onChange={(e) => setOutcome(e.target.value)} aria-label={t("audit.filterOutcome")}>
@@ -119,6 +120,7 @@ export function AuditScreen() {
                   <TD>
                     <p className="font-medium">{label(e.action, e.outcome)}</p>
                     <p className="font-mono text-xs text-subtle" dir="ltr">{e.action}</p>
+                    {e.details.impersonating && !e.action.startsWith("admin.impersonate_") ? <p className="flex items-center gap-1 text-xs text-warning"><Eye className="size-3.5" aria-hidden="true" />{t("impersonation.audited")}</p> : null}
                   </TD>
                   <TD><Outcome value={e.outcome} /></TD>
                   <TD className="hidden font-mono text-xs text-muted lg:table-cell" dir="ltr">

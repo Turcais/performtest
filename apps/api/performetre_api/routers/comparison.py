@@ -42,6 +42,7 @@ from ..schemas import (
     CompareSessionsSelectionIn,
     Locale,
 )
+from ..settings_service import require_feature
 from ..text_service import catalog_translator
 from .reports import fresh_report_texts, negotiate
 
@@ -210,7 +211,8 @@ def _clubs_data(principal: Principal, clubs: list[Club]) -> dict[str, cmp.ClubDa
         scoped.close()
 
 
-@router.get("/clubs/{club_id}/comparison/clubs/options", response_model=CompareClubsOptionsOut)
+@router.get("/clubs/{club_id}/comparison/clubs/options", response_model=CompareClubsOptionsOut,
+            dependencies=[require_feature("club_comparison")])
 def clubs_options(club_id: uuid.UUID, request: Request, principal: CurrentPrincipal, db: DB) -> dict:
     club = _require_club_staff(request, principal, db, club_id)
     status, clubs = _participants(db, club)
@@ -229,7 +231,8 @@ def clubs_options(club_id: uuid.UUID, request: Request, principal: CurrentPrinci
     return base
 
 
-@router.post("/clubs/{club_id}/comparison/clubs", response_model=CompareClubsOut)
+@router.post("/clubs/{club_id}/comparison/clubs", response_model=CompareClubsOut,
+             dependencies=[require_feature("club_comparison")])
 def compare_clubs(club_id: uuid.UUID, body: CompareClubsIn, request: Request, principal: CurrentPrincipal,
                   db: DB) -> dict:
     """Yaş bandı × cinsiyet hücresinde n ve (n ≥ 10) ortalama; sıra bant → cinsiyet → kulüp (başarıya göre değil)."""

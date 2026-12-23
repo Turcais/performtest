@@ -486,19 +486,23 @@ class ParentReport:
         return "".join(p)
 
 
-def brand_html(locale: str = "tr") -> str:
-    """Rapor başlığındaki Performetre kimliği (işaret + ad + alt satır), raporun dilinde."""
+def brand_html(locale: str = "tr", org_name: str = "", logo: str | None = None) -> str:
+    """Rapor başlığındaki kimlik (işaret + ad + alt satır), raporun dilinde.
+
+    Kurum adı ve logosu (Sistem → Marka) verilmişse Performetre'nin yerine onlar yazılır. `logo`: data: URI.
+    """
     m = Messages(locale)
-    return (f'<div class="sp-kimlik">{BRAND_MARK}<div><b>{_e(m.t("brand.name"))}</b>'
+    mark = f'<img src="{_e(logo)}" alt="" style="height:44px;max-width:160px;object-fit:contain">' if logo else BRAND_MARK
+    return (f'<div class="sp-kimlik">{mark}<div><b>{_e(org_name or m.t("brand.name"))}</b>'
             f'<span>{_e(m.t("brand.tagline"))}</span></div></div>')
 
 
-def rebrand(html: str) -> str:
+def rebrand(html: str, brand: str | None = None) -> str:
     """Eski motorun raporlarındaki (antrenör, kulüp) "Ölçüt" kimliğini Performetre kimliğiyle değiştirir.
 
     Yalnız başlık bloğu değişir (eski `tema.kimlik_html()` çıktısı birebir aranır); içerik ve hesap aynıdır.
     """
-    return html.replace(load("tema").kimlik_html(), brand_html("tr"), 1)
+    return html.replace(load("tema").kimlik_html(), brand or brand_html("tr"), 1)
 
 
 def parent_report_html(v: dict, locale: str = "tr", brand_html: str | None = None,

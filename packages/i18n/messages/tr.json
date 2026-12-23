@@ -63,7 +63,8 @@
     "team": "Ekip ve veliler",
     "privacy": "Veri gizliliği",
     "catalogAdmin": "Katalog ve normlar",
-    "textsAdmin": "Metinler ve çeviriler"
+    "textsAdmin": "Metinler ve çeviriler",
+    "system": "Sistem"
   },
   "roles": {
     "superadmin": "Sistem yöneticisi",
@@ -203,7 +204,18 @@
     "report_pdf": "Raporu PDF olarak indirdi",
     "texts_save": "Bir metni ya da çeviriyi değiştirdi",
     "texts_review": "Çevirileri gözden geçirildi olarak işaretledi",
-    "texts_import": "Çeviri dosyasını içe aktardı"
+    "texts_import": "Çeviri dosyasını içe aktardı",
+    "system_brand": "Marka ayarlarını değiştirdi",
+    "system_logo": "Logoyu değiştirdi",
+    "system_smtp": "E-posta sunucusu ayarlarını değiştirdi",
+    "system_smtp_test": "Deneme e-postası gönderdi",
+    "system_features": "Özellikleri açıp kapattı",
+    "system_backup_config": "Yedekleme takvimini değiştirdi",
+    "system_backup_request": "Yedek alınmasını istedi",
+    "system_backup_download": "Yedek dosyası indirdi",
+    "admin_impersonate_start": "Kullanıcı gibi görmeye başladı",
+    "admin_impersonate_stop": "Kullanıcı gibi görmeyi bitirdi",
+    "club_invite_email": "Davet e-postası gönderdi"
   },
   "comingSoon": {
     "title": "Bu bölüm hazırlanıyor",
@@ -436,7 +448,28 @@
     "texts_invalid": "Metin kaydedilmedi; belirtilen sorunları düzeltin.",
     "texts_not_found": "Metin bulunamadı.",
     "texts_unreadable": "Dosya okunamadı. Buradan indirilen XLIFF 1.2 ya da JSON dosyasını yükleyin.",
-    "texts_other_locale": "Bu dosya başka bir dile ait. Önce o dili seçin."
+    "texts_other_locale": "Bu dosya başka bir dile ait. Önce o dili seçin.",
+    "serviceDownTitle": "Sunucuya şu an ulaşılamıyor",
+    "serviceDownBody": "Verileriniz güvende. Bakım yapılıyor ya da kısa bir kesinti var; birkaç dakika sonra yeniden deneyin.",
+    "unexpectedTitle": "Bir şeyler ters gitti",
+    "auth_impersonation_read_only": "Bu görünüm salt okunur; başka bir kullanıcı gibi bakarken değişiklik yapılamaz.",
+    "auth_impersonation_ended": "Kullanıcı gibi görme süresi bitti; kendi hesabınıza döndünüz.",
+    "admin_cannot_impersonate": "Bu hesap gibi bakılamaz: kendi hesabınız, bir sistem yöneticisi ya da pasif bir hesap.",
+    "features_disabled": "Bu özellik sistem yöneticisi tarafından kapatılmış.",
+    "system_logo_invalid": "Logo okunamadı. PNG ya da JPEG dosyası yükleyin.",
+    "system_logo_too_large": "Logo dosyası çok büyük (en çok 512 KB).",
+    "system_logo_dimensions": "Logonun eni ve boyu 16 ile 2000 piksel arasında olmalı.",
+    "system_smtp_password_required": "Sunucu, port ya da kullanıcı adı değişti; parolayı yeniden girin.",
+    "system_email_not_configured": "E-posta sunucusu henüz ayarlanmamış.",
+    "system_email_password_unreadable": "Kayıtlı parola çözülemedi (sunucunun gizli anahtarı değişmiş). Parolayı yeniden girip kaydedin.",
+    "system_email_connect": "E-posta sunucusuna bağlanılamadı. Sunucu adını, portu ve güvenlik duvarını kontrol edin.",
+    "system_email_tls": "Güvenli bağlantı kurulamadı. Bağlantı güvenliğini, portu ve sunucunun sertifikasını kontrol edin.",
+    "system_email_auth": "E-posta sunucusu kullanıcı adını ya da parolayı kabul etmedi.",
+    "system_email_rejected": "E-posta sunucusu gönderen ya da alıcı adresini reddetti.",
+    "system_email_protocol": "E-posta sunucusu beklenmeyen bir yanıt verdi.",
+    "system_backup_worker_down": "Yedekleme hizmeti çalışmıyor; yedek alınamaz.",
+    "system_backup_already_running": "Şu an bir yedek alınıyor; bitmesini bekleyin.",
+    "system_backup_not_found": "Yedek dosyası bulunamadı; saklama süresi dolmuş olabilir."
   },
   "workspace": {
     "label": "Çalışma alanı (kulüp)",
@@ -1243,7 +1276,8 @@
     "previewNote": "Önizleme, PDF'teki sayfayla aynı içeriktedir.",
     "loadFailed": "Rapor yüklenemedi.",
     "retry": "Yeniden dene",
-    "parentNone": "Hesabınıza bağlı bir sporcu yok. Kulübünüzün yöneticisine başvurun."
+    "parentNone": "Hesabınıza bağlı bir sporcu yok. Kulübünüzün yöneticisine başvurun.",
+    "parentOff": "Veli raporları şu an kapalı. Sorularınız için kulübünüze başvurun."
   },
   "mfa": {
     "title": "İki adımlı doğrulama",
@@ -1330,7 +1364,10 @@
     "searchAthlete": "Sporcu ara",
     "noAthlete": "Eklenecek sporcu bulunamadı.",
     "adminOnlyTitle": "Bu kulüpte yönetici değilsiniz",
-    "adminOnlyBody": "{club} ekibini yalnız kulüp yöneticisi düzenler. Yönettiğiniz kulübü üstteki seçiciden seçin."
+    "adminOnlyBody": "{club} ekibini yalnız kulüp yöneticisi düzenler. Yönettiğiniz kulübü üstteki seçiciden seçin.",
+    "emailSent": "Davet {email} adresine e-postayla gönderildi. Ulaşmazsa aşağıdaki bağlantıyı kendiniz iletebilirsiniz.",
+    "email_failed": "Davet e-postası gönderilemedi. Aşağıdaki bağlantıyı kendiniz iletin.",
+    "email_limited": "Kısa sürede çok fazla davet e-postası istendi; bu davet gönderilmedi. Aşağıdaki bağlantıyı kendiniz iletin."
   },
   "privacy": {
     "pageTitle": "Veri gizliliği",
@@ -1728,10 +1765,185 @@
       "c_step": "Saha adımları",
       "c_note": "Görsel açıklamaları",
       "c_battery": "Batarya künyesi",
-      "c_visual": "Görsel üstündeki yazılar"
+      "c_visual": "Görsel üstündeki yazılar",
+      "impersonation": "Kullanıcı gibi görme",
+      "r_email": "E-postalar"
     },
     "areaCatalog": "Test kataloğu",
     "catalogHint": "Test adları, protokoller ve görsellerin üstündeki yazılar. Türkçesi “Katalog ve normlar” sayfasından değişir; değişen satırın çevirisi eksik sayılır ve çevrilene kadar Türkçesi gösterilir. Kaynakça özgün dilinde kalır.",
     "plainHint": "Düz metin yazın. Kalın yazı işareti ** varsa olduğu gibi bırakın."
+  },
+  "impersonation": {
+    "start": "Bu kullanıcı gibi gör",
+    "about": "Uygulamayı bu kişinin gördüğü gibi, salt okunur açarsınız; hiçbir şeyi değiştiremezsiniz. En çok 30 dakika sürer. Başlangıç, bitiş ve gerekçeniz sizin adınızla denetim kaydına yazılır.",
+    "reason": "Gerekçe",
+    "reasonHint": "Örneğin: “Veli raporu göremediğini bildirdi.” Sağlık bilgisi yazmayın.",
+    "reasonShort": "En az 5 karakterlik bir gerekçe yazın.",
+    "begin": "Görüntülemeye başla",
+    "label": "Kullanıcı gibi görme",
+    "title": "<name></name> gibi görüyorsunuz.",
+    "body": "Salt okunur; açtıklarınız {admin} adıyla kaydedilir.",
+    "remaining": "Kalan süre: {minutes} dk.",
+    "stop": "Kendi hesabıma dön",
+    "audited": "Kullanıcı gibi görürken"
+  },
+  "system": {
+    "subtitle": "Platformun durumu, yedekleri ve genel ayarları.",
+    "saved": "Ayarlar kaydedildi.",
+    "refresh": "Yenile",
+    "on": "Açık",
+    "offState": "Kapalı",
+    "tab": {
+      "health": "Sağlık",
+      "backup": "Yedekler",
+      "email": "E-posta",
+      "brand": "Marka",
+      "features": "Özellikler"
+    },
+    "status": {
+      "ok": "Sorun yok",
+      "warning": "Dikkat",
+      "error": "Sorun var",
+      "off": "Kapalı"
+    },
+    "summary": {
+      "ok": "Her şey yolunda",
+      "warning": "Çalışıyor, bakılması gereken konular var",
+      "error": "Çözülmesi gereken sorunlar var"
+    },
+    "checkedAt": "Son bakış: {time} · Sürüm {version}",
+    "name": {
+      "database": "Veritabanı",
+      "migrations": "Veritabanı yapısı",
+      "storage": "Yedek alanı",
+      "pdf": "PDF üretimi",
+      "email": "E-posta",
+      "backup": "Yedekleme",
+      "catalog": "Katalog sürümü",
+      "accounts": "Oturumlar ve girişler"
+    },
+    "check": {
+      "database_ok": "{ms} ms’de yanıt verdi · boyut {size_bytes} · PostgreSQL {version}",
+      "database_slow": "Yavaş yanıt veriyor ({ms} ms) · boyut {size_bytes} · PostgreSQL {version}",
+      "migrations_ok": "Uygulamanın beklediği yapıda ({current}).",
+      "migrations_unknown": "Yapının sürümü belirlenemedi.",
+      "migrations_mismatch": "Veritabanı {current}, uygulama {expected} bekliyor. Güncelleme yarım kalmış olabilir; göç adımını yeniden çalıştırın.",
+      "storage_ok": "{free_bytes} boş, toplam {total_bytes}.",
+      "storage_low": "Yer azalıyor: {free_bytes} boş, toplam {total_bytes}. Yer açın ya da saklama süresini kısaltın.",
+      "storage_off": "Yedek klasörü bu sunucuya bağlı değil.",
+      "pdf_ok": "PDF oluşturucu hazır.",
+      "pdf_off": "Özelliklerden kapatılmış.",
+      "pdf_missing": "Sunucuda PDF için gereken tarayıcı bulunamadı; PDF indirilemez.",
+      "email_ok": "Son gönderim başarılı: {at}.",
+      "email_off": "Kapalı; davet bağlantıları elle iletilir.",
+      "email_untested": "Açık ama henüz denenmedi. E-posta sekmesinden deneme gönderin.",
+      "email_failed": "Son gönderim başarısız ({at}). {error}",
+      "backup_ok": "Son yedek: {at}.",
+      "backup_worker_down": "Yedekleme hizmeti çalışmıyor. Son yedek: {at}.",
+      "backup_failed": "Son yedekleme başarısız oldu. Son geçerli yedek: {at}.",
+      "backup_schedule_off": "Günlük yedek kapalı. Son yedek: {at}.",
+      "backup_overdue": "Son yedek beklenenden eski: {at}.",
+      "backup_never": "Henüz hiç yedek alınmadı.",
+      "catalog_builtin": "Yerleşik katalog ({version}).",
+      "catalog_release": "Yayınlanan sürüm kullanılıyor: {version}.",
+      "accounts_ok": "Açık oturum: {sessions_active} · son 24 saatte hatalı giriş: {failed_logins_24h}, reddedilen istek: {denied_24h}"
+    },
+    "backup": {
+      "title": "Veritabanı yedekleri",
+      "about": "Her yedek bütün platformu içerir: kulüpler, sporcular, ölçümler, hesaplar, ayarlar. Alındıktan sonra okunabildiği denetlenir.",
+      "now": "Şimdi yedekle",
+      "running": "Yedek alınıyor…",
+      "requested": "Yedek sıraya alındı; birkaç saniye içinde başlar.",
+      "empty": "Henüz yedek yok",
+      "workerDownSince": "Yedekleme hizmeti çalışmıyor (son görülme: {time}). Yedek alınmıyor; sunucuda “backup” hizmetini başlatın.",
+      "workerNever": "Yedekleme hizmeti hiç çalışmamış. Yedek alınmıyor; sunucuda “backup” hizmetini başlatın.",
+      "kind": {
+        "scheduled": "Otomatik",
+        "manual": "Elle başlatıldı"
+      },
+      "status": {
+        "queued": "Sırada",
+        "running": "Alınıyor",
+        "done": "Hazır",
+        "failed": "Başarısız",
+        "expired": "Süresi doldu, silindi"
+      },
+      "error": {
+        "timeout": "çok uzun sürdü",
+        "dump_failed": "veritabanı okunamadı",
+        "verify_failed": "alınan dosya denetimden geçmedi",
+        "disk": "diskte yer yok ya da yazılamıyor",
+        "interrupted": "yarıda kesildi"
+      },
+      "download": "Yedeği indir",
+      "downloadWarning": "Dosya bütün sporcuların ve kullanıcıların kişisel verisini şifresiz içerir. Yalnız şifreli bir diskte saklayın, e-postayla göndermeyin. İndirme denetim kaydına yazılır.",
+      "password": "Parolanız",
+      "code": "Doğrulama kodu",
+      "schedule": "Takvim ve saklama",
+      "daily": "Her gün otomatik yedek al",
+      "hour": "Saat",
+      "hourHint": "Kendi saat diliminizde gösterilir; yaz/kış saatinde bir saat kayabilir.",
+      "keep": "Kaç gün saklansın",
+      "keepHint": "Süresi dolan yedek silinir; en son geçerli yedek her zaman kalır.",
+      "keepRange": "1 ile 365 arasında bir tam sayı girin.",
+      "restoreNote": "Yedekler bu sunucuda durur: sunucu kaybolursa onlar da kaybolur, düzenli olarak başka bir yere kopyalayın. Kişisel verisi silinen kişiler, saklama süresi dolana kadar eski yedeklerde kalır. Geri yükleme, yanlışlıkla bütün veri silinmesin diye yalnız sunucuda komutla yapılır."
+    },
+    "email": {
+      "title": "E-posta sunucusu (SMTP)",
+      "about": "Kurumunuzun ya da e-posta sağlayıcınızın verdiği bilgiler. Davetler bu sunucu üzerinden, davet edilen kişinin dilinde gönderilir.",
+      "enabled": "Davetleri e-postayla gönder",
+      "enabledHint": "Kapalıyken davet bağlantısını siz iletirsiniz.",
+      "host": "Sunucu",
+      "security": "Bağlantı güvenliği",
+      "port": "Port",
+      "username": "Kullanıcı adı",
+      "password": "Parola",
+      "passwordHint": "Şifrelenerek saklanır ve bir daha gösterilmez.",
+      "passwordKept": "Kayıtlı bir parola var; değiştirmeyecekseniz boş bırakın.",
+      "passwordAgain": "Sunucu bilgisi değişti: parolayı yeniden girin.",
+      "from": "Gönderen adresi",
+      "fromHint": "Alıcının göreceği adres; sunucunun bu adresten göndermeye izni olmalı.",
+      "fromName": "Gönderen adı",
+      "fromNameHint": "Boşsa kurum adı kullanılır.",
+      "linkBase": "E-postalardaki bağlantılar şu adresi açar:",
+      "invalid": "Kaydedilmedi: sunucu adını ve gönderen adresini kontrol edin.",
+      "testTitle": "Deneme e-postası",
+      "testAbout": "Kayıtlı ayarlarla yalnız kendi adresinize gönderilir: {email}",
+      "test": "Deneme gönder",
+      "testSent": "Deneme e-postası {email} adresine gönderildi. Gelmediyse istenmeyen posta klasörüne bakın.",
+      "saveFirst": "Denemeden önce değişiklikleri kaydedin.",
+      "lastOk": "Son gönderim başarılı: {time}",
+      "lastFailed": "Son gönderim başarısız ({time})."
+    },
+    "brand": {
+      "title": "Kurum adı ve renk",
+      "about": "Giriş sayfasında, menüde, raporlarda ve e-postalarda görünür.",
+      "name": "Kurum adı",
+      "nameHint": "Boş bırakılırsa “Performetre” görünür.",
+      "accent": "Vurgu rengi",
+      "accentHint": "Hepsi açık ve koyu görünümde okunabilirlik için denetlenmiştir. Giriş sayfasındaki görsel ve grafik renkleri değişmez.",
+      "color": {
+        "petrol": "Petrol yeşili",
+        "ocean": "Okyanus mavisi",
+        "indigo": "Çivit mavisi",
+        "plum": "Erik moru",
+        "graphite": "Grafit"
+      },
+      "logo": "Logo",
+      "logoHint": "PNG ya da JPEG, en çok 512 KB. Saydam arka planlı PNG koyu görünümde de iyi durur.",
+      "upload": "Logo yükle",
+      "remove": "Logoyu kaldır"
+    },
+    "feature": {
+      "about": "Kapatılan özellik bütün kulüplerde hemen kapanır; veri silinmez, açınca geri gelir.",
+      "parent_reports": "Velilere rapor erişimi",
+      "parent_reportsHint": "Veliler kendi çocuklarının raporunu görebilir. Antrenörler veli raporunu her durumda hazırlayabilir.",
+      "club_comparison": "Kulüpler arası karşılaştırma",
+      "club_comparisonHint": "Yalnız onay veren kulüpler, yalnız toplu değerlerle.",
+      "athlete_import": "Dosyadan sporcu aktarma",
+      "athlete_importHint": "Excel ya da CSV dosyasından toplu sporcu kaydı.",
+      "server_pdf": "PDF indirme",
+      "server_pdfHint": "Raporlar kapalıyken de ekranda okunabilir. Sunucu zorlanıyorsa geçici olarak kapatın."
+    }
   }
 }

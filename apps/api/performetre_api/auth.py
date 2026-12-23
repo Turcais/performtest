@@ -39,6 +39,9 @@ _PASSWORD_CHANGE_ALLOWED = ("/api/v1/auth/me", "/api/v1/auth/password", "/api/v1
 # İki adımlı doğrulamayı henüz kurmamış sistem yöneticisinin erişebileceği yollar.
 _MFA_SETUP_ALLOWED = (*_PASSWORD_CHANGE_ALLOWED, "/api/v1/auth/mfa/setup", "/api/v1/auth/mfa/confirm")
 
+IMPERSONATION_STOP = "/api/v1/auth/impersonation/stop"
+_IMPERSONATION_WRITES = ("/api/v1/auth/logout", IMPERSONATION_STOP)
+
 
 def mfa_setup_required(user: User) -> bool:
     return user.is_superadmin and user.totp_enabled_at is None and get_settings().superadmin_mfa_required
@@ -63,6 +66,8 @@ class Principal:
     session: AuthSession
     via: Literal["cookie", "bearer"]
     roles: dict[uuid.UUID, str] = field(default_factory=dict)  # club_id → rol
+    # Doluysa: sistem yöneticisi `user`'ın gözünden bakıyor (salt okunur, süreli).
+    impersonator: User | None = None
 
     @property
     def id(self) -> uuid.UUID:
@@ -86,7 +91,7 @@ class Principal:
         staff = frozenset(c for c, r in self.roles.items() if ROLE_RANK[r] >= ROLE_RANK[ClubRole.COACH.value])
         parent = frozenset(c for c, r in self.roles.items() if r == ClubRole.PARENT.value)
         return RlsContext(user_id=self.id, staff_club_ids=staff, parent_club_ids=parent,
-                          superadmin=self.is_superadmin)
+                          superadmin=self.is_superadmin, read_only=self.impersonator is not None)
 
 
 # ── Oturum oluşturma / sonlandırma ─────────────────────────────────────────
@@ -167,7 +172,8 @@ def _load_principal(request: Request, db: Session) -> Principal | None:
     session = db.scalars(
         select(AuthSession)
         .where(AuthSession.token_hash == hash_token(token))
-        .options(selectinload(AuthSession.user).selectinload(User.memberships).selectinload(Membership.club))
+        .options(selectinload(AuthSession.user).selectinload(User.memberships).selectinload(Membership.club),
+                 selectinload(AuthSession.impersonated_user).selectinload(User.memberships).selectinload(Membership.club))
     ).one_or_none()
     if session is None:
         return None
@@ -188,9 +194,25 @@ def _load_principal(request: Request, db: Session) -> Principal | None:
         session.last_seen_at = now
         db.commit()
 
+    user, impersonator = session.user, None
+    target = session.impersonated_user
+    if target is not None:
+        if (session.impersonation_expires_at <= now or not session.user.is_superadmin or not target.is_active
+                or target.is_superadmin):
+            if request.url.path != IMPERSONATION_STOP:
+                end_impersonation(session)
+                db.commit()
+                # Bu istek yönetici yetkisiyle SÜRMEZ: ekran hâlâ öbür kullanıcınınkidir; web sayfayı yeniler.
+                raise ApiError(409, "auth.impersonation_ended", "Impersonation has ended")
+        user, impersonator = target, session.user
+
     # Arşivlenmiş kulübün üyeliği yetki vermez (eski uygulamada da arşivli kulübe geçilemiyordu).
-    roles = {m.club_id: m.role for m in session.user.memberships if m.club.archived_at is None}
-    return Principal(user=session.user, session=session, via=via, roles=roles)
+    roles = {m.club_id: m.role for m in user.memberships if m.club.archived_at is None}
+    return Principal(user=user, session=session, via=via, roles=roles, impersonator=impersonator)
+
+
+def end_impersonation(session: AuthSession) -> None:
+    session.impersonated_user_id = session.impersonation_expires_at = session.impersonation_reason = None
 
 
 def optional_principal(request: Request, db: Annotated[Session, Depends(get_db)]) -> Principal | None:
@@ -201,11 +223,19 @@ def current_principal(request: Request, db: Annotated[Session, Depends(get_db)])
     principal = _load_principal(request, db)
     if principal is None:
         raise unauthorized()
+    request.state.principal = principal
+    if principal.impersonator is not None:
+        # Hesap işlemleri (parola, doğrulama, profil, oturumlar) hiç denenmez; geri kalan yazmaları veritabanı reddeder.
+        if request.method not in SAFE_METHODS and request.url.path.startswith("/api/v1/auth/"):
+            if request.url.path not in _IMPERSONATION_WRITES:
+                raise forbidden("auth.impersonation_read_only")
+            return principal
+        set_rls_context(db, principal.rls_context())
+        return principal
     if principal.user.must_change_password and request.url.path not in _PASSWORD_CHANGE_ALLOWED:
         raise forbidden("auth.password_change_required")
     if mfa_setup_required(principal.user) and request.url.path not in _MFA_SETUP_ALLOWED:
         raise forbidden("auth.mfa_setup_required")
-    request.state.principal = principal
     # Veritabanı da aynı kimlikle süzer (RLS): uygulama katmanında unutulan bir kulüp süzgeci veri sızdırmaz.
     set_rls_context(db, principal.rls_context())
     return principal

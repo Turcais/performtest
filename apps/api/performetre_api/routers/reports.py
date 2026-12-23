@@ -32,7 +32,8 @@ from ..errors import ApiError, not_found
 from ..models import Athlete, Club, ClubRole, Guardianship
 from ..reports import pdf
 from ..reports.messages import DEFAULT_LOCALE, LOCALES, Messages
-from ..reports.parent import parent_report_html, rebrand
+from ..reports.parent import brand_html, parent_report_html, rebrand
+from ..settings_service import BrandSettings, ensure_feature, load as load_setting, logo_data_uri
 
 
 def fresh_report_texts(db: DB) -> None:
@@ -60,6 +61,15 @@ def stamped(html: str, locale: str) -> str:
         raise RuntimeError("rapor sonu beklenen biçimde değil")
     line = Messages(locale).h("parent.normVersion", version=version_label())
     return f'{html.removesuffix(_END)}<p class="kucuk">{line}</p>{_END}'
+
+
+def _brand(db: DB, locale: str) -> str:
+    return brand_html(locale, load_setting(db, BrandSettings).org_name, logo_data_uri(db))
+
+
+def _check_format(db: DB, fmt: str) -> None:
+    if fmt == "pdf":
+        ensure_feature(db, "server_pdf")
 
 
 def _record_pdf(db: DB, request: Request, principal: Principal, kind: str, lang: str, club_id: uuid.UUID,
@@ -138,13 +148,18 @@ def parent_report(
     staff = principal.has_club_role(athlete.club_id, ClubRole.COACH)
     if not staff and not _is_guardian(db, principal, athlete):
         raise deny(request, principal, "report_parent_not_guardian", athlete.club_id)
+    if not staff:
+        ensure_feature(db, "parent_reports")
+    _check_format(db, format)
     locale = negotiate(lang, request.headers.get("accept-language"))
     if staff:
         v = report_data(load_club_data(db, athlete.club_id), athlete.id)
     else:
         v = _club_scope_report_data(principal, athlete)
     stem = Messages(locale).t("parent.fileStem")
-    out = report_response(stamped(parent_report_html(v, locale, translator=text_service.catalog_translator(db, locale)), locale), locale, format,
+    html = parent_report_html(v, locale, brand_html=_brand(db, locale),
+                              translator=text_service.catalog_translator(db, locale))
+    out = report_response(stamped(html, locale), locale, format,
                           (stem, athlete.first_name, athlete.last_name))
     if format == "pdf":
         _record_pdf(db, request, principal, "parent", locale, athlete.club_id, athlete.id)
@@ -158,8 +173,9 @@ def coach_report(athlete_id: uuid.UUID, request: Request, principal: CurrentPrin
     athlete = _athlete(db, athlete_id)
     if not principal.has_club_role(athlete.club_id, ClubRole.COACH):
         raise deny(request, principal, "club_role_required:coach", athlete.club_id)
+    _check_format(db, format)
     v = report_data(load_club_data(db, athlete.club_id), athlete.id)
-    out = report_response(stamped(rebrand(load("raporlar").antrenor_raporu_html(v)), "tr"), "tr", format,
+    out = report_response(stamped(rebrand(load("raporlar").antrenor_raporu_html(v), _brand(db, "tr")), "tr"), "tr", format,
                           ("Antrenor_raporu", athlete.first_name, athlete.last_name))
     if format == "pdf":
         _record_pdf(db, request, principal, "coach", "tr", athlete.club_id, athlete.id)
@@ -175,6 +191,7 @@ def club_report(
     """Kulüp raporu: sayım ve dağılım; sporcu adı yalnız istenirse ekte (değer ve sıra yok). Türkçe."""
     if not principal.has_club_role(club_id, ClubRole.COACH):
         raise deny(request, principal, "club_role_required:coach", club_id)
+    _check_format(db, format)
     club = db.get(Club, club_id)
     if club is None:
         raise not_found("clubs.not_found")
@@ -184,7 +201,7 @@ def club_report(
         df["Tarih_dt"] = pd.to_datetime(df["Tarih"], format="%d.%m.%Y", errors="coerce")
     bilgi = {"ad": club.name, "sehir": club.city or ""}
     html = load("kulup_raporu").kulup_raporu_html(bilgi, data.sporcular, df, sporcu_listesi=roster)
-    out = report_response(stamped(rebrand(html), "tr"), "tr", format, ("Kulup_raporu", club.name))
+    out = report_response(stamped(rebrand(html, _brand(db, "tr")), "tr"), "tr", format, ("Kulup_raporu", club.name))
     if format == "pdf":
         _record_pdf(db, request, principal, "club", "tr", club_id)
     return out

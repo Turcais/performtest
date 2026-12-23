@@ -254,5 +254,24 @@
     },
     "wilcoxon": "Wilcoxon signed-rank",
     "insufficient": "athletes who changed {k} < {min}: descriptive only; no test performed"
+  },
+  "email": {
+    "role": {
+      "coach": "coach",
+      "parent": "parent",
+      "club_admin": "club administrator"
+    },
+    "invite": {
+      "subject": "{club}: invitation to Performetre",
+      "title": "{club} has invited you",
+      "body": "{club} has invited you to Performetre. Your role: {role}. Press the button to create your account or to join with your existing one.",
+      "button": "Open invitation",
+      "expires": "The link is valid until {date} and can be used once. Do not forward it.",
+      "ignore": "If you were not expecting this invitation you can delete this message; no account is created unless the link is used."
+    },
+    "test": {
+      "title": "Performetre test message",
+      "body": "If you can read this message, the e-mail settings work. You do not need to do anything."
+    }
   }
 }

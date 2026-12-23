@@ -63,7 +63,8 @@
     "team": "Team and parents",
     "privacy": "Data privacy",
     "catalogAdmin": "Catalogue and norms",
-    "textsAdmin": "Texts and translations"
+    "textsAdmin": "Texts and translations",
+    "system": "System"
   },
   "roles": {
     "superadmin": "System administrator",
@@ -203,7 +204,18 @@
     "report_pdf": "Downloaded a report as PDF",
     "texts_save": "Changed a text or translation",
     "texts_review": "Marked translations as reviewed",
-    "texts_import": "Imported a translation file"
+    "texts_import": "Imported a translation file",
+    "system_brand": "Changed the brand settings",
+    "system_logo": "Changed the logo",
+    "system_smtp": "Changed the e-mail server settings",
+    "system_smtp_test": "Sent a test e-mail",
+    "system_features": "Turned features on or off",
+    "system_backup_config": "Changed the backup schedule",
+    "system_backup_request": "Requested a backup",
+    "system_backup_download": "Downloaded a backup file",
+    "admin_impersonate_start": "Started viewing as a user",
+    "admin_impersonate_stop": "Stopped viewing as a user",
+    "club_invite_email": "Sent an invitation e-mail"
   },
   "comingSoon": {
     "title": "This section is being prepared",
@@ -436,7 +448,28 @@
     "texts_invalid": "The text was not saved; fix the problems shown.",
     "texts_not_found": "Text not found.",
     "texts_unreadable": "The file could not be read. Upload an XLIFF 1.2 or JSON file downloaded from here.",
-    "texts_other_locale": "This file is for another language. Select that language first."
+    "texts_other_locale": "This file is for another language. Select that language first.",
+    "serviceDownTitle": "The server can’t be reached right now",
+    "serviceDownBody": "Your data is safe. There is maintenance or a short outage; try again in a few minutes.",
+    "unexpectedTitle": "Something went wrong",
+    "auth_impersonation_read_only": "This view is read-only; you can’t make changes while viewing as another user.",
+    "auth_impersonation_ended": "Viewing as the user has ended; you are back in your own account.",
+    "admin_cannot_impersonate": "You can’t view as this account: it is your own, a system administrator’s or inactive.",
+    "features_disabled": "This feature has been turned off by the system administrator.",
+    "system_logo_invalid": "The logo could not be read. Upload a PNG or JPEG file.",
+    "system_logo_too_large": "The logo file is too large (512 KB at most).",
+    "system_logo_dimensions": "The logo’s width and height must be between 16 and 2000 pixels.",
+    "system_smtp_password_required": "The server, port or username has changed; enter the password again.",
+    "system_email_not_configured": "The e-mail server has not been set up yet.",
+    "system_email_password_unreadable": "The stored password can’t be decrypted (the server’s secret key has changed). Enter and save it again.",
+    "system_email_connect": "Could not connect to the e-mail server. Check the server name, port and firewall.",
+    "system_email_tls": "A secure connection could not be made. Check the connection security, port and server certificate.",
+    "system_email_auth": "The e-mail server did not accept the username or password.",
+    "system_email_rejected": "The e-mail server rejected the sender or recipient address.",
+    "system_email_protocol": "The e-mail server gave an unexpected response.",
+    "system_backup_worker_down": "The backup service is not running; no backup can be made.",
+    "system_backup_already_running": "A backup is already in progress; wait for it to finish.",
+    "system_backup_not_found": "The backup file was not found; its retention period may have ended."
   },
   "workspace": {
     "label": "Workspace (club)",
@@ -1243,7 +1276,8 @@
     "previewNote": "The preview has the same content as the PDF page.",
     "loadFailed": "The report couldn't be loaded.",
     "retry": "Try again",
-    "parentNone": "No athlete is linked to your account. Please contact your club's administrator."
+    "parentNone": "No athlete is linked to your account. Please contact your club's administrator.",
+    "parentOff": "Parent reports are currently turned off. Contact your club with any questions."
   },
   "mfa": {
     "title": "Two-step verification",
@@ -1330,7 +1364,10 @@
     "searchAthlete": "Search athletes",
     "noAthlete": "No athletes to add.",
     "adminOnlyTitle": "You are not an administrator of this club",
-    "adminOnlyBody": "Only the club administrator can edit the team of {club}. Choose a club you manage from the selector above."
+    "adminOnlyBody": "Only the club administrator can edit the team of {club}. Choose a club you manage from the selector above.",
+    "emailSent": "The invitation was e-mailed to {email}. If it doesn’t arrive, you can pass on the link below yourself.",
+    "email_failed": "The invitation e-mail could not be sent. Pass on the link below yourself.",
+    "email_limited": "Too many invitation e-mails in a short time; this one was not sent. Pass on the link below yourself."
   },
   "privacy": {
     "pageTitle": "Data privacy",
@@ -1728,10 +1765,185 @@
       "c_step": "Field steps",
       "c_note": "Notes on the drawings",
       "c_battery": "Battery details",
-      "c_visual": "Labels on the drawings"
+      "c_visual": "Labels on the drawings",
+      "impersonation": "Viewing as a user",
+      "r_email": "E-mails"
     },
     "areaCatalog": "Test catalogue",
     "catalogHint": "Test names, protocols and the labels on the drawings. The Turkish text is changed on the “Catalogue and norms” page; the translation of a changed line then counts as missing and Turkish is shown until it is translated. References stay in their original language.",
     "plainHint": "Write plain text. If there is a bold mark **, leave it as it is."
+  },
+  "impersonation": {
+    "start": "View as this user",
+    "about": "You open the app read-only, as this person sees it; you can’t change anything. It lasts 30 minutes at most. The start, the end and your reason are written to the audit log under your name.",
+    "reason": "Reason",
+    "reasonHint": "For example: “The parent reported not seeing the report.” Don’t write health information.",
+    "reasonShort": "Write a reason of at least 5 characters.",
+    "begin": "Start viewing",
+    "label": "Viewing as a user",
+    "title": "You are viewing as <name></name>.",
+    "body": "Read-only; what you open is recorded under {admin}.",
+    "remaining": "Time left: {minutes} min.",
+    "stop": "Return to my account",
+    "audited": "While viewing as a user"
+  },
+  "system": {
+    "subtitle": "The platform’s status, backups and general settings.",
+    "saved": "Settings saved.",
+    "refresh": "Refresh",
+    "on": "On",
+    "offState": "Off",
+    "tab": {
+      "health": "Health",
+      "backup": "Backups",
+      "email": "E-mail",
+      "brand": "Brand",
+      "features": "Features"
+    },
+    "status": {
+      "ok": "No issues",
+      "warning": "Attention",
+      "error": "Problem",
+      "off": "Off"
+    },
+    "summary": {
+      "ok": "Everything is working",
+      "warning": "Working, with points that need attention",
+      "error": "There are problems to fix"
+    },
+    "checkedAt": "Last checked: {time} · Version {version}",
+    "name": {
+      "database": "Database",
+      "migrations": "Database structure",
+      "storage": "Backup storage",
+      "pdf": "PDF creation",
+      "email": "E-mail",
+      "backup": "Backup",
+      "catalog": "Catalogue version",
+      "accounts": "Sessions and sign-ins"
+    },
+    "check": {
+      "database_ok": "Responded in {ms} ms · size {size_bytes} · PostgreSQL {version}",
+      "database_slow": "Responding slowly ({ms} ms) · size {size_bytes} · PostgreSQL {version}",
+      "migrations_ok": "Matches what the application expects ({current}).",
+      "migrations_unknown": "The structure’s version could not be determined.",
+      "migrations_mismatch": "The database is at {current}, the application expects {expected}. The update may be incomplete; run the migration step again.",
+      "storage_ok": "{free_bytes} free of {total_bytes}.",
+      "storage_low": "Running low: {free_bytes} free of {total_bytes}. Free up space or shorten the retention period.",
+      "storage_off": "The backup folder is not connected to this server.",
+      "pdf_ok": "The PDF generator is ready.",
+      "pdf_off": "Turned off under Features.",
+      "pdf_missing": "The browser needed for PDFs was not found on the server; PDFs can’t be downloaded.",
+      "email_ok": "Last sent successfully: {at}.",
+      "email_off": "Off; invitation links are passed on by hand.",
+      "email_untested": "On, but not tested yet. Send a test from the E-mail tab.",
+      "email_failed": "The last attempt failed ({at}). {error}",
+      "backup_ok": "Last backup: {at}.",
+      "backup_worker_down": "The backup service is not running. Last backup: {at}.",
+      "backup_failed": "The latest backup failed. Last valid backup: {at}.",
+      "backup_schedule_off": "Daily backups are off. Last backup: {at}.",
+      "backup_overdue": "The last backup is older than expected: {at}.",
+      "backup_never": "No backup has been made yet.",
+      "catalog_builtin": "Built-in catalogue ({version}).",
+      "catalog_release": "Using the published version: {version}.",
+      "accounts_ok": "Open sessions: {sessions_active} · last 24 h: {failed_logins_24h} failed sign-ins, {denied_24h} denied requests"
+    },
+    "backup": {
+      "title": "Database backups",
+      "about": "Every backup contains the whole platform: clubs, athletes, measurements, accounts and settings. It is checked for readability once made.",
+      "now": "Back up now",
+      "running": "Backing up…",
+      "requested": "Backup queued; it starts within a few seconds.",
+      "empty": "No backups yet",
+      "workerDownSince": "The backup service is not running (last seen: {time}). No backups are being made; start the “backup” service on the server.",
+      "workerNever": "The backup service has never run. No backups are being made; start the “backup” service on the server.",
+      "kind": {
+        "scheduled": "Automatic",
+        "manual": "Started by hand"
+      },
+      "status": {
+        "queued": "Queued",
+        "running": "In progress",
+        "done": "Ready",
+        "failed": "Failed",
+        "expired": "Expired and deleted"
+      },
+      "error": {
+        "timeout": "took too long",
+        "dump_failed": "the database could not be read",
+        "verify_failed": "the file did not pass the check",
+        "disk": "no disk space or not writable",
+        "interrupted": "interrupted"
+      },
+      "download": "Download backup",
+      "downloadWarning": "The file contains all athletes’ and users’ personal data, unencrypted. Keep it only on an encrypted disk and never e-mail it. The download is written to the audit log.",
+      "password": "Your password",
+      "code": "Verification code",
+      "schedule": "Schedule and retention",
+      "daily": "Back up automatically every day",
+      "hour": "Time",
+      "hourHint": "Shown in your time zone; it may shift by an hour with daylight saving time.",
+      "keep": "Days to keep",
+      "keepHint": "Expired backups are deleted; the latest valid one is always kept.",
+      "keepRange": "Enter a whole number from 1 to 365.",
+      "restoreNote": "Backups stay on this server: if the server is lost, so are they, so copy them elsewhere regularly. People whose personal data was erased remain in older backups until those expire. Restoring is done only by a command on the server, so that all data can’t be overwritten by accident."
+    },
+    "email": {
+      "title": "E-mail server (SMTP)",
+      "about": "The details given by your organisation or e-mail provider. Invitations are sent through this server, in the invited person’s language.",
+      "enabled": "Send invitations by e-mail",
+      "enabledHint": "When off, you pass on the invitation link yourself.",
+      "host": "Server",
+      "security": "Connection security",
+      "port": "Port",
+      "username": "Username",
+      "password": "Password",
+      "passwordHint": "Stored encrypted and never shown again.",
+      "passwordKept": "A password is stored; leave blank to keep it.",
+      "passwordAgain": "The server details changed: enter the password again.",
+      "from": "Sender address",
+      "fromHint": "The address recipients see; the server must be allowed to send from it.",
+      "fromName": "Sender name",
+      "fromNameHint": "If blank, the organisation name is used.",
+      "linkBase": "Links in the e-mails open this address:",
+      "invalid": "Not saved: check the server name and sender address.",
+      "testTitle": "Test e-mail",
+      "testAbout": "Sent with the saved settings, only to your own address: {email}",
+      "test": "Send test",
+      "testSent": "Test e-mail sent to {email}. If it doesn’t arrive, check the spam folder.",
+      "saveFirst": "Save your changes before testing.",
+      "lastOk": "Last sent successfully: {time}",
+      "lastFailed": "The last attempt failed ({time})."
+    },
+    "brand": {
+      "title": "Organisation name and colour",
+      "about": "Shown on the sign-in page, in the menu, in reports and in e-mails.",
+      "name": "Organisation name",
+      "nameHint": "If left blank, “Performetre” is shown.",
+      "accent": "Accent colour",
+      "accentHint": "All are checked for legibility in light and dark. The sign-in artwork and chart colours don’t change.",
+      "color": {
+        "petrol": "Petrol",
+        "ocean": "Ocean blue",
+        "indigo": "Indigo",
+        "plum": "Plum",
+        "graphite": "Graphite"
+      },
+      "logo": "Logo",
+      "logoHint": "PNG or JPEG, 512 KB at most. A PNG with a transparent background also looks good in dark mode.",
+      "upload": "Upload logo",
+      "remove": "Remove logo"
+    },
+    "feature": {
+      "about": "A feature you turn off closes at once in all clubs; no data is deleted and it returns when turned on.",
+      "parent_reports": "Report access for parents",
+      "parent_reportsHint": "Parents can see their own child’s report. Coaches can prepare parent reports in any case.",
+      "club_comparison": "Comparison between clubs",
+      "club_comparisonHint": "Only clubs that have consented, with aggregate values only.",
+      "athlete_import": "Importing athletes from a file",
+      "athlete_importHint": "Adding athletes in bulk from an Excel or CSV file.",
+      "server_pdf": "PDF download",
+      "server_pdfHint": "Reports can still be read on screen when this is off. Turn it off temporarily if the server is overloaded."
+    }
   }
 }

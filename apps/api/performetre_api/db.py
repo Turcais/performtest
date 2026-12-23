@@ -40,6 +40,8 @@ class RlsContext:
     staff_club_ids: frozenset[uuid.UUID] = frozenset()
     parent_club_ids: frozenset[uuid.UUID] = frozenset()
     superadmin: bool = False
+    # Kimliğe bürünme: işlem PostgreSQL'de salt okunur açılır; yazan uç unutulsa bile veritabanı reddeder.
+    read_only: bool = False
 
     @classmethod
     def system(cls) -> RlsContext:
@@ -71,6 +73,8 @@ def _apply(connection: Connection, ctx: RlsContext) -> None:
     v = ctx.settings()
     connection.execute(_SET_CONTEXT, {"u": v["app.user_id"], "s": v["app.staff_club_ids"],
                                       "p": v["app.parent_club_ids"], "a": v["app.superadmin"]})
+    if ctx.read_only:
+        connection.execute(text("SET TRANSACTION READ ONLY"))
 
 
 def set_rls_context(db: Session, ctx: RlsContext) -> None:

@@ -139,6 +139,37 @@ export const colors: { light: SemanticColors; dark: SemanticColors } = {
   },
 };
 
+/** Vurgu rengi seçenekleri (Sistem → Marka). Yönetici yalnız bunlardan seçer: her biri kontrast testinden geçer. */
+export type AccentColors = Pick<SemanticColors, "primary" | "primaryHover" | "primaryText" | "primarySoft" | "primarySoftText" | "focusRing">;
+
+const pickAccent = ({ primary, primaryHover, primaryText, primarySoft, primarySoftText, focusRing }: SemanticColors): AccentColors =>
+  ({ primary, primaryHover, primaryText, primarySoft, primarySoftText, focusRing });
+
+export const accents = {
+  petrol: {
+    light: pickAccent(colors.light),
+    dark: pickAccent(colors.dark),
+  },
+  ocean: {
+    light: { primary: "#0B5C8A", primaryHover: "#094A70", primaryText: "#FFFFFF", primarySoft: "#EAF4FA", primarySoftText: "#083B59", focusRing: "#2A7FB0" },
+    dark: { primary: "#5DB1E0", primaryHover: "#8CC8EA", primaryText: "#03202F", primarySoft: "#0D2735", primarySoftText: "#B5DCF1", focusRing: "#8CC8EA" },
+  },
+  indigo: {
+    light: { primary: "#4A4FB0", primaryHover: "#3B3F92", primaryText: "#FFFFFF", primarySoft: "#F0F0FA", primarySoftText: "#2D3073", focusRing: "#6468C8" },
+    dark: { primary: "#9DA1F0", primaryHover: "#B9BCF5", primaryText: "#12133A", primarySoft: "#1D1E3F", primarySoftText: "#D3D5FA", focusRing: "#B9BCF5" },
+  },
+  plum: {
+    light: { primary: "#8A3A78", primaryHover: "#702E61", primaryText: "#FFFFFF", primarySoft: "#FAF0F7", primarySoftText: "#56234B", focusRing: "#A85594" },
+    dark: { primary: "#DE93CB", primaryHover: "#E9B3DB", primaryText: "#33102B", primarySoft: "#33172D", primarySoftText: "#F3D2EA", focusRing: "#E9B3DB" },
+  },
+  graphite: {
+    light: { primary: "#43433E", primaryHover: "#2C2C29", primaryText: "#FFFFFF", primarySoft: "#EEEEEB", primarySoftText: "#2C2C29", focusRing: "#7A7A72" },
+    dark: { primary: "#CBCBC5", primaryHover: "#E2E2DE", primaryText: "#1A1A18", primarySoft: "#2C2C29", primarySoftText: "#E2E2DE", focusRing: "#CBCBC5" },
+  },
+} as const satisfies Record<string, { light: AccentColors; dark: AccentColors }>;
+
+export type AccentName = keyof typeof accents;
+
 /**
  * Grafik kategorik renkleri (sıra önemlidir; ilk iki seri en ayırt edici).
  * Renk körlüğünde de ayrışsın diye parlaklıkları farklıdır; yine de

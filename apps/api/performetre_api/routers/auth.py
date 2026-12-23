@@ -11,9 +11,11 @@ from .. import audit
 from ..auth import (
     DB,
     CurrentPrincipal,
+    Principal,
     check_origin,
     clear_session_cookies,
     create_session,
+    end_impersonation,
     memberships_of,
     mfa_setup_required,
     set_session_cookies,
@@ -24,6 +26,8 @@ from ..errors import ApiError, not_found
 from ..models import AuthSession, LoginAttempt, User
 from ..mfa import disable_mfa, issue_recovery_codes, verify_second_factor
 from ..schemas import (
+    FeaturesOut,
+    ImpersonationOut,
     LoginIn,
     LoginOut,
     MembershipOut,
@@ -37,6 +41,7 @@ from ..schemas import (
     RecoveryCodesOut,
     SessionOut,
 )
+from ..settings_service import FeatureSettings, load as load_setting
 from ..security import totp
 from ..security.passwords import hash_password, needs_rehash, password_problems, verify_password
 from ..security.tokens import hash_token
@@ -55,7 +60,19 @@ def me_out(db, user: User) -> MeOut:
         mfa_enabled=user.totp_enabled_at is not None,
         mfa_setup_required=mfa_setup_required(user),
         memberships=[MembershipOut.model_validate(m) for m in memberships_of(db, user.id)],
+        features=FeaturesOut(**load_setting(db, FeatureSettings).model_dump()),
     )
+
+
+def principal_me(db, principal: Principal) -> MeOut:
+    out = me_out(db, principal.user)
+    if principal.impersonator is not None:
+        assert principal.session.impersonation_expires_at is not None
+        # Hesap kapıları (geçici parola, doğrulama kurulumu) hesabın sahibini ilgilendirir; bakışı engellemez.
+        out.must_change_password = out.mfa_setup_required = False
+        out.impersonation = ImpersonationOut(admin_name=principal.impersonator.full_name,
+                                             expires_at=principal.session.impersonation_expires_at)
+    return out
 
 
 def _recent_failures(db, *, email: str | None = None, ip: str | None = None) -> int:
@@ -136,7 +153,20 @@ def logout(request: Request, response: Response, principal: CurrentPrincipal, db
 
 @router.get("/me", response_model=MeOut)
 def get_me(principal: CurrentPrincipal, db: DB) -> MeOut:
-    return me_out(db, principal.user)
+    return principal_me(db, principal)
+
+
+@router.post("/impersonation/stop", status_code=status.HTTP_204_NO_CONTENT)
+def stop_impersonation(request: Request, principal: CurrentPrincipal, db: DB) -> Response:
+    """Yönetici kendi hesabına döner. Bürünme yoksa (süresi dolmuşsa) bir şey yapmaz."""
+    session = principal.session
+    if session.impersonated_user_id is not None:
+        target = session.impersonated_user_id
+        end_impersonation(session)
+        audit.record(db, request, "admin.impersonate_stop", actor_id=session.user_id, actor_email=session.user.email,
+                     target_type="user", target_id=str(target))
+        db.commit()
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
 @router.patch("/me", response_model=MeOut)
@@ -263,8 +293,21 @@ def _mfa_reauth(db, request: Request, principal: CurrentPrincipal, body: MfaReau
     return user
 
 
+def reauth(db, request: Request, principal: CurrentPrincipal, password: str, code: str | None, action: str) -> User:
+    """Hassas iş öncesi parola + (açıksa) ikinci adım; başarısız denemeler hesap kilidine sayılır."""
+    user = _reauth(db, request, principal, password, action)
+    if user.totp_enabled_at is not None and (code is None or verify_second_factor(db, user, code) is None):
+        if code is None:
+            raise ApiError(400, "auth.mfa_required", "Two-factor code required")
+        _reauth_failed(db, request, user, action, "bad_mfa_code")
+        raise ApiError(400, "auth.mfa_invalid", "Invalid two-factor code")
+    return user
+
+
 @router.get("/sessions", response_model=list[SessionOut])
 def list_sessions(principal: CurrentPrincipal, db: DB) -> list[SessionOut]:
+    if principal.impersonator is not None:  # kişinin cihazları ve IP adresleri yöneticiye gösterilmez
+        return []
     rows = db.scalars(
         select(AuthSession).where(AuthSession.user_id == principal.id).order_by(AuthSession.last_seen_at.desc())
     )

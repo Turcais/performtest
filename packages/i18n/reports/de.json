@@ -254,5 +254,24 @@
     },
     "wilcoxon": "Wilcoxon-Vorzeichen-Rang-Test",
     "insufficient": "veränderte Athlet/innen {k} < {min}: nur deskriptiv; kein Test durchgeführt"
+  },
+  "email": {
+    "role": {
+      "coach": "Trainer/in",
+      "parent": "Elternteil",
+      "club_admin": "Vereinsadministrator/in"
+    },
+    "invite": {
+      "subject": "{club}: Einladung zu Performetre",
+      "title": "{club} hat Sie eingeladen",
+      "body": "{club} hat Sie zu Performetre eingeladen. Ihre Rolle: {role}. Über die Schaltfläche legen Sie ein Konto an oder treten mit Ihrem bestehenden Konto bei.",
+      "button": "Einladung öffnen",
+      "expires": "Der Link gilt bis {date} und kann einmal verwendet werden. Leiten Sie ihn nicht weiter.",
+      "ignore": "Wenn Sie diese Einladung nicht erwartet haben, können Sie die Nachricht löschen; ohne Nutzung des Links entsteht kein Konto."
+    },
+    "test": {
+      "title": "Performetre-Testnachricht",
+      "body": "Wenn Sie diese Nachricht lesen, funktionieren die E-Mail-Einstellungen. Sie müssen nichts weiter tun."
+    }
   }
 }

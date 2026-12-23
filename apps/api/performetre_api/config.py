@@ -57,6 +57,15 @@ class Settings(BaseSettings):
     # Kulüp daveti bağlantısının geçerlilik süresi
     invitation_days: int = Field(default=7, ge=1, le=30)
 
+    # Kullanıcıların tarayıcıda açtığı adres (e-postadaki bağlantılar). Boşsa ilk izinli köken.
+    public_url: str = ""
+
+    # Yedek hizmetinin dosyaları koyduğu klasör (API yalnız okur). Boşsa yedek indirilemez.
+    backup_dir: str = ""
+
+    # "Bu kullanıcı gibi gör" en çok bu kadar sürer.
+    impersonation_minutes: int = Field(default=30, ge=5, le=60)
+
     # Çerezler
     cookie_secure: bool = True
     cookie_domain: str | None = None
@@ -100,6 +109,10 @@ class Settings(BaseSettings):
 
             object.__setattr__(self, "secret_key", secrets.token_urlsafe(48))
         return self
+
+    @property
+    def web_url(self) -> str:
+        return (self.public_url or next(iter(self.cors_origins), "http://localhost:3000")).rstrip("/")
 
     @property
     def is_production(self) -> bool:

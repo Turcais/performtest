@@ -254,5 +254,24 @@
     },
     "wilcoxon": "Wilcoxon işaretli sıra",
     "insufficient": "değişen sporcu {k} < {min}: yalnız tanımlayıcı; test yapılmadı"
+  },
+  "email": {
+    "role": {
+      "coach": "antrenör",
+      "parent": "veli",
+      "club_admin": "kulüp yöneticisi"
+    },
+    "invite": {
+      "subject": "{club}: Performetre daveti",
+      "title": "{club} sizi davet etti",
+      "body": "{club}, sizi Performetre'ye davet etti. Rolünüz: {role}. Hesabınızı açmak ya da var olan hesabınızla katılmak için düğmeye basın.",
+      "button": "Daveti aç",
+      "expires": "Bağlantı {date} tarihine kadar geçerlidir ve bir kez kullanılır. Başkasına iletmeyin.",
+      "ignore": "Bu daveti beklemiyorsanız iletiyi silebilirsiniz; bağlantı açılmadıkça hesap oluşmaz."
+    },
+    "test": {
+      "title": "Performetre deneme iletisi",
+      "body": "Bu iletiyi gördüyseniz e-posta ayarları çalışıyor. Bir şey yapmanız gerekmez."
+    }
   }
 }

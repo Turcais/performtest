@@ -63,7 +63,8 @@
     "team": "Equipo y familias",
     "privacy": "Privacidad de datos",
     "catalogAdmin": "Catálogo y normas",
-    "textsAdmin": "Textos y traducciones"
+    "textsAdmin": "Textos y traducciones",
+    "system": "Sistema"
   },
   "roles": {
     "superadmin": "Administrador del sistema",
@@ -203,7 +204,18 @@
     "report_pdf": "Descargó un informe en PDF",
     "texts_save": "Modificó un texto o una traducción",
     "texts_review": "Marcó traducciones como revisadas",
-    "texts_import": "Importó un archivo de traducción"
+    "texts_import": "Importó un archivo de traducción",
+    "system_brand": "Cambió los ajustes de marca",
+    "system_logo": "Cambió el logotipo",
+    "system_smtp": "Cambió los ajustes del servidor de correo",
+    "system_smtp_test": "Envió un correo de prueba",
+    "system_features": "Activó o desactivó funciones",
+    "system_backup_config": "Cambió la programación de copias",
+    "system_backup_request": "Solicitó una copia de seguridad",
+    "system_backup_download": "Descargó un archivo de copia",
+    "admin_impersonate_start": "Empezó a ver como un usuario",
+    "admin_impersonate_stop": "Dejó de ver como un usuario",
+    "club_invite_email": "Envió un correo de invitación"
   },
   "comingSoon": {
     "title": "Esta sección se está preparando",
@@ -436,7 +448,28 @@
     "texts_invalid": "El texto no se guardó; corrija los problemas indicados.",
     "texts_not_found": "Texto no encontrado.",
     "texts_unreadable": "No se pudo leer el archivo. Suba un archivo XLIFF 1.2 o JSON descargado desde aquí.",
-    "texts_other_locale": "Este archivo es de otro idioma. Seleccione primero ese idioma."
+    "texts_other_locale": "Este archivo es de otro idioma. Seleccione primero ese idioma.",
+    "serviceDownTitle": "No se puede acceder al servidor en este momento",
+    "serviceDownBody": "Sus datos están seguros. Hay un mantenimiento o una breve interrupción; inténtelo de nuevo en unos minutos.",
+    "unexpectedTitle": "Algo ha salido mal",
+    "auth_impersonation_read_only": "Esta vista es de solo lectura; no puede hacer cambios mientras ve como otro usuario.",
+    "auth_impersonation_ended": "La vista como usuario ha terminado; ha vuelto a su cuenta.",
+    "admin_cannot_impersonate": "No es posible: es su propia cuenta, la de un administrador del sistema o está inactiva.",
+    "features_disabled": "El administrador del sistema ha desactivado esta función.",
+    "system_logo_invalid": "No se pudo leer el logotipo. Suba un archivo PNG o JPEG.",
+    "system_logo_too_large": "El archivo del logotipo es demasiado grande (512 KB como máximo).",
+    "system_logo_dimensions": "El ancho y el alto del logotipo deben estar entre 16 y 2000 píxeles.",
+    "system_smtp_password_required": "Ha cambiado el servidor, el puerto o el usuario; introduzca la contraseña de nuevo.",
+    "system_email_not_configured": "El servidor de correo aún no está configurado.",
+    "system_email_password_unreadable": "No se puede descifrar la contraseña guardada (la clave secreta del servidor ha cambiado). Introdúzcala y guárdela de nuevo.",
+    "system_email_connect": "No se pudo conectar con el servidor de correo. Revise el nombre del servidor, el puerto y el cortafuegos.",
+    "system_email_tls": "No se pudo establecer una conexión segura. Revise la seguridad, el puerto y el certificado del servidor.",
+    "system_email_auth": "El servidor de correo no aceptó el usuario o la contraseña.",
+    "system_email_rejected": "El servidor de correo rechazó la dirección del remitente o del destinatario.",
+    "system_email_protocol": "El servidor de correo dio una respuesta inesperada.",
+    "system_backup_worker_down": "El servicio de copias no está en marcha; no se puede crear una copia.",
+    "system_backup_already_running": "Ya hay una copia en curso; espere a que termine.",
+    "system_backup_not_found": "No se encontró el archivo de la copia; puede que haya vencido su plazo de conservación."
   },
   "workspace": {
     "label": "Espacio de trabajo (club)",
@@ -1243,7 +1276,8 @@
     "previewNote": "La vista previa tiene el mismo contenido que la página del PDF.",
     "loadFailed": "No se pudo cargar el informe.",
     "retry": "Reintentar",
-    "parentNone": "No hay ningún deportista vinculado a su cuenta. Contacte con el administrador de su club."
+    "parentNone": "No hay ningún deportista vinculado a su cuenta. Contacte con el administrador de su club.",
+    "parentOff": "Los informes para familias están desactivados. Consulte a su club."
   },
   "mfa": {
     "title": "Verificación en dos pasos",
@@ -1330,7 +1364,10 @@
     "searchAthlete": "Buscar deportista",
     "noAthlete": "No hay deportistas que añadir.",
     "adminOnlyTitle": "No es administrador de este club",
-    "adminOnlyBody": "Solo el administrador del club puede editar el equipo de {club}. Elija arriba un club que usted gestione."
+    "adminOnlyBody": "Solo el administrador del club puede editar el equipo de {club}. Elija arriba un club que usted gestione.",
+    "emailSent": "La invitación se envió a {email}. Si no llega, puede entregar usted el enlace de abajo.",
+    "email_failed": "No se pudo enviar el correo de invitación. Entregue usted el enlace de abajo.",
+    "email_limited": "Demasiados correos de invitación en poco tiempo; este no se envió. Entregue usted el enlace de abajo."
   },
   "privacy": {
     "pageTitle": "Privacidad de datos",
@@ -1728,10 +1765,185 @@
       "c_step": "Pasos en el campo",
       "c_note": "Notas de los dibujos",
       "c_battery": "Ficha de la batería",
-      "c_visual": "Rótulos de los dibujos"
+      "c_visual": "Rótulos de los dibujos",
+      "impersonation": "Vista como usuario",
+      "r_email": "Correos"
     },
     "areaCatalog": "Catálogo de pruebas",
     "catalogHint": "Nombres de pruebas, protocolos y rótulos de los dibujos. El texto turco se cambia en la página «Catálogo y normas»; la traducción de una línea modificada pasa a considerarse pendiente y se muestra el turco hasta traducirla. Las referencias quedan en su idioma original.",
     "plainHint": "Escriba texto sin formato. Si hay una marca de negrita **, déjela como está."
+  },
+  "impersonation": {
+    "start": "Ver como este usuario",
+    "about": "Abrirá la aplicación en modo de solo lectura, tal como la ve esta persona; no podrá cambiar nada. Dura 30 minutos como máximo. El inicio, el fin y su motivo quedan en el registro de auditoría a su nombre.",
+    "reason": "Motivo",
+    "reasonHint": "Por ejemplo: «La familia indica que no ve el informe». No escriba datos de salud.",
+    "reasonShort": "Escriba un motivo de al menos 5 caracteres.",
+    "begin": "Empezar a ver",
+    "label": "Vista como usuario",
+    "title": "Está viendo como <name></name>.",
+    "body": "Solo lectura; lo que abra queda registrado a nombre de {admin}.",
+    "remaining": "Tiempo restante: {minutes} min.",
+    "stop": "Volver a mi cuenta",
+    "audited": "Mientras veía como usuario"
+  },
+  "system": {
+    "subtitle": "Estado, copias de seguridad y ajustes generales de la plataforma.",
+    "saved": "Ajustes guardados.",
+    "refresh": "Actualizar",
+    "on": "Activado",
+    "offState": "Desactivado",
+    "tab": {
+      "health": "Estado",
+      "backup": "Copias de seguridad",
+      "email": "Correo",
+      "brand": "Marca",
+      "features": "Funciones"
+    },
+    "status": {
+      "ok": "Sin problemas",
+      "warning": "Atención",
+      "error": "Problema",
+      "off": "Desactivado"
+    },
+    "summary": {
+      "ok": "Todo funciona",
+      "warning": "Funciona, con puntos por revisar",
+      "error": "Hay problemas por resolver"
+    },
+    "checkedAt": "Última comprobación: {time} · Versión {version}",
+    "name": {
+      "database": "Base de datos",
+      "migrations": "Estructura de la base",
+      "storage": "Espacio para copias",
+      "pdf": "Creación de PDF",
+      "email": "Correo",
+      "backup": "Copia de seguridad",
+      "catalog": "Versión del catálogo",
+      "accounts": "Sesiones e inicios de sesión"
+    },
+    "check": {
+      "database_ok": "Respuesta en {ms} ms · tamaño {size_bytes} · PostgreSQL {version}",
+      "database_slow": "Respuesta lenta ({ms} ms) · tamaño {size_bytes} · PostgreSQL {version}",
+      "migrations_ok": "Coincide con lo que espera la aplicación ({current}).",
+      "migrations_unknown": "No se pudo determinar la versión de la estructura.",
+      "migrations_mismatch": "La base está en {current} y la aplicación espera {expected}. Puede que la actualización quedara a medias; repita la migración.",
+      "storage_ok": "{free_bytes} libres de {total_bytes}.",
+      "storage_low": "Queda poco espacio: {free_bytes} libres de {total_bytes}. Libere espacio o reduzca el plazo de conservación.",
+      "storage_off": "La carpeta de copias no está conectada a este servidor.",
+      "pdf_ok": "El generador de PDF está listo.",
+      "pdf_off": "Desactivado en Funciones.",
+      "pdf_missing": "No se encontró en el servidor el navegador necesario para los PDF; no se pueden descargar.",
+      "email_ok": "Último envío correcto: {at}.",
+      "email_off": "Desactivado; los enlaces de invitación se entregan a mano.",
+      "email_untested": "Activado, pero sin probar. Envíe una prueba desde la pestaña Correo.",
+      "email_failed": "El último envío falló ({at}). {error}",
+      "backup_ok": "Última copia: {at}.",
+      "backup_worker_down": "El servicio de copias no está en marcha. Última copia: {at}.",
+      "backup_failed": "La última copia falló. Última copia válida: {at}.",
+      "backup_schedule_off": "La copia diaria está desactivada. Última copia: {at}.",
+      "backup_overdue": "La última copia es más antigua de lo esperado: {at}.",
+      "backup_never": "Aún no se ha hecho ninguna copia.",
+      "catalog_builtin": "Catálogo incorporado ({version}).",
+      "catalog_release": "En uso la versión publicada: {version}.",
+      "accounts_ok": "Sesiones abiertas: {sessions_active} · últimas 24 h: {failed_logins_24h} inicios fallidos, {denied_24h} solicitudes denegadas"
+    },
+    "backup": {
+      "title": "Copias de la base de datos",
+      "about": "Cada copia contiene toda la plataforma: clubes, deportistas, mediciones, cuentas y ajustes. Después se comprueba que se puede leer.",
+      "now": "Hacer copia ahora",
+      "running": "Haciendo la copia…",
+      "requested": "Copia en cola; empezará en unos segundos.",
+      "empty": "Aún no hay copias",
+      "workerDownSince": "El servicio de copias no está en marcha (visto por última vez: {time}). No se hacen copias; inicie el servicio «backup» en el servidor.",
+      "workerNever": "El servicio de copias nunca se ha ejecutado. No se hacen copias; inicie el servicio «backup» en el servidor.",
+      "kind": {
+        "scheduled": "Automática",
+        "manual": "Iniciada a mano"
+      },
+      "status": {
+        "queued": "En cola",
+        "running": "En curso",
+        "done": "Lista",
+        "failed": "Fallida",
+        "expired": "Vencida y eliminada"
+      },
+      "error": {
+        "timeout": "tardó demasiado",
+        "dump_failed": "no se pudo leer la base",
+        "verify_failed": "el archivo no superó la comprobación",
+        "disk": "sin espacio o sin permiso de escritura",
+        "interrupted": "interrumpida"
+      },
+      "download": "Descargar la copia",
+      "downloadWarning": "El archivo contiene sin cifrar los datos personales de todos los deportistas y usuarios. Guárdelo solo en un disco cifrado y no lo envíe por correo. La descarga queda en el registro de auditoría.",
+      "password": "Su contraseña",
+      "code": "Código de verificación",
+      "schedule": "Programación y conservación",
+      "daily": "Hacer copia automática cada día",
+      "hour": "Hora",
+      "hourHint": "En su zona horaria; puede variar una hora con el horario de verano.",
+      "keep": "Días de conservación",
+      "keepHint": "Las copias vencidas se eliminan; la última válida siempre se conserva.",
+      "keepRange": "Introduzca un número entero de 1 a 365.",
+      "restoreNote": "Las copias están en este servidor: si se pierde, también se pierden; cópielas con regularidad a otro lugar. Las personas cuyos datos se borraron siguen en las copias antiguas hasta que vencen. La restauración se hace solo con un comando en el servidor, para no sobrescribir todo por error."
+    },
+    "email": {
+      "title": "Servidor de correo (SMTP)",
+      "about": "Datos facilitados por su organización o proveedor de correo. Las invitaciones se envían por este servidor, en el idioma de la persona invitada.",
+      "enabled": "Enviar las invitaciones por correo",
+      "enabledHint": "Si está desactivado, usted entrega el enlace de invitación.",
+      "host": "Servidor",
+      "security": "Seguridad",
+      "port": "Puerto",
+      "username": "Usuario",
+      "password": "Contraseña",
+      "passwordHint": "Se guarda cifrada y no se vuelve a mostrar.",
+      "passwordKept": "Hay una contraseña guardada; déjelo en blanco para conservarla.",
+      "passwordAgain": "Los datos del servidor han cambiado: introduzca de nuevo la contraseña.",
+      "from": "Dirección del remitente",
+      "fromHint": "La dirección que verán los destinatarios; el servidor debe poder enviar desde ella.",
+      "fromName": "Nombre del remitente",
+      "fromNameHint": "Si está vacío, se usa el nombre de la organización.",
+      "linkBase": "Los enlaces de los correos abren esta dirección:",
+      "invalid": "No se ha guardado: revise el nombre del servidor y la dirección del remitente.",
+      "testTitle": "Correo de prueba",
+      "testAbout": "Se envía con los ajustes guardados y solo a su dirección: {email}",
+      "test": "Enviar prueba",
+      "testSent": "Correo de prueba enviado a {email}. Si no llega, mire la carpeta de spam.",
+      "saveFirst": "Guarde los cambios antes de probar.",
+      "lastOk": "Último envío correcto: {time}",
+      "lastFailed": "El último envío falló ({time})."
+    },
+    "brand": {
+      "title": "Nombre y color de la organización",
+      "about": "Se muestran en la página de acceso, el menú, los informes y los correos.",
+      "name": "Nombre de la organización",
+      "nameHint": "Si se deja vacío, aparece «Performetre».",
+      "accent": "Color de acento",
+      "accentHint": "Todos están comprobados para leerse bien en claro y oscuro. La ilustración de acceso y los colores de los gráficos no cambian.",
+      "color": {
+        "petrol": "Petróleo",
+        "ocean": "Azul océano",
+        "indigo": "Índigo",
+        "plum": "Ciruela",
+        "graphite": "Grafito"
+      },
+      "logo": "Logotipo",
+      "logoHint": "PNG o JPEG, 512 KB como máximo. Un PNG con fondo transparente también queda bien en modo oscuro.",
+      "upload": "Subir logotipo",
+      "remove": "Quitar logotipo"
+    },
+    "feature": {
+      "about": "Una función desactivada se cierra al instante en todos los clubes; no se borran datos y vuelve al activarla.",
+      "parent_reports": "Acceso de las familias a los informes",
+      "parent_reportsHint": "Las familias pueden ver el informe de su hijo o hija. Los entrenadores pueden prepararlo en cualquier caso.",
+      "club_comparison": "Comparación entre clubes",
+      "club_comparisonHint": "Solo clubes que han dado su consentimiento y solo con valores agregados.",
+      "athlete_import": "Importar deportistas desde un archivo",
+      "athlete_importHint": "Alta en bloque desde un archivo Excel o CSV.",
+      "server_pdf": "Descarga en PDF",
+      "server_pdfHint": "Los informes siguen viéndose en pantalla. Desactívela temporalmente si el servidor está saturado."
+    }
   }
 }

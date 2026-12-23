@@ -113,6 +113,26 @@ export interface paths {
         patch: operations["update_me_api_v1_auth_me_patch"];
         trace?: never;
     };
+    "/api/v1/auth/impersonation/stop": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Stop Impersonation
+         * @description Yönetici kendi hesabına döner. Bürünme yoksa (süresi dolmuşsa) bir şey yapmaz.
+         */
+        post: operations["stop_impersonation_api_v1_auth_impersonation_stop_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/password": {
         parameters: {
             query?: never;
@@ -335,6 +355,27 @@ export interface paths {
         put?: never;
         /** Reset Password */
         post: operations["reset_password_api_v1_admin_users__user_id__reset_password_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/users/{user_id}/impersonate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Impersonate
+         * @description "Bu kullanıcı gibi gör": bu oturum süre dolana kadar kullanıcının gözünden, SALT OKUNUR çalışır. Gerekçe zorunlu;
+         *     başlama, bitiş ve arada yapılan her kayıtlı iş yöneticinin kendi adıyla denetim kaydına yazılır.
+         */
+        post: operations["impersonate_api_v1_admin_users__user_id__impersonate_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -696,6 +737,203 @@ export interface paths {
          * @description Eski sürümün içeriğini TASLAĞA koyar; yürürlüğe girmesi için yayınlanması gerekir (geçmiş silinmez).
          */
         post: operations["restore_release_api_v1_admin_catalog_releases__release_id__restore_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/brand": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Brand */
+        get: operations["get_brand_api_v1_brand_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/brand/logo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Logo */
+        get: operations["get_logo_api_v1_brand_logo_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/system/brand": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Set Brand */
+        put: operations["set_brand_api_v1_admin_system_brand_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/system/brand/logo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Set Logo */
+        put: operations["set_logo_api_v1_admin_system_brand_logo_put"];
+        post?: never;
+        /** Delete Logo */
+        delete: operations["delete_logo_api_v1_admin_system_brand_logo_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/system/smtp": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Smtp */
+        get: operations["get_smtp_api_v1_admin_system_smtp_get"];
+        /** Set Smtp */
+        put: operations["set_smtp_api_v1_admin_system_smtp_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/system/smtp/test": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Test Smtp
+         * @description Yöneticinin KENDİ adresine deneme iletisi (kayıtlı ayarlarla; gönderim kapalıyken de denenebilir).
+         */
+        post: operations["test_smtp_api_v1_admin_system_smtp_test_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/system/features": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Features */
+        get: operations["get_features_api_v1_admin_system_features_get"];
+        /** Set Features */
+        put: operations["set_features_api_v1_admin_system_features_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/system/backups": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Backups */
+        get: operations["get_backups_api_v1_admin_system_backups_get"];
+        put?: never;
+        /** Request Backup */
+        post: operations["request_backup_api_v1_admin_system_backups_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/system/backups/config": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Set Backup Config */
+        put: operations["set_backup_config_api_v1_admin_system_backups_config_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/system/backups/{run_id}/download": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Download Backup
+         * @description Yedek BÜTÜN kulüplerin kişisel verisini içerir: parola (ve ikinci adım) yeniden istenir, indirme kaydedilir.
+         */
+        post: operations["download_backup_api_v1_admin_system_backups__run_id__download_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/system/health": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** System Health */
+        get: operations["system_health_api_v1_admin_system_health_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -2556,6 +2794,60 @@ export interface components {
             /** Next Before Id */
             next_before_id: number | null;
         };
+        /** BackupConfig */
+        BackupConfig: {
+            /** Enabled */
+            enabled: boolean;
+            /** Hour */
+            hour: number;
+            /** Keep Days */
+            keep_days: number;
+        };
+        /** BackupRunOut */
+        BackupRunOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "manual" | "scheduled";
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "queued" | "running" | "done" | "failed" | "expired";
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Finished At */
+            finished_at: string | null;
+            /** Size Bytes */
+            size_bytes: number | null;
+            /** Sha256 */
+            sha256: string | null;
+            /** Schema Revision */
+            schema_revision: string | null;
+            /** Error */
+            error: string | null;
+        };
+        /** BackupsOut */
+        BackupsOut: {
+            config: components["schemas"]["BackupConfig"];
+            /** Worker Alive */
+            worker_alive: boolean;
+            /** Worker Seen At */
+            worker_seen_at: string | null;
+            /** Can Download */
+            can_download: boolean;
+            /** Runs */
+            runs: components["schemas"]["BackupRunOut"][];
+        };
         /**
          * BranchOut
          * @description Branş grubu eşleştirmesi (Opstoel 2015). status: too_few_qualities (en az `required_qualities` nitelik),
@@ -2594,6 +2886,34 @@ export interface components {
             excluded_by_age?: string[] | null;
             /** Window */
             window?: ("ball" | "dance" | "gymnastics" | "martial" | "racket" | "swimming")[] | null;
+        };
+        /** BrandIn */
+        BrandIn: {
+            /**
+             * Org Name
+             * @default
+             */
+            org_name: string;
+            /**
+             * Accent
+             * @enum {string}
+             */
+            accent: "petrol" | "ocean" | "indigo" | "plum" | "graphite";
+        };
+        /**
+         * BrandOut
+         * @description Herkese açık (giriş sayfası).
+         */
+        BrandOut: {
+            /** Org Name */
+            org_name: string;
+            /**
+             * Accent
+             * @enum {string}
+             */
+            accent: "petrol" | "ocean" | "indigo" | "plum" | "graphite";
+            /** Logo Version */
+            logo_version: string | null;
         };
         /** CatalogCardOut */
         CatalogCardOut: {
@@ -3616,6 +3936,28 @@ export interface components {
             /** Warnings */
             warnings: components["schemas"]["PlausibilityWarningOut"][];
         };
+        /** FeaturesIn */
+        FeaturesIn: {
+            /** Club Comparison */
+            club_comparison: boolean;
+            /** Parent Reports */
+            parent_reports: boolean;
+            /** Server Pdf */
+            server_pdf: boolean;
+            /** Athlete Import */
+            athlete_import: boolean;
+        };
+        /** FeaturesOut */
+        FeaturesOut: {
+            /** Club Comparison */
+            club_comparison: boolean;
+            /** Parent Reports */
+            parent_reports: boolean;
+            /** Server Pdf */
+            server_pdf: boolean;
+            /** Athlete Import */
+            athlete_import: boolean;
+        };
         /** FieldProblemOut */
         FieldProblemOut: {
             /** Field */
@@ -3654,6 +3996,40 @@ export interface components {
         HTTPValidationError: {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
+        };
+        /** HealthCheckOut */
+        HealthCheckOut: {
+            /**
+             * Name
+             * @enum {string}
+             */
+            name: "database" | "migrations" | "storage" | "pdf" | "email" | "backup" | "catalog" | "accounts";
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ok" | "warning" | "error" | "off";
+            /** Code */
+            code: string;
+            /** Data */
+            data: {
+                [key: string]: unknown;
+            };
+        };
+        /** ImpersonateIn */
+        ImpersonateIn: {
+            /** Reason */
+            reason: string;
+        };
+        /** ImpersonationOut */
+        ImpersonationOut: {
+            /** Admin Name */
+            admin_name: string;
+            /**
+             * Expires At
+             * Format: date-time
+             */
+            expires_at: string;
         };
         /** ImportCommitOut */
         ImportCommitOut: {
@@ -3793,6 +4169,12 @@ export interface components {
             invitation: components["schemas"]["InvitationOut"];
             /** Token */
             token: string;
+            /**
+             * Email
+             * @default off
+             * @enum {string}
+             */
+            email: "sent" | "failed" | "off" | "limited";
         };
         /** InvitationOut */
         InvitationOut: {
@@ -3908,6 +4290,11 @@ export interface components {
              */
             expires_at: string;
         };
+        /** LogoIn */
+        LogoIn: {
+            /** Content Base64 */
+            content_base64: string;
+        };
         /** MeOut */
         MeOut: {
             /**
@@ -3934,6 +4321,8 @@ export interface components {
             mfa_setup_required: boolean;
             /** Memberships */
             memberships: components["schemas"]["MembershipOut"][];
+            features: components["schemas"]["FeaturesOut"];
+            impersonation?: components["schemas"]["ImpersonationOut"] | null;
         };
         /** MeUpdateIn */
         MeUpdateIn: {
@@ -4268,6 +4657,13 @@ export interface components {
                 [key: string]: string;
             };
         };
+        /** ReauthIn */
+        ReauthIn: {
+            /** Password */
+            password: string;
+            /** Code */
+            code?: string | null;
+        };
         /** RecoveryCodesOut */
         RecoveryCodesOut: {
             /** Recovery Codes */
@@ -4561,6 +4957,70 @@ export interface components {
              */
             athlete_id: string;
         };
+        /** SmtpIn */
+        SmtpIn: {
+            /** Enabled */
+            enabled: boolean;
+            /** Host */
+            host: string;
+            /**
+             * Port
+             * @enum {integer}
+             */
+            port: 25 | 465 | 587 | 2525;
+            /**
+             * Security
+             * @enum {string}
+             */
+            security: "starttls" | "tls";
+            /**
+             * Username
+             * @default
+             */
+            username: string;
+            /** Password */
+            password?: string | null;
+            /**
+             * From Email
+             * Format: email
+             */
+            from_email: string;
+            /**
+             * From Name
+             * @default
+             */
+            from_name: string;
+        };
+        /** SmtpOut */
+        SmtpOut: {
+            /** Enabled */
+            enabled: boolean;
+            /** Host */
+            host: string;
+            /** Port */
+            port: number;
+            /**
+             * Security
+             * @enum {string}
+             */
+            security: "starttls" | "tls";
+            /** Username */
+            username: string;
+            /** Has Password */
+            has_password: boolean;
+            /** From Email */
+            from_email: string;
+            /** From Name */
+            from_name: string;
+            /** Public Url */
+            public_url: string;
+            /** Last Ok */
+            last_ok?: boolean | null;
+            /** Last Code */
+            last_code?: string | null;
+            /** Last At */
+            last_at?: string | null;
+        };
         /**
          * StrengthOut
          * @description Nitelik başına normatif seviye ortalaması (1–6); durum simge + sözcükle gösterilir. Yön göstericidir.
@@ -4580,6 +5040,18 @@ export interface components {
              * @enum {string}
              */
             state: "strong" | "middle" | "develop";
+        };
+        /** SystemHealthOut */
+        SystemHealthOut: {
+            /** Version */
+            version: string;
+            /**
+             * Checked At
+             * Format: date-time
+             */
+            checked_at: string;
+            /** Checks */
+            checks: components["schemas"]["HealthCheckOut"][];
         };
         /** TeamMemberOut */
         TeamMemberOut: {
@@ -5144,6 +5616,24 @@ export interface operations {
             };
         };
     };
+    stop_impersonation_api_v1_auth_impersonation_stop_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     change_password_api_v1_auth_password_post: {
         parameters: {
             query?: never;
@@ -5558,6 +6048,41 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TemporaryPasswordOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    impersonate_api_v1_admin_users__user_id__impersonate_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                user_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ImpersonateIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImpersonationOut"];
                 };
             };
             /** @description Validation Error */
@@ -6285,6 +6810,397 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_brand_api_v1_brand_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BrandOut"];
+                };
+            };
+        };
+    };
+    get_logo_api_v1_brand_logo_get: {
+        parameters: {
+            query?: {
+                v?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    set_brand_api_v1_admin_system_brand_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BrandIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BrandOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    set_logo_api_v1_admin_system_brand_logo_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LogoIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BrandOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_logo_api_v1_admin_system_brand_logo_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BrandOut"];
+                };
+            };
+        };
+    };
+    get_smtp_api_v1_admin_system_smtp_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SmtpOut"];
+                };
+            };
+        };
+    };
+    set_smtp_api_v1_admin_system_smtp_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SmtpIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SmtpOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    test_smtp_api_v1_admin_system_smtp_test_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SmtpOut"];
+                };
+            };
+        };
+    };
+    get_features_api_v1_admin_system_features_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeaturesOut"];
+                };
+            };
+        };
+    };
+    set_features_api_v1_admin_system_features_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FeaturesIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeaturesOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_backups_api_v1_admin_system_backups_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BackupsOut"];
+                };
+            };
+        };
+    };
+    request_backup_api_v1_admin_system_backups_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BackupRunOut"];
+                };
+            };
+        };
+    };
+    set_backup_config_api_v1_admin_system_backups_config_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BackupConfig"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BackupConfig"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    download_backup_api_v1_admin_system_backups__run_id__download_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReauthIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    system_health_api_v1_admin_system_health_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SystemHealthOut"];
                 };
             };
         };

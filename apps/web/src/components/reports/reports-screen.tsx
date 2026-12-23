@@ -3,7 +3,7 @@
 import type { Athlete, DownloadedFile } from "@performetre/api-client";
 import { localeInfo, locales, type Locale } from "@performetre/i18n";
 import { useQueries, useQuery } from "@tanstack/react-query";
-import { Building2, ClipboardList, FileDown, HeartHandshake, Info, Languages, RotateCw, UserRound } from "lucide-react";
+import { Building2, ClipboardList, FileDown, HeartHandshake, Info, Languages, Lock, RotateCw, UserRound } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useMemo, useState, type ReactNode } from "react";
@@ -146,7 +146,9 @@ function ParentReports() {
   return (
     <>
       <PageHeader title={t("title")} description={t("parentSubtitle")} />
-      {loading ? <Skeleton className="h-96" /> : !athlete ? (
+      {!user.features.parent_reports ? (
+        <Card><EmptyState icon={<Lock />} title={t("parentOff")} /></Card>
+      ) : loading ? <Skeleton className="h-96" /> : !athlete ? (
         <Card><EmptyState icon={<UserRound />} title={t("parentNone")} /></Card>
       ) : (
         <div className="flex flex-col gap-5">
@@ -195,6 +197,7 @@ function ReportViewer({ queryKey, title, html, pdf }: {
 }) {
   const t = useTranslations("reports");
   const onError = useApiErrorToast();
+  const { features } = useSessionUser();
   const [busy, setBusy] = useState(false);
   const doc = useQuery({ queryKey, queryFn: html, staleTime: 30_000, retry: false });
   const download = async () => {
@@ -210,9 +213,11 @@ function ReportViewer({ queryKey, title, html, pdf }: {
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center gap-3">
-        <Button type="button" onClick={download} disabled={busy || !doc.data} loading={busy}>
-          {busy ? null : <FileDown aria-hidden="true" />}{busy ? t("preparingPdf") : t("downloadPdf")}
-        </Button>
+        {features.server_pdf ? (
+          <Button type="button" onClick={download} disabled={busy || !doc.data} loading={busy}>
+            {busy ? null : <FileDown aria-hidden="true" />}{busy ? t("preparingPdf") : t("downloadPdf")}
+          </Button>
+        ) : null}
         <p className="text-sm text-muted">{t("previewNote")}</p>
       </div>
       {doc.isLoading ? <Skeleton className="h-[70vh]" /> : doc.isError ? (

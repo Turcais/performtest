@@ -63,7 +63,8 @@
     "team": "Team und Eltern",
     "privacy": "Datenschutz",
     "catalogAdmin": "Katalog und Normen",
-    "textsAdmin": "Texte und Übersetzungen"
+    "textsAdmin": "Texte und Übersetzungen",
+    "system": "System"
   },
   "roles": {
     "superadmin": "Systemadministrator",
@@ -203,7 +204,18 @@
     "report_pdf": "Bericht als PDF heruntergeladen",
     "texts_save": "Einen Text oder eine Übersetzung geändert",
     "texts_review": "Übersetzungen als geprüft markiert",
-    "texts_import": "Übersetzungsdatei importiert"
+    "texts_import": "Übersetzungsdatei importiert",
+    "system_brand": "Markeneinstellungen geändert",
+    "system_logo": "Logo geändert",
+    "system_smtp": "E-Mail-Server-Einstellungen geändert",
+    "system_smtp_test": "Test-E-Mail gesendet",
+    "system_features": "Funktionen ein- oder ausgeschaltet",
+    "system_backup_config": "Sicherungsplan geändert",
+    "system_backup_request": "Sicherung angefordert",
+    "system_backup_download": "Sicherungsdatei heruntergeladen",
+    "admin_impersonate_start": "Ansicht als Benutzer gestartet",
+    "admin_impersonate_stop": "Ansicht als Benutzer beendet",
+    "club_invite_email": "Einladung per E-Mail gesendet"
   },
   "comingSoon": {
     "title": "Dieser Bereich wird vorbereitet",
@@ -436,7 +448,28 @@
     "texts_invalid": "Der Text wurde nicht gespeichert; beheben Sie die angezeigten Probleme.",
     "texts_not_found": "Text nicht gefunden.",
     "texts_unreadable": "Die Datei konnte nicht gelesen werden. Laden Sie eine hier heruntergeladene XLIFF-1.2- oder JSON-Datei hoch.",
-    "texts_other_locale": "Diese Datei gehört zu einer anderen Sprache. Wählen Sie zuerst diese Sprache."
+    "texts_other_locale": "Diese Datei gehört zu einer anderen Sprache. Wählen Sie zuerst diese Sprache.",
+    "serviceDownTitle": "Der Server ist gerade nicht erreichbar",
+    "serviceDownBody": "Ihre Daten sind sicher. Es läuft eine Wartung oder eine kurze Störung; versuchen Sie es in einigen Minuten erneut.",
+    "unexpectedTitle": "Etwas ist schiefgelaufen",
+    "auth_impersonation_read_only": "Diese Ansicht ist schreibgeschützt; als anderer Benutzer können Sie nichts ändern.",
+    "auth_impersonation_ended": "Die Ansicht als Benutzer ist beendet; Sie sind wieder in Ihrem Konto.",
+    "admin_cannot_impersonate": "Ansicht nicht möglich: Es ist Ihr eigenes, ein Administrator- oder ein inaktives Konto.",
+    "features_disabled": "Diese Funktion wurde vom Systemadministrator deaktiviert.",
+    "system_logo_invalid": "Das Logo konnte nicht gelesen werden. Laden Sie eine PNG- oder JPEG-Datei hoch.",
+    "system_logo_too_large": "Die Logodatei ist zu groß (höchstens 512 KB).",
+    "system_logo_dimensions": "Breite und Höhe des Logos müssen zwischen 16 und 2000 Pixel liegen.",
+    "system_smtp_password_required": "Server, Port oder Benutzername wurde geändert; geben Sie das Passwort erneut ein.",
+    "system_email_not_configured": "Der E-Mail-Server ist noch nicht eingerichtet.",
+    "system_email_password_unreadable": "Das gespeicherte Passwort lässt sich nicht entschlüsseln (Geheimschlüssel des Servers geändert). Bitte neu eingeben und speichern.",
+    "system_email_connect": "Keine Verbindung zum E-Mail-Server. Prüfen Sie Servername, Port und Firewall.",
+    "system_email_tls": "Keine sichere Verbindung möglich. Prüfen Sie Verbindungssicherheit, Port und Serverzertifikat.",
+    "system_email_auth": "Der E-Mail-Server hat Benutzername oder Passwort abgelehnt.",
+    "system_email_rejected": "Der E-Mail-Server hat die Absender- oder Empfängeradresse abgelehnt.",
+    "system_email_protocol": "Der E-Mail-Server hat unerwartet geantwortet.",
+    "system_backup_worker_down": "Der Sicherungsdienst läuft nicht; es kann keine Sicherung erstellt werden.",
+    "system_backup_already_running": "Es läuft bereits eine Sicherung; warten Sie, bis sie fertig ist.",
+    "system_backup_not_found": "Sicherungsdatei nicht gefunden; die Aufbewahrungsfrist ist möglicherweise abgelaufen."
   },
   "workspace": {
     "label": "Arbeitsbereich (Verein)",
@@ -1243,7 +1276,8 @@
     "previewNote": "Die Vorschau hat denselben Inhalt wie die PDF-Seite.",
     "loadFailed": "Der Bericht konnte nicht geladen werden.",
     "retry": "Erneut versuchen",
-    "parentNone": "Mit Ihrem Konto ist keine Sportlerin und kein Sportler verknüpft. Bitte wenden Sie sich an die Vereinsverwaltung."
+    "parentNone": "Mit Ihrem Konto ist keine Sportlerin und kein Sportler verknüpft. Bitte wenden Sie sich an die Vereinsverwaltung.",
+    "parentOff": "Elternberichte sind derzeit deaktiviert. Bei Fragen wenden Sie sich an Ihren Verein."
   },
   "mfa": {
     "title": "Zwei-Schritt-Verifizierung",
@@ -1330,7 +1364,10 @@
     "searchAthlete": "Athleten suchen",
     "noAthlete": "Keine Athleten zum Hinzufügen gefunden.",
     "adminOnlyTitle": "Sie sind in diesem Verein kein Administrator",
-    "adminOnlyBody": "Nur der Vereinsadministrator kann das Team von {club} bearbeiten. Wählen Sie oben einen Verein, den Sie verwalten."
+    "adminOnlyBody": "Nur der Vereinsadministrator kann das Team von {club} bearbeiten. Wählen Sie oben einen Verein, den Sie verwalten.",
+    "emailSent": "Die Einladung wurde an {email} gesendet. Falls sie nicht ankommt, geben Sie den Link unten selbst weiter.",
+    "email_failed": "Die Einladung konnte nicht per E-Mail gesendet werden. Geben Sie den Link unten selbst weiter.",
+    "email_limited": "Zu viele Einladungen in kurzer Zeit; diese wurde nicht gesendet. Geben Sie den Link unten selbst weiter."
   },
   "privacy": {
     "pageTitle": "Datenschutz",
@@ -1728,10 +1765,185 @@
       "c_step": "Schritte im Feld",
       "c_note": "Hinweise zu den Zeichnungen",
       "c_battery": "Angaben zur Testbatterie",
-      "c_visual": "Beschriftungen der Zeichnungen"
+      "c_visual": "Beschriftungen der Zeichnungen",
+      "impersonation": "Ansicht als Benutzer",
+      "r_email": "E-Mails"
     },
     "areaCatalog": "Testkatalog",
     "catalogHint": "Testnamen, Protokolle und Beschriftungen der Zeichnungen. Der türkische Text wird auf der Seite „Katalog und Normen“ geändert; die Übersetzung einer geänderten Zeile gilt dann als fehlend, und bis zur Übersetzung erscheint Türkisch. Quellenangaben bleiben in der Originalsprache.",
     "plainHint": "Schreiben Sie reinen Text. Ein Fettdruck-Zeichen ** bleibt unverändert stehen."
+  },
+  "impersonation": {
+    "start": "Als dieser Benutzer ansehen",
+    "about": "Sie öffnen die App schreibgeschützt, so wie diese Person sie sieht; ändern können Sie nichts. Höchstens 30 Minuten. Beginn, Ende und Begründung stehen unter Ihrem Namen im Prüfprotokoll.",
+    "reason": "Begründung",
+    "reasonHint": "Zum Beispiel: „Elternteil meldet, dass der Bericht fehlt.“ Bitte keine Gesundheitsdaten.",
+    "reasonShort": "Geben Sie eine Begründung mit mindestens 5 Zeichen ein.",
+    "begin": "Ansicht starten",
+    "label": "Ansicht als Benutzer",
+    "title": "Sie sehen die App als <name></name>.",
+    "body": "Schreibgeschützt; Aufrufe werden unter {admin} protokolliert.",
+    "remaining": "Verbleibend: {minutes} Min.",
+    "stop": "Zurück zu meinem Konto",
+    "audited": "Während der Ansicht als Benutzer"
+  },
+  "system": {
+    "subtitle": "Zustand, Sicherungen und allgemeine Einstellungen der Plattform.",
+    "saved": "Einstellungen gespeichert.",
+    "refresh": "Aktualisieren",
+    "on": "Ein",
+    "offState": "Aus",
+    "tab": {
+      "health": "Zustand",
+      "backup": "Sicherungen",
+      "email": "E-Mail",
+      "brand": "Marke",
+      "features": "Funktionen"
+    },
+    "status": {
+      "ok": "In Ordnung",
+      "warning": "Achtung",
+      "error": "Problem",
+      "off": "Aus"
+    },
+    "summary": {
+      "ok": "Alles läuft",
+      "warning": "Läuft, einige Punkte brauchen Aufmerksamkeit",
+      "error": "Es gibt Probleme, die behoben werden müssen"
+    },
+    "checkedAt": "Zuletzt geprüft: {time} · Version {version}",
+    "name": {
+      "database": "Datenbank",
+      "migrations": "Datenbankstruktur",
+      "storage": "Sicherungsspeicher",
+      "pdf": "PDF-Erstellung",
+      "email": "E-Mail",
+      "backup": "Sicherung",
+      "catalog": "Katalogversion",
+      "accounts": "Sitzungen und Anmeldungen"
+    },
+    "check": {
+      "database_ok": "Antwort in {ms} ms · Größe {size_bytes} · PostgreSQL {version}",
+      "database_slow": "Langsame Antwort ({ms} ms) · Größe {size_bytes} · PostgreSQL {version}",
+      "migrations_ok": "Entspricht dem, was die Anwendung erwartet ({current}).",
+      "migrations_unknown": "Die Version der Struktur ließ sich nicht ermitteln.",
+      "migrations_mismatch": "Datenbank: {current}, erwartet: {expected}. Das Update ist evtl. unvollständig; führen Sie die Migration erneut aus.",
+      "storage_ok": "{free_bytes} von {total_bytes} frei.",
+      "storage_low": "Wird knapp: {free_bytes} von {total_bytes} frei. Schaffen Sie Platz oder verkürzen Sie die Aufbewahrung.",
+      "storage_off": "Der Sicherungsordner ist mit diesem Server nicht verbunden.",
+      "pdf_ok": "Der PDF-Generator ist bereit.",
+      "pdf_off": "Unter „Funktionen“ ausgeschaltet.",
+      "pdf_missing": "Der für PDFs nötige Browser fehlt auf dem Server; PDFs können nicht heruntergeladen werden.",
+      "email_ok": "Letzter erfolgreicher Versand: {at}.",
+      "email_off": "Aus; Einladungslinks werden von Hand weitergegeben.",
+      "email_untested": "Ein, aber noch nicht getestet. Senden Sie im Tab „E-Mail“ einen Test.",
+      "email_failed": "Letzter Versand fehlgeschlagen ({at}). {error}",
+      "backup_ok": "Letzte Sicherung: {at}.",
+      "backup_worker_down": "Der Sicherungsdienst läuft nicht. Letzte Sicherung: {at}.",
+      "backup_failed": "Die letzte Sicherung ist fehlgeschlagen. Letzte gültige Sicherung: {at}.",
+      "backup_schedule_off": "Tägliche Sicherung ist aus. Letzte Sicherung: {at}.",
+      "backup_overdue": "Die letzte Sicherung ist älter als erwartet: {at}.",
+      "backup_never": "Es wurde noch keine Sicherung erstellt.",
+      "catalog_builtin": "Integrierter Katalog ({version}).",
+      "catalog_release": "Veröffentlichte Version aktiv: {version}.",
+      "accounts_ok": "Offene Sitzungen: {sessions_active} · letzte 24 Std.: {failed_logins_24h} Fehlanmeldungen, {denied_24h} abgelehnte Anfragen"
+    },
+    "backup": {
+      "title": "Datenbanksicherungen",
+      "about": "Jede Sicherung enthält die ganze Plattform: Vereine, Sportler, Messungen, Konten und Einstellungen. Danach wird ihre Lesbarkeit geprüft.",
+      "now": "Jetzt sichern",
+      "running": "Sicherung läuft…",
+      "requested": "Sicherung eingeplant; sie beginnt in wenigen Sekunden.",
+      "empty": "Noch keine Sicherungen",
+      "workerDownSince": "Der Sicherungsdienst läuft nicht (zuletzt gesehen: {time}). Es wird nicht gesichert; starten Sie den Dienst „backup“ auf dem Server.",
+      "workerNever": "Der Sicherungsdienst lief noch nie. Es wird nicht gesichert; starten Sie den Dienst „backup“ auf dem Server.",
+      "kind": {
+        "scheduled": "Automatisch",
+        "manual": "Manuell gestartet"
+      },
+      "status": {
+        "queued": "Wartet",
+        "running": "Läuft",
+        "done": "Bereit",
+        "failed": "Fehlgeschlagen",
+        "expired": "Abgelaufen, gelöscht"
+      },
+      "error": {
+        "timeout": "dauerte zu lange",
+        "dump_failed": "Datenbank nicht lesbar",
+        "verify_failed": "Datei hat die Prüfung nicht bestanden",
+        "disk": "kein Speicherplatz oder nicht beschreibbar",
+        "interrupted": "unterbrochen"
+      },
+      "download": "Sicherung herunterladen",
+      "downloadWarning": "Die Datei enthält alle personenbezogenen Daten von Sportlern und Benutzern unverschlüsselt. Nur auf einem verschlüsselten Datenträger aufbewahren, nie per E-Mail senden. Der Download wird protokolliert.",
+      "password": "Ihr Passwort",
+      "code": "Bestätigungscode",
+      "schedule": "Zeitplan und Aufbewahrung",
+      "daily": "Täglich automatisch sichern",
+      "hour": "Uhrzeit",
+      "hourHint": "In Ihrer Zeitzone; kann sich durch die Sommerzeit um eine Stunde verschieben.",
+      "keep": "Aufbewahrung in Tagen",
+      "keepHint": "Abgelaufene Sicherungen werden gelöscht; die letzte gültige bleibt immer erhalten.",
+      "keepRange": "Geben Sie eine ganze Zahl von 1 bis 365 ein.",
+      "restoreNote": "Sicherungen liegen auf diesem Server: Geht er verloren, sind auch sie weg – kopieren Sie sie regelmäßig an einen anderen Ort. Gelöschte Personen bleiben in älteren Sicherungen, bis diese ablaufen. Wiederhergestellt wird nur per Befehl auf dem Server, damit nicht versehentlich alles überschrieben wird."
+    },
+    "email": {
+      "title": "E-Mail-Server (SMTP)",
+      "about": "Angaben Ihrer Organisation oder Ihres E-Mail-Anbieters. Einladungen gehen über diesen Server, in der Sprache der eingeladenen Person.",
+      "enabled": "Einladungen per E-Mail senden",
+      "enabledHint": "Wenn aus, geben Sie den Einladungslink selbst weiter.",
+      "host": "Server",
+      "security": "Verbindungssicherheit",
+      "port": "Port",
+      "username": "Benutzername",
+      "password": "Passwort",
+      "passwordHint": "Wird verschlüsselt gespeichert und nie wieder angezeigt.",
+      "passwordKept": "Ein Passwort ist gespeichert; leer lassen, um es beizubehalten.",
+      "passwordAgain": "Serverdaten geändert: Passwort erneut eingeben.",
+      "from": "Absenderadresse",
+      "fromHint": "Für Empfänger sichtbar; der Server muss von dieser Adresse senden dürfen.",
+      "fromName": "Absendername",
+      "fromNameHint": "Wenn leer, wird der Name der Organisation verwendet.",
+      "linkBase": "Links in den E-Mails öffnen diese Adresse:",
+      "invalid": "Nicht gespeichert: Prüfen Sie Servername und Absenderadresse.",
+      "testTitle": "Test-E-Mail",
+      "testAbout": "Wird mit den gespeicherten Einstellungen nur an Ihre Adresse gesendet: {email}",
+      "test": "Test senden",
+      "testSent": "Test-E-Mail an {email} gesendet. Falls sie nicht ankommt, prüfen Sie den Spam-Ordner.",
+      "saveFirst": "Speichern Sie die Änderungen vor dem Test.",
+      "lastOk": "Letzter erfolgreicher Versand: {time}",
+      "lastFailed": "Letzter Versand fehlgeschlagen ({time})."
+    },
+    "brand": {
+      "title": "Name und Farbe der Organisation",
+      "about": "Erscheint auf der Anmeldeseite, im Menü, in Berichten und E-Mails.",
+      "name": "Name der Organisation",
+      "nameHint": "Wenn leer, wird „Performetre“ angezeigt.",
+      "accent": "Akzentfarbe",
+      "accentHint": "Alle sind auf Lesbarkeit in Hell und Dunkel geprüft. Anmeldebild und Diagrammfarben bleiben gleich.",
+      "color": {
+        "petrol": "Petrol",
+        "ocean": "Ozeanblau",
+        "indigo": "Indigo",
+        "plum": "Pflaume",
+        "graphite": "Graphit"
+      },
+      "logo": "Logo",
+      "logoHint": "PNG oder JPEG, höchstens 512 KB. Ein PNG mit transparentem Hintergrund passt auch in den dunklen Modus.",
+      "upload": "Logo hochladen",
+      "remove": "Logo entfernen"
+    },
+    "feature": {
+      "about": "Eine ausgeschaltete Funktion ist sofort in allen Vereinen aus; Daten bleiben erhalten und sie kehrt beim Einschalten zurück.",
+      "parent_reports": "Berichtszugang für Eltern",
+      "parent_reportsHint": "Eltern können den Bericht ihres eigenen Kindes sehen. Trainer können Elternberichte in jedem Fall erstellen.",
+      "club_comparison": "Vergleich zwischen Vereinen",
+      "club_comparisonHint": "Nur Vereine mit Einwilligung, nur mit zusammengefassten Werten.",
+      "athlete_import": "Sportler aus Datei importieren",
+      "athlete_importHint": "Sammelerfassung aus einer Excel- oder CSV-Datei.",
+      "server_pdf": "PDF-Download",
+      "server_pdfHint": "Berichte sind auch dann am Bildschirm lesbar. Bei Überlastung des Servers vorübergehend ausschalten."
+    }
   }
 }

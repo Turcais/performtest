@@ -254,5 +254,24 @@
     },
     "wilcoxon": "Wilcoxon de rangos con signo",
     "insufficient": "deportistas que cambiaron {k} < {min}: solo descriptivo; no se realizó la prueba"
+  },
+  "email": {
+    "role": {
+      "coach": "entrenador/a",
+      "parent": "madre, padre o tutor",
+      "club_admin": "administrador/a del club"
+    },
+    "invite": {
+      "subject": "{club}: invitación a Performetre",
+      "title": "{club} le ha invitado",
+      "body": "{club} le ha invitado a Performetre. Su función: {role}. Pulse el botón para crear su cuenta o unirse con la que ya tiene.",
+      "button": "Abrir la invitación",
+      "expires": "El enlace es válido hasta el {date} y se puede usar una sola vez. No lo reenvíe.",
+      "ignore": "Si no esperaba esta invitación, puede borrar el mensaje; no se crea ninguna cuenta si no se usa el enlace."
+    },
+    "test": {
+      "title": "Mensaje de prueba de Performetre",
+      "body": "Si lee este mensaje, la configuración del correo funciona. No tiene que hacer nada."
+    }
   }
 }

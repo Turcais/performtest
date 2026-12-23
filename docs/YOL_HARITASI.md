@@ -151,7 +151,7 @@ Her faz: ayrı commit(ler), testler yeşil, bilimsel regresyon (`araclar/reg.py`
 - Doğrulama: API 190 test (Faz 3'te +41), tokens 48, api-client 6, i18n 15, `tsc` temiz; uçtan uca (Playwright): tr/ar/ru/de, 1366 ve 390 px, personel ve veli; yatay taşma yok, konsol hatası yok, PDF ve Excel indirme. Eski `olcut/` bu fazda değişmedi.
 - Faz 3'e alınıp sonraya kalanlar (açık): taslakta çalışma (tez deseni: grup + ön/ara/son), ilgi anketi formu (şimdilik içe aktarma ile gelir), SWFT özel ekranı, antrenör ve kulüp raporunun çevirisi. Öneri: Faz 4'ün başında, katalog/içerik editörüyle birlikte.
 
-### Faz 4 — Admin: tam yönetim (sürüyor; 4a–4d ve katalog çevirisi tamam)
+### Faz 4 — Admin: tam yönetim (sürüyor; 4a–4e ve katalog çevirisi tamam)
 
 **4a ✅ Hesaplar ve erişim**
 - **İki adımlı doğrulama** (TOTP): `security/totp.py`, `mfa.py`; anahtar AES-GCM ile şifreli, her kod bir kez geçer, 10 tek kullanımlık kurtarma kodu (yalnız özet). Yanlış kod hesap/IP kilidine sayılır. Sistem yöneticisinde zorunlu: kurmadan bütün uçlar 403 (`auth.mfa_setup_required`), web `/two-factor`; üretimde kapatılamaz (`PERFORMETRE_SUPERADMIN_MFA_REQUIRED`). Öbür roller isteğe bağlı (Hesap ayarları). Telefon + kod kaybı: başka sistem yöneticisi sıfırlar; tek yönetici ise sunucuda `cli reset-mfa --email …`.
@@ -182,7 +182,7 @@ Her faz: ayrı commit(ler), testler yeşil, bilimsel regresyon (`araclar/reg.py`
 - **Denetim** (kayıtta, içe aktarmada ve okurken): ICU söz dizimi, yer tutucular, çoğul biçimler (ru, ar), biçim işaretleri, başka HTML yok, Excel sayfa/sütun adı kuralları. Uygulama güncellenince uymayan düzeltme gösterilmez, yerleşik metin kullanılır (editörde yazar).
 - **Dosya**: XLIFF 1.2 ve JSON; içe aktarma önce önizlenir, sorunlu satırlar alınmaz. Türkçe kaynak yalnız JSON.
 - API yanıt vermezse web son bilinen düzeltmeyi, o da yoksa yerleşik metni kullanır (en çok 1,5 sn bekler).
-- Kapsam dışı (açık): antrenör ve kulüp raporu Türkçedir, buradan çevrilmez (katalog: aşağıda); makine çevirisi hizmeti bağlı değildir. Bilinen, 4d'den önce de vardı: API tamamen kapalıyken giriş sayfası 500 verir (oturum denetimi) — 4e sağlık işinde.
+- Kapsam dışı (açık): antrenör ve kulüp raporu Türkçedir, buradan çevrilmez (katalog: aşağıda); makine çevirisi hizmeti bağlı değildir. Bilinen (4e'de giderildi): API tamamen kapalıyken giriş sayfası 500 verirdi (oturum denetimi) — 4e sağlık işinde.
 - Doğrulama: API 423 test (+80); uçtan uca giriş ekranı, menü, veli raporu (iki işçi süreci), çakışma, XLIFF gidiş-dönüş, 7 dil, 390 px.
 
 **4d+ ✅ Katalog çevirisi** (`engine/catalog_text.py`, göç 0008, `packages/i18n/catalog/<dil>.json`; web `work/catalog-text.ts`)
@@ -194,7 +194,17 @@ Her faz: ayrı commit(ler), testler yeşil, bilimsel regresyon (`araclar/reg.py`
 - Doğrulama: API 462 test (+39); 6 dilde ekranlarda Türkçe ad taraması, 147 görselde taşma/üst üste binme ölçümü (7 dil), Arapça RTL, 390 px.
 
 **Kalan**
-- 4e: marka, yedek, sağlık, SMTP, gözetimli kimliğe bürünme · 4f: Faz 3'ten kalanlar.
+**4e — Sistem (✅)** — göç `0009`; web *Yönetim → Sistem* (`/admin/system`), yalnız sistem yöneticisi:
+- **Sağlık**: veritabanı, şema sürümü, yedekleme, yedek alanı, e-posta, PDF, katalog sürümü, oturum/hatalı giriş sayıları; dakikada bir yenilenir.
+- **Yedekler**: ayrı `backup` hizmeti (`deploy/backup/worker.sh`, yalnız okuyan `performetre_backup` rolü) her gün ve istenince `pg_dump` alır, dosyayı denetler, SHA-256 yazar, süresi dolanı siler (son geçerli yedek her zaman kalır). İndirme parola (varsa iki adımlı kod) ister ve denetim kaydına yazılır. Geri yükleme arayüzde bilerek yok: `restore.sh` (§6).
+- **E-posta (SMTP)**: yalnız TLS/STARTTLS; parola AES-256-GCM ile şifreli, bir daha gösterilmez, sunucu değişince yeniden istenir. Davetler davetlinin dilinde gönderilir; gönderilemezse bağlantı elle iletilir. Deneme yalnız yöneticinin kendi adresine.
+- **Marka**: kurum adı, logo (PNG/JPEG), kontrastı testli beş vurgu rengi (`packages/tokens` `accents`); giriş, menü, rapor ve e-postada.
+- **Özellikler**: veli rapor erişimi, kulüpler arası karşılaştırma, dosyadan aktarma, sunucuda PDF — kapatma API'de uygulanır, arayüz de gizler.
+- **Bu kullanıcı gibi gör**: gerekçe zorunlu, en çok 30 dakika, **salt okunur** (veritabanı işlemi `READ ONLY`); her sayfada şerit; denetim kaydında gerçek yönetici. Sistem yöneticisi ve pasif hesap hedef olamaz; hesap ayarları açılmaz.
+- API kapalıyken giriş ve uygulama 500 yerine "Sunucuya şu an ulaşılamıyor" gösterir.
+- Kapsam dışı (açık): "parolamı unuttum" e-postası (artık mümkün); yedeğin sunucu dışına otomatik kopyası ve dosya şifrelemesi; gerçek Docker yığınında tatbikat (Faz 6).
+
+- Kalan: 4f — Faz 3'ten kalanlar.
 
 Kapsamın tamamı:
 - Kullanıcı/kulüp/sporcu: davet bağlantısı (e-posta), rol atama, askıya alma, oturumları kapatma, kulüp arşivleme, sporcu taşıma/birleştirme.
@@ -259,4 +269,15 @@ docker compose run --rm api python -m performetre_api.cli create-superadmin --em
 - Dışarıya yalnız Caddy açılır (80/443); Let's Encrypt sertifikasını kendisi alır. API ve web iç ağdadır; veritabanı ağı (`backend`) internete kapalıdır.
 - Sırlar `.env` dosyasında verilmezse yığın **başlamaz** (eski sistemdeki gömülü varsayılan parolalar bilinçli olarak yok). API de üretimde zayıf anahtar, `*` köken ya da güvensiz çerezle açılmayı reddeder.
 - API kilit dosyası (`apps/api/requirements.lock.txt`) yenilenirken temiz bir sanal ortamda `pip install apps/api` → `pip freeze --exclude performetre-api`; sonra `pip install --no-deps -r ...` + `pip check` ile denetleyin.
-- Yedek: `docker compose exec db pg_dump -U postgres performetre > yedek.sql` (Faz 4'te arayüzden, Faz 6'da geri yükleme tatbikatı).
+- **Yedek**: `backup` hizmeti yığınla birlikte başlar; durum ve takvim *Sistem → Yedekler*'de. Dosyalar `backups` hacmindedir ve şifresizdir: düzenli olarak sunucu dışına, şifreli bir yere kopyalayın. `.env`'i (özellikle `PERFORMETRE_SECRET_KEY`) ayrıca saklayın; o olmadan iki adımlı doğrulama ve SMTP parolası çözülemez.
+- **Geri yükleme** (önce denetler ve yan veritabanına yükler; `--swap` ile yerine koyar, eski veritabanı `performetre_eski_<zaman>` adıyla durur):
+  ```bash
+  docker compose stop web api backup
+  docker compose run --rm restore                      # yedekleri listeler
+  docker compose run --rm restore <dosya adı>          # dener, canlıya dokunmaz
+  docker compose run --rm restore <dosya adı> --swap
+  docker compose up -d
+  ```
+  Betik, yedekten sonra kişisel verisi silinmiş kişileri "DİKKAT" ile listeler: bunları yeniden silin. Yerel PostgreSQL'de denendi; Docker yığınında ilk kurulumda bir kez deneyin.
+- **4e'den önceki kurulumu yükseltme**: `.env`'e `PERFORMETRE_DB_BACKUP_PASSWORD` ekleyin → `docker compose up -d db` → `docker compose exec db sh /docker-entrypoint-initdb.d/10-roles.sh` → `docker compose up -d --build`.
+- **E-posta**: *Sistem → E-posta*'ya sağlayıcınızın SMTP bilgilerini girin, kaydedin, "Deneme gönder". Gönderen alan adının SPF/DKIM kaydı yoksa davetler istenmeyen klasörüne düşebilir.

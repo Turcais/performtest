@@ -11,6 +11,8 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { Providers } from "@/components/providers/providers";
+import { BrandProvider } from "@/components/shell/brand-context";
+import { getBrand } from "@/lib/brand";
 import { readTheme } from "@/lib/theme";
 
 export function generateStaticParams() {
@@ -43,13 +45,15 @@ export default async function LocaleLayout({ children, params }: { children: Rea
   if (!isLocale(locale)) notFound();
   setRequestLocale(locale);
   const { dir } = localeInfo[locale];
-  const theme = await readTheme();
+  const [theme, brand] = await Promise.all([readTheme(), getBrand()]);
 
   return (
-    <html lang={locale} dir={dir} data-theme={theme} suppressHydrationWarning>
+    <html lang={locale} dir={dir} data-theme={theme} data-accent={brand.accent} suppressHydrationWarning>
       <body>
         <NextIntlClientProvider>
-          <Providers dir={dir}>{children}</Providers>
+          <Providers dir={dir}>
+            <BrandProvider brand={brand}>{children}</BrandProvider>
+          </Providers>
         </NextIntlClientProvider>
       </body>
     </html>

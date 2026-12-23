@@ -5,10 +5,11 @@ import { Suspense } from "react";
 import { CentileArt } from "@/components/auth/centile-art";
 import { LoginForm } from "@/components/auth/login-form";
 import { LocaleSwitcher } from "@/components/shell/locale-switcher";
-import { Logo, LogoMark } from "@/components/shell/logo";
+import { BrandMark, BrandName, Logo } from "@/components/shell/logo";
+import { ServiceDown } from "@/components/shell/service-down";
 import { ThemeToggle } from "@/components/shell/theme-toggle";
 import { redirect } from "@/i18n/navigation";
-import { getCurrentUser } from "@/lib/api-server";
+import { getSession } from "@/lib/api-server";
 import { readTheme } from "@/lib/theme";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -18,7 +19,8 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function LoginPage() {
   const locale = await getLocale();
-  if (await getCurrentUser()) return redirect({ href: "/", locale });
+  const { user, down } = await getSession();
+  if (user) return redirect({ href: "/", locale });
   const t = await getTranslations();
   const theme = await readTheme();
 
@@ -31,8 +33,8 @@ export default async function LoginPage() {
           style={{ background: "radial-gradient(80% 60% at 85% 10%, rgba(79,179,169,0.22), transparent 60%), radial-gradient(60% 50% at 0% 100%, rgba(232,168,58,0.10), transparent 60%)" }}
         />
         <div className="relative flex items-center gap-2.5 px-12 pt-10 xl:px-16">
-          <LogoMark />
-          <span className="text-[1.0625rem] font-semibold tracking-[-0.02em]" dir="ltr">Performetre</span>
+          <BrandMark />
+          <BrandName />
         </div>
         <div className="relative flex flex-1 flex-col justify-center gap-10 px-12 py-10 xl:px-16">
           <div className="flex max-w-lg flex-col gap-4">
@@ -57,10 +59,10 @@ export default async function LoginPage() {
       </section>
 
       {/* Form */}
-      <section className="flex flex-col">
+      <section className="flex min-w-0 flex-col">
         <header className="flex h-16 items-center justify-between gap-2 px-4 sm:px-8">
-          <span className="lg:invisible"><Logo /></span>
-          <div className="flex items-center gap-1">
+          <span className="flex min-w-0 lg:invisible"><Logo /></span>
+          <div className="flex shrink-0 items-center gap-1">
             <LocaleSwitcher showLabel />
             <ThemeToggle initial={theme} />
           </div>
@@ -71,9 +73,13 @@ export default async function LoginPage() {
               <h2 className="text-3xl font-semibold tracking-[-0.025em]">{t("auth.title")}</h2>
               <p className="text-muted">{t("auth.subtitle")}</p>
             </div>
-            <Suspense>
-              <LoginForm />
-            </Suspense>
+            {down ? (
+              <ServiceDown />
+            ) : (
+              <Suspense>
+                <LoginForm />
+              </Suspense>
+            )}
           </div>
         </main>
         <footer className="px-4 pb-6 text-center text-xs text-subtle lg:hidden">

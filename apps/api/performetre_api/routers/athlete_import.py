@@ -24,10 +24,12 @@ from ..engine.overlay import EngineRoute
 from ..errors import ApiError, conflict
 from ..models import Athlete
 from ..schemas import ImportCommitOut, ImportParseIn, ImportPreviewOut, ImportRowsIn, ImportTableOut
+from ..settings_service import require_feature
 from ..tabular import TableError, read_table, suggest_mapping
 from .athletes import _require_club_staff
 
-router = APIRouter(prefix="/api/v1/clubs/{club_id}/athletes/import", tags=["athlete-import"], route_class=EngineRoute)
+router = APIRouter(prefix="/api/v1/clubs/{club_id}/athletes/import", tags=["athlete-import"], route_class=EngineRoute,
+                   dependencies=[require_feature("athlete_import")])
 
 
 @router.post("/parse", response_model=ImportTableOut)

@@ -19,4 +19,5 @@ export const api = createApiClient({
       window.location.assign(`/${locale}/login${next ? `?next=/${encodeURIComponent(next)}` : ""}`);
     }
   },
+  onImpersonationEnded: () => window.location.reload(),
 });

@@ -4,8 +4,9 @@
 #   docker compose up -d --build
 #   docker compose run --rm api python -m performetre_api.cli create-superadmin --email ... --name "..."
 #
-# Veritabanında üç rol (db-init/10-roles.sh, ilk açılışta): postgres (yalnız kurulum), performetre (tablo sahibi;
-# yalnız tek seferlik `migrate` hizmeti kullanır) ve performetre_app (API; RLS'e tabi, DDL yapamaz).
+# Veritabanında dört rol (db-init/10-roles.sh, ilk açılışta): postgres (kurulum ve geri yükleme), performetre (tablo
+# sahibi; yalnız tek seferlik `migrate` hizmeti kullanır), performetre_app (API; RLS'e tabi, DDL yapamaz) ve
+# performetre_backup (yedek hizmeti; okur, yalnız yedek kayıtlarına yazar).
 #
 # Dışarıya yalnız Caddy açılır (80/443). API ve web yalnız iç ağdadır: API'nin istemci IP'si
 # Caddy'nin yazdığı X-Forwarded-For'dan okunur; iç servislere dışarıdan ulaşılabilseydi bu başlık taklit edilebilirdi.
@@ -22,6 +23,7 @@ services:
       POSTGRES_INITDB_ARGS: --auth-host=scram-sha-256
       PERFORMETRE_DB_OWNER_PASSWORD: ${PERFORMETRE_DB_OWNER_PASSWORD:?PERFORMETRE_DB_OWNER_PASSWORD .env dosyasında verilmeli}
       PERFORMETRE_DB_APP_PASSWORD: ${PERFORMETRE_DB_APP_PASSWORD:?PERFORMETRE_DB_APP_PASSWORD .env dosyasında verilmeli}
+      PERFORMETRE_DB_BACKUP_PASSWORD: ${PERFORMETRE_DB_BACKUP_PASSWORD:?PERFORMETRE_DB_BACKUP_PASSWORD .env dosyasında verilmeli}
     volumes:
       - pgdata:/var/lib/postgresql/data
       - ./db-init:/docker-entrypoint-initdb.d:ro
@@ -49,6 +51,8 @@ services:
         PERFORMETRE_DATABASE_URL: postgresql+psycopg://performetre_app:${PERFORMETRE_DB_APP_PASSWORD}@db:5432/performetre
         PERFORMETRE_SECRET_KEY: ${PERFORMETRE_SECRET_KEY:?PERFORMETRE_SECRET_KEY .env dosyasında verilmeli (en az 32 karakter)}
         PERFORMETRE_CORS_ORIGINS: https://${PERFORMETRE_DOMAIN:?PERFORMETRE_DOMAIN .env dosyasında verilmeli}
+        PERFORMETRE_PUBLIC_URL: https://${PERFORMETRE_DOMAIN}
+        PERFORMETRE_BACKUP_DIR: /backups
         PERFORMETRE_TRUST_PROXY_HEADERS: "true"
         PERFORMETRE_WORKERS: ${PERFORMETRE_WORKERS:-2}
       PERFORMETRE_MIGRATION_DATABASE_URL: postgresql+psycopg://performetre:${PERFORMETRE_DB_OWNER_PASSWORD}@db:5432/performetre
@@ -66,7 +70,63 @@ services:
         condition: service_completed_successfully
     # Yalnız uygulama rolü: sahip rolün parolası bu kapsayıcıda yok. Rol RLS'i aşabiliyorsa API başlamaz.
     environment: *api-env
+    volumes:
+      - backups:/backups:ro
     networks: [backend, frontend]
+    read_only: true
+    tmpfs: [/tmp]
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+
+  # Yeni hacim root'a ait açılır; yedek hizmeti root değildir. Tek seferlik.
+  backup-init:
+    image: postgres:16-alpine
+    restart: "no"
+    entrypoint: ["/bin/sh", "-c", "chown postgres:postgres /backups && chmod 0755 /backups"]
+    volumes:
+      - backups:/backups
+    network_mode: none
+
+  # Günlük ve istenen yedek (Sistem → Yedek). Dosyalar `backups` hacmindedir: sunucu dışına ayrıca kopyalayın.
+  backup:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      backup-init:
+        condition: service_completed_successfully
+    user: postgres
+    entrypoint: ["/bin/sh", "/scripts/worker.sh"]
+    environment:
+      PGHOST: db
+      PGDATABASE: performetre
+      PGUSER: performetre_backup
+      PGPASSWORD: ${PERFORMETRE_DB_BACKUP_PASSWORD}
+    volumes:
+      - backups:/backups
+      - ./backup:/scripts:ro
+    networks: [backend]
+    read_only: true
+    tmpfs: [/tmp]
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+
+  # Yalnız elle: docker compose run --rm restore <dosya> [--swap]  (adımlar backup/restore.sh başında)
+  restore:
+    image: postgres:16-alpine
+    profiles: [tools]
+    user: postgres
+    entrypoint: ["/bin/sh", "/scripts/restore.sh"]
+    environment:
+      PGHOST: db
+      PGUSER: postgres
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: performetre
+    volumes:
+      - backups:/backups:ro
+      - ./backup:/scripts:ro
+    networks: [backend]
     read_only: true
     tmpfs: [/tmp]
     security_opt: ["no-new-privileges:true"]
@@ -115,5 +175,6 @@ networks:
 
 volumes:
   pgdata: {}
+  backups: {}
   caddy_data: {}
   caddy_config: {}

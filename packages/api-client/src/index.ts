@@ -13,6 +13,13 @@ import type { components } from "./schema";
 
 type S = components["schemas"];
 export type Me = S["MeOut"];
+export type Brand = S["BrandOut"];
+export type SystemHealth = S["SystemHealthOut"];
+export type Smtp = S["SmtpOut"];
+export type SmtpInput = S["SmtpIn"];
+export type Features = S["FeaturesOut"];
+export type Backups = S["BackupsOut"];
+export type BackupRun = S["BackupRunOut"];
 export type LoginResult = S["LoginOut"];
 export type Membership = S["MembershipOut"];
 export type SessionInfo = S["SessionOut"];
@@ -169,6 +176,8 @@ export type ClientOptions = {
   fetch?: typeof fetch;
   /** 401 alındığında (oturum düştü) çağrılır. */
   onUnauthorized?: () => void;
+  /** Kimliğe bürünme sona erdi (süre ya da hesap durumu): ekran artık yanlış kişinindir, yeniden yüklenmeli. */
+  onImpersonationEnded?: () => void;
 };
 
 type Query = Record<string, string | number | boolean | null | undefined>;
@@ -220,6 +229,7 @@ export function createApiClient(opts: ClientOptions) {
     const err = (data as { error?: { code?: string; message?: string; details?: Record<string, unknown>; request_id?: string } } | null)?.error;
     // Hatalı e-posta/parola da 401'dir ama oturum düşmesi değildir: onu çağırana bırak.
     if (res.status === 401 && err?.code !== "auth.invalid_credentials") opts.onUnauthorized?.();
+    if (err?.code === "auth.impersonation_ended") opts.onImpersonationEnded?.();
     throw new ApiError(res.status, err?.code ?? "common.http_error", err?.message ?? res.statusText, err?.details ?? {}, err?.request_id ?? "");
   }
 
@@ -276,9 +286,12 @@ export function createApiClient(opts: ClientOptions) {
       updateMe: (body: S["MeUpdateIn"]) => request<Me>("PATCH", "/api/v1/auth/me", { body }),
       changePassword: (current_password: string, new_password: string) =>
         request<void>("POST", "/api/v1/auth/password", { body: { current_password, new_password } }),
+      stopImpersonation: () => request<void>("POST", "/api/v1/auth/impersonation/stop"),
       sessions: () => request<SessionInfo[]>("GET", "/api/v1/auth/sessions"),
       revokeSession: (id: string) => request<void>("DELETE", `/api/v1/auth/sessions/${enc(id)}`),
     },
+    /** Kurum adı, vurgu rengi ve logo: girişsiz okunur (giriş sayfası). */
+    brand: () => request<Brand>("GET", "/api/v1/brand"),
     dashboard: () => request<Dashboard>("GET", "/api/v1/dashboard"),
     admin: {
       overview: () => request<Overview>("GET", "/api/v1/admin/overview"),
@@ -292,6 +305,8 @@ export function createApiClient(opts: ClientOptions) {
       resetPassword: (id: string) =>
         request<S["TemporaryPasswordOut"]>("POST", `/api/v1/admin/users/${enc(id)}/reset-password`),
       resetMfa: (id: string) => request<void>("POST", `/api/v1/admin/users/${enc(id)}/reset-mfa`),
+      impersonate: (id: string, reason: string) =>
+        request<S["ImpersonationOut"]>("POST", `/api/v1/admin/users/${enc(id)}/impersonate`, { body: { reason } }),
       clubs: (include_archived = false) => request<Club[]>("GET", "/api/v1/admin/clubs", { query: { include_archived } }),
       createClub: (body: ClubCreateInput) => request<Club>("POST", "/api/v1/admin/clubs", { body }),
       updateClub: (id: string, body: ClubUpdateInput) => request<Club>("PATCH", `/api/v1/admin/clubs/${enc(id)}`, { body }),
@@ -300,6 +315,23 @@ export function createApiClient(opts: ClientOptions) {
         request<AuditPage>("GET", "/api/v1/admin/audit", { query }),
       auditExport: (query: { action?: string; outcome?: string; actor?: string; date_from?: string; date_to?: string } = {}) =>
         download("GET", "/api/v1/admin/audit/export", { query }),
+    },
+    /** Sistem (yalnız sistem yöneticisi): sağlık, yedek, e-posta, marka, özellikler. */
+    system: {
+      health: () => request<SystemHealth>("GET", "/api/v1/admin/system/health"),
+      saveBrand: (body: S["BrandIn"]) => request<Brand>("PUT", "/api/v1/admin/system/brand", { body }),
+      saveLogo: (content_base64: string) => request<Brand>("PUT", "/api/v1/admin/system/brand/logo", { body: { content_base64 } }),
+      deleteLogo: () => request<Brand>("DELETE", "/api/v1/admin/system/brand/logo"),
+      smtp: () => request<Smtp>("GET", "/api/v1/admin/system/smtp"),
+      saveSmtp: (body: S["SmtpIn"]) => request<Smtp>("PUT", "/api/v1/admin/system/smtp", { body }),
+      testSmtp: () => request<Smtp>("POST", "/api/v1/admin/system/smtp/test"),
+      features: () => request<Features>("GET", "/api/v1/admin/system/features"),
+      saveFeatures: (body: Features) => request<Features>("PUT", "/api/v1/admin/system/features", { body }),
+      backups: () => request<Backups>("GET", "/api/v1/admin/system/backups"),
+      saveBackupConfig: (body: S["BackupConfig"]) => request<S["BackupConfig"]>("PUT", "/api/v1/admin/system/backups/config", { body }),
+      requestBackup: () => request<BackupRun>("POST", "/api/v1/admin/system/backups"),
+      downloadBackup: (id: string, body: S["ReauthIn"]) =>
+        download("POST", `/api/v1/admin/system/backups/${enc(id)}/download`, { body }),
     },
     /** Katalog ve norm editörü: her değişiklik taslağa; `version` taslağın sürümü (eskiyse 409). */
     catalogAdmin: {

@@ -7,6 +7,8 @@ from typing import Annotated, Any, Literal
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
 
+from .accents import Accent
+
 Locale = Literal["tr", "en", "de", "fr", "es", "ru", "ar"]
 Role = Literal["club_admin", "coach", "parent"]
 
@@ -57,6 +59,10 @@ class MeOut(OutModel):
     # Sistem yöneticisi: iki adımlı doğrulama kurulmadan öbür uçlar 403 (auth.mfa_setup_required).
     mfa_setup_required: bool
     memberships: list[MembershipOut]
+    # Yöneticinin açık bıraktığı özellikler (ekran kapalı olanı göstermez; uç ayrıca reddeder).
+    features: "FeaturesOut"
+    # Dolu ise bu oturum sistem yöneticisinindir ve ekran `user`'ın gözünden, salt okunurdur.
+    impersonation: "ImpersonationOut | None" = None
 
 
 class LoginOut(BaseModel):
@@ -152,6 +158,8 @@ class InvitationCreatedOut(BaseModel):
     invitation: InvitationOut
     # YALNIZ bir kez döner; bağlantı web'de kurulur: /<dil>/invite#<token>
     token: str
+    # Bağlantı davetliye e-postayla gitti mi (kapalıysa ya da gidemediyse elle iletilir).
+    email: Literal["sent", "failed", "off", "limited"] = "off"
 
 
 class InvitationTokenIn(StrictModel):
@@ -1555,3 +1563,127 @@ class TextImportOut(BaseModel):
     unknown: int
     source_changed: int
     problems: list[TextProblemOut]
+
+
+# ── Faz 4e: sistem ─────────────────────────────────────────────────────────
+
+# Tek satır; denetim karakteri yok (e-posta başlığına ve rapora girer).
+_ONE_LINE = r"^[^\x00-\x1f\x7f\u2028\u2029]*$"
+_HOST = r"^[A-Za-z0-9]([A-Za-z0-9.-]*[A-Za-z0-9])?$"
+
+
+class BrandOut(BaseModel):
+    """Herkese açık (giriş sayfası)."""
+
+    org_name: str
+    accent: Accent
+    # Dolu ise logo vardır: /api/v1/brand/logo?v=<sürüm>
+    logo_version: str | None
+
+
+class BrandIn(StrictModel):
+    org_name: str = Field("", max_length=60, pattern=_ONE_LINE)
+    accent: Accent
+
+
+class LogoIn(StrictModel):
+    content_base64: str = Field(min_length=4, max_length=700_000)
+
+
+class SmtpOut(BaseModel):
+    enabled: bool
+    host: str
+    port: int
+    security: Literal["starttls", "tls"]
+    username: str
+    has_password: bool  # parolanın kendisi hiçbir zaman dönmez
+    from_email: str
+    from_name: str
+    # E-postadaki bağlantıların adresi (PERFORMETRE_PUBLIC_URL); buradan değişmez.
+    public_url: str
+    last_ok: bool | None = None
+    last_code: str | None = None
+    last_at: datetime | None = None
+
+
+class SmtpIn(StrictModel):
+    enabled: bool
+    host: str = Field(max_length=253, pattern=_HOST)
+    port: Literal[25, 465, 587, 2525]
+    security: Literal["starttls", "tls"]
+    username: str = Field("", max_length=200, pattern=_ONE_LINE)
+    # Verilmezse eskisi kalır (sunucu, port ya da kullanıcı değişmediyse); "" parolayı siler.
+    password: str | None = Field(None, max_length=500)
+    from_email: EmailStr
+    from_name: str = Field("", max_length=60, pattern=_ONE_LINE)
+
+
+class FeaturesOut(BaseModel):
+    club_comparison: bool
+    parent_reports: bool
+    server_pdf: bool
+    athlete_import: bool
+
+
+class FeaturesIn(StrictModel):
+    club_comparison: bool
+    parent_reports: bool
+    server_pdf: bool
+    athlete_import: bool
+
+
+class BackupConfig(StrictModel):
+    enabled: bool
+    hour: int = Field(ge=0, le=23)  # UTC
+    keep_days: int = Field(ge=1, le=365)
+
+
+class BackupRunOut(OutModel):
+    id: uuid.UUID
+    kind: Literal["manual", "scheduled"]
+    status: Literal["queued", "running", "done", "failed", "expired"]
+    created_at: datetime
+    finished_at: datetime | None
+    size_bytes: int | None
+    sha256: str | None
+    schema_revision: str | None
+    error: str | None
+
+
+class BackupsOut(BaseModel):
+    config: BackupConfig
+    # Yedek hizmeti son 5 dakikada görüldü mü; görülmediyse yedek istenemez.
+    worker_alive: bool
+    worker_seen_at: datetime | None
+    can_download: bool
+    runs: list[BackupRunOut]
+
+
+class ReauthIn(StrictModel):
+    password: str = Field(min_length=1, max_length=256)
+    code: str | None = Field(default=None, min_length=6, max_length=40)
+
+
+class HealthCheckOut(BaseModel):
+    name: Literal["database", "migrations", "storage", "pdf", "email", "backup", "catalog", "accounts"]
+    status: Literal["ok", "warning", "error", "off"]
+    code: str
+    data: dict[str, Any]
+
+
+class SystemHealthOut(BaseModel):
+    version: str
+    checked_at: datetime
+    checks: list[HealthCheckOut]
+
+
+class ImpersonateIn(StrictModel):
+    reason: str = Field(min_length=5, max_length=300, pattern=_ONE_LINE)
+
+
+class ImpersonationOut(BaseModel):
+    admin_name: str
+    expires_at: datetime
+
+
+MeOut.model_rebuild()

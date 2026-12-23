@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { Link, usePathname } from "@/i18n/navigation";
 import { cn } from "@/lib/cn";
+import { useBrand } from "./brand-context";
 import { Logo } from "./logo";
 import { adminNav, workNav, type NavItem } from "./nav";
 import { useSessionUser } from "./session-context";
@@ -37,12 +38,13 @@ function NavLink({ item, onNavigate }: { item: NavItem; onNavigate?: () => void 
 export function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
   const t = useTranslations();
   const user = useSessionUser();
+  const brand = useBrand();
   const isStaff = user.is_superadmin || user.memberships.some((m) => m.role === "club_admin" || m.role === "coach");
   const isClubAdmin = user.is_superadmin || user.memberships.some((m) => m.role === "club_admin");
   return (
     <div className="flex h-full flex-col">
       <div className="flex h-16 shrink-0 items-center px-5">
-        <Link href="/" onClick={onNavigate} className="rounded-md" aria-label={t("meta.appName")}>
+        <Link href="/" onClick={onNavigate} className="flex min-w-0 max-w-full rounded-md" aria-label={brand.org_name || t("meta.appName")}>
           <Logo />
         </Link>
       </div>

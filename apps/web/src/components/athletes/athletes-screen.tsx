@@ -15,6 +15,7 @@ import { Switch } from "@/components/ui/switch";
 import { Table, TBody, TD, TH, THead, TR } from "@/components/ui/table";
 import { ageOf, fullName, WithClub } from "@/components/work/common";
 import type { WorkClub } from "@/components/shell/club-context";
+import { useSessionUser } from "@/components/shell/session-context";
 import { Link, useRouter } from "@/i18n/navigation";
 import { api } from "@/lib/api-browser";
 import { AthleteFormDialog, useOptionLabel } from "./athlete-form";
@@ -27,6 +28,7 @@ export function AthletesScreen() {
 
 function AthleteList({ club }: { club: WorkClub }) {
   const t = useTranslations();
+  const { features } = useSessionUser();
   const f = useFormatter();
   const qc = useQueryClient();
   const router = useRouter();
@@ -53,9 +55,11 @@ function AthleteList({ club }: { club: WorkClub }) {
         description={t("athletes.subtitle")}
         actions={
           <>
-            <Button variant="secondary" asChild>
-              <Link href="/athletes/import"><FileUp aria-hidden="true" />{t("athletes.import")}</Link>
-            </Button>
+            {features.athlete_import ? (
+              <Button variant="secondary" asChild>
+                <Link href="/athletes/import"><FileUp aria-hidden="true" />{t("athletes.import")}</Link>
+              </Button>
+            ) : null}
             <Button onClick={() => setCreating(true)}><Plus aria-hidden="true" />{t("athletes.new")}</Button>
           </>
         }
@@ -88,7 +92,7 @@ function AthleteList({ club }: { club: WorkClub }) {
             action={query ? undefined : (
               <div className="flex flex-wrap justify-center gap-2">
                 <Button onClick={() => setCreating(true)}><Plus aria-hidden="true" />{t("athletes.new")}</Button>
-                <Button variant="secondary" asChild><Link href="/athletes/import"><FileUp aria-hidden="true" />{t("athletes.import")}</Link></Button>
+                {features.athlete_import ? <Button variant="secondary" asChild><Link href="/athletes/import"><FileUp aria-hidden="true" />{t("athletes.import")}</Link></Button> : null}
               </div>
             )}
           />

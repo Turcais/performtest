@@ -23,10 +23,25 @@ export async function serverApi() {
 
 /** İstek başına bir kez: oturumdaki kullanıcı ya da null. */
 export const getCurrentUser = cache(async (): Promise<Me | null> => {
+  const api = await serverApi();
   try {
-    return await (await serverApi()).auth.me();
+    // Kimliğe bürünme yeni bittiyse ilk istek 409 verir ve oturum yöneticiye döner: bir kez daha sorulur.
+    return await api.auth.me().catch((e) => {
+      if (e instanceof ApiError && e.code === "auth.impersonation_ended") return api.auth.me();
+      throw e;
+    });
   } catch (e) {
     if (e instanceof ApiError && (e.status === 401 || e.status === 403)) return null;
     throw e;
   }
 });
+
+/** Oturum + API'ye ulaşılabiliyor mu. API kapalıyken sayfa 500 yerine açıklama gösterir. */
+export async function getSession(): Promise<{ user: Me | null; down: boolean }> {
+  try {
+    return { user: await getCurrentUser(), down: false };
+  } catch (e) {
+    if (e instanceof ApiError && (e.status === 0 || e.status >= 500)) return { user: null, down: true };
+    throw e;
+  }
+}

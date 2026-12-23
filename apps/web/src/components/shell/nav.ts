@@ -9,6 +9,7 @@ import {
   LayoutDashboard,
   Library,
   ScrollText,
+  ServerCog,
   ShieldCheck,
   Timer,
   UserCog,
@@ -47,6 +48,7 @@ export const adminNav: NavItem[] = [
   { href: "/admin/clubs", key: "clubs", icon: Building2 },
   { href: "/admin/catalog", key: "catalogAdmin", icon: BookCopy },
   { href: "/admin/texts", key: "textsAdmin", icon: Languages },
+  { href: "/admin/system", key: "system", icon: ServerCog },
   { href: "/admin/audit", key: "audit", icon: ScrollText },
 ];
 

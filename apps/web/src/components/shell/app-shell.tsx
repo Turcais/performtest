@@ -7,6 +7,7 @@ import { useTranslations } from "next-intl";
 import { useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { ClubProvider, ClubSwitcher } from "./club-context";
+import { ImpersonationBanner } from "./impersonation-banner";
 import { LocaleSwitcher } from "./locale-switcher";
 import { Logo } from "./logo";
 import { SessionProvider } from "./session-context";
@@ -48,7 +49,9 @@ export function AppShell({ user, theme, children }: { user: Me; theme: Theme; ch
         </D.Root>
 
         <div className="flex min-w-0 flex-1 flex-col lg:ps-[17rem]">
-          <header className="sticky top-0 z-20 flex h-16 items-center gap-2 border-b border-border bg-canvas/85 px-3 backdrop-blur-md sm:px-6">
+          <div className="sticky top-0 z-20">
+          <ImpersonationBanner />
+          <header className="flex h-16 items-center gap-2 border-b border-border bg-canvas/85 px-3 backdrop-blur-md sm:px-6">
             <Button variant="ghost" size="icon" className="lg:hidden" aria-label={t("openMenu")} onClick={() => setOpen(true)}>
               <Menu aria-hidden="true" />
             </Button>
@@ -60,6 +63,7 @@ export function AppShell({ user, theme, children }: { user: Me; theme: Theme; ch
             <div className="mx-1 hidden h-6 w-px bg-border sm:block" aria-hidden="true" />
             <UserMenu />
           </header>
+          </div>
           <main id="main" tabIndex={-1} className="flex-1 px-4 py-6 focus:outline-none sm:px-6 lg:px-10 lg:py-8">
             <div className="mx-auto w-full max-w-6xl animate-slide-up">{children}</div>
           </main>

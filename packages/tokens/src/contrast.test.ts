@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { colors, a11y, testVisual, typography } from "./index.ts";
+import { accents, colors, a11y, testVisual, typography } from "./index.ts";
 import { contrastRatio } from "./contrast.ts";
 import { renderCss } from "./css.ts";
 
@@ -31,6 +31,19 @@ for (const mode of ["light", "dark"] as const) {
     const v = testVisual[mode];
     for (const fg of [v.murekkep, v.ikincil, v.ana]) assert.ok(contrastRatio(fg, v.yuzey) >= a11y.minContrast, fg);
   });
+}
+
+for (const [name, modes] of Object.entries(accents)) {
+  for (const mode of ["light", "dark"] as const) {
+    test(`vurgu ${name} (${mode}) kontrastı yeterli`, () => {
+      const c = { ...colors[mode], ...modes[mode] };
+      for (const [fg, bg] of pairs) {
+        const r = contrastRatio(c[fg], c[bg]);
+        assert.ok(r >= a11y.minContrast, `${fg}/${bg} ${r.toFixed(2)}`);
+      }
+      assert.ok(contrastRatio(c.focusRing, c.surface) >= 3, "odak halkası");
+    });
+  }
 }
 
 test("en küçük yazı boyutu 14 px", () => {

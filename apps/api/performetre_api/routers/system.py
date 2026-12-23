@@ -10,7 +10,7 @@ from ..auth import DB, CurrentPrincipal
 from ..models import AuditEvent
 from ..schemas import AuditEventOut, DashboardOut
 from .admin import overview
-from .auth import me_out
+from .auth import principal_me
 
 router = APIRouter(prefix="/api/v1", tags=["system"])
 
@@ -38,7 +38,7 @@ def dashboard(principal: CurrentPrincipal, db: DB) -> DashboardOut:
         # Kullanıcı yalnız kendi hareketlerini görür (kulüp akışı Faz 1'de).
         stmt = stmt.where(or_(AuditEvent.actor_user_id == principal.id))
     return DashboardOut(
-        user=me_out(db, principal.user),
+        user=principal_me(db, principal),
         overview=overview(db) if principal.is_superadmin else None,
         recent_activity=[AuditEventOut.model_validate(e) for e in db.scalars(stmt)],
     )

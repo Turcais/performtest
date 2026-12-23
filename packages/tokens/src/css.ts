@@ -1,4 +1,4 @@
-import { chart, colors, motion, normBands, radius, shadow, testVisual, typography, type SemanticColors } from "./index.ts";
+import { accents, chart, colors, motion, normBands, radius, shadow, testVisual, typography, type AccentColors, type SemanticColors } from "./index.ts";
 
 const kebab = (s: string) => s.replace(/[A-Z]/g, (m) => `-${m.toLowerCase()}`);
 
@@ -25,6 +25,29 @@ function staticBlock(): string {
   return lines.join("\n");
 }
 
+/** Marka vurgu rengi: <html data-accent="…">. Açık değerler önce, koyu tema (seçili ya da sistem) üstüne yazar. */
+function accentBlocks(): string {
+  const vars = (c: AccentColors, indent: string) =>
+    Object.entries(c).map(([k, v]) => `${indent}--pf-${kebab(k)}: ${v};`).join("\n");
+  return Object.entries(accents)
+    .filter(([name]) => name !== "petrol")
+    .map(([name, c]) => `:root[data-accent="${name}"] {
+${vars(c.light, "  ")}
+}
+
+:root[data-accent="${name}"][data-theme="dark"] {
+${vars(c.dark, "  ")}
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-accent="${name}"][data-theme="system"] {
+${vars(c.dark, "    ")}
+  }
+}
+`)
+    .join("\n");
+}
+
 export function renderCss(): string {
   return `/* Otomatik üretildi: packages/tokens/scripts/build.ts — elle düzenlemeyin. */
 :root {
@@ -45,5 +68,6 @@ ${themeBlock("dark")}
 ${themeBlock("dark").replace(/^/gm, "  ")}
   }
 }
-`;
+
+${accentBlocks()}`;
 }

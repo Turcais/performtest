@@ -21,7 +21,7 @@ from sqlalchemy import delete, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, selectinload
 
-from .. import audit
+from .. import audit, email_service
 from ..auth import (
     DB,
     CurrentPrincipal,
@@ -52,6 +52,7 @@ from ..schemas import (
 from ..security.passwords import hash_password, password_problems
 from ..security.tokens import hash_token, new_session_token
 from .auth import me_out
+from .reports import fresh_report_texts
 
 router = APIRouter(prefix="/api/v1", tags=["team"])
 
@@ -214,10 +215,11 @@ def list_invitations(club_id: uuid.UUID, _: ClubAdmin, db: DB) -> list[Invitatio
     return _invitations_out(db, club_id, list(db.scalars(_pending(club_id).order_by(Invitation.created_at.desc()))))
 
 
-@router.post("/clubs/{club_id}/invitations", response_model=InvitationCreatedOut, status_code=status.HTTP_201_CREATED)
+@router.post("/clubs/{club_id}/invitations", response_model=InvitationCreatedOut, status_code=status.HTTP_201_CREATED,
+             dependencies=[Depends(fresh_report_texts)])
 def create_invitation(club_id: uuid.UUID, body: InvitationCreateIn, request: Request, principal: ClubAdmin,
                       db: DB) -> InvitationCreatedOut:
-    _club(db, club_id)
+    club = _club(db, club_id)
     if body.role != PARENT and body.athlete_ids:
         raise ApiError(422, "team.athletes_only_parent", "Only parents can be linked to athletes")
     athlete_ids = _checked_athletes(db, club_id, body.athlete_ids)
@@ -243,7 +245,20 @@ def create_invitation(club_id: uuid.UUID, body: InvitationCreateIn, request: Req
                  club_id=club_id, target_type="invitation", target_id=str(inv.id),
                  details={"email": inv.email, "role": inv.role, "athlete_ids": [str(a) for a in athlete_ids]})
     db.commit()
-    return InvitationCreatedOut(invitation=_invitations_out(db, club_id, [inv])[0], token=token)
+    return _created(db, request, principal, inv, club, token)
+
+
+def _created(db: Session, request: Request, principal: Principal, inv: Invitation, club: Club, token: str
+             ) -> InvitationCreatedOut:
+    """Davet kaydedildikten SONRA e-posta: gönderilemezse davet durur, bağlantı ekranda gösterilir."""
+    result, code = email_service.send_invitation(db, inv, club, token)
+    if result != "off":
+        audit.record(db, request, "club.invite_email", outcome="success" if result == "sent" else "failure",
+                     actor_id=principal.id, actor_email=principal.user.email, club_id=club.id,
+                     target_type="invitation", target_id=str(inv.id),
+                     details={"email": inv.email, "result": code or result})
+        db.commit()
+    return InvitationCreatedOut(invitation=_invitations_out(db, club.id, [inv])[0], token=token, email=result)
 
 
 def _pending_one(db: Session, club_id: uuid.UUID, invitation_id: uuid.UUID) -> Invitation:
@@ -253,11 +268,12 @@ def _pending_one(db: Session, club_id: uuid.UUID, invitation_id: uuid.UUID) -> I
     return inv
 
 
-@router.post("/clubs/{club_id}/invitations/{invitation_id}/renew", response_model=InvitationCreatedOut)
+@router.post("/clubs/{club_id}/invitations/{invitation_id}/renew", response_model=InvitationCreatedOut,
+             dependencies=[Depends(fresh_report_texts)])
 def renew_invitation(club_id: uuid.UUID, invitation_id: uuid.UUID, request: Request, principal: ClubAdmin,
                      db: DB) -> InvitationCreatedOut:
     """Yeni bağlantı ve yeni süre; eski bağlantı geçersiz olur."""
-    _club(db, club_id)
+    club = _club(db, club_id)
     inv = _pending_one(db, club_id, invitation_id)
     token = new_session_token()
     inv.token_hash = hash_token(token)
@@ -266,7 +282,7 @@ def renew_invitation(club_id: uuid.UUID, invitation_id: uuid.UUID, request: Requ
     audit.record(db, request, "club.invite_renew", actor_id=principal.id, actor_email=principal.user.email,
                  club_id=club_id, target_type="invitation", target_id=str(inv.id), details={"email": inv.email})
     db.commit()
-    return InvitationCreatedOut(invitation=_invitations_out(db, club_id, [inv])[0], token=token)
+    return _created(db, request, principal, inv, club, token)
 
 
 @router.delete("/clubs/{club_id}/invitations/{invitation_id}", status_code=status.HTTP_204_NO_CONTENT)

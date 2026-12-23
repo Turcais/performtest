@@ -15,6 +15,8 @@ from typing import Any
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from psycopg.errors import ReadOnlySqlTransaction
+from sqlalchemy.exc import InternalError
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 log = logging.getLogger("performetre.errors")
@@ -75,6 +77,12 @@ def install_error_handlers(app: FastAPI) -> None:
     async def _http(request: Request, exc: StarletteHTTPException) -> JSONResponse:
         code = {404: "common.not_found", 405: "common.method_not_allowed"}.get(exc.status_code, "common.http_error")
         return JSONResponse(_body(request, code, str(exc.detail)), status_code=exc.status_code)
+
+    @app.exception_handler(InternalError)
+    async def _database(request: Request, exc: InternalError) -> JSONResponse:
+        if isinstance(exc.orig, ReadOnlySqlTransaction):  # kimliğe bürünmüşken yazma denemesi
+            return JSONResponse(_body(request, "auth.impersonation_read_only", "Read-only while impersonating"), status_code=403)
+        return await _unhandled(request, exc)
 
     @app.exception_handler(Exception)
     async def _unhandled(request: Request, exc: Exception) -> JSONResponse:

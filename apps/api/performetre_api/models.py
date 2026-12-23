@@ -161,10 +161,19 @@ class AuthSession(Base):
     expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     ip: Mapped[str | None] = mapped_column(INET)
     user_agent: Mapped[str] = mapped_column(String(400), nullable=False, server_default=text("''"))
+    # Denetimli kimliğe bürünme (Faz 4e): oturum yöneticinindir; süre dolana kadar bu kullanıcının gözünden, salt okunur.
+    impersonated_user_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
+    impersonation_expires_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    impersonation_reason: Mapped[str | None] = mapped_column(String(300))
 
-    user: Mapped[User] = relationship()
+    user: Mapped[User] = relationship(foreign_keys=[user_id])
+    impersonated_user: Mapped[User | None] = relationship(foreign_keys=[impersonated_user_id])
 
-    __table_args__ = (CheckConstraint("client IN ('web', 'mobile')", name="client_valid"),)
+    __table_args__ = (
+        CheckConstraint("client IN ('web', 'mobile')", name="client_valid"),
+        CheckConstraint("num_nonnulls(impersonated_user_id, impersonation_expires_at, impersonation_reason) IN (0, 3)",
+                        name="impersonation_complete"),
+    )
 
 
 class RecoveryCode(Base):
@@ -598,3 +607,77 @@ class TextRevision(Base):
     changed_at: Mapped[datetime] = _created_at()
 
     __table_args__ = (Index("ix_text_revisions_text", "area", "key", "locale", "id"),)
+
+
+# ── Faz 4e: sistem (kulübe ait değil; RLS dışı) ────────────────────────────
+
+
+class SystemSetting(Base):
+    """Yöneticinin sistem ayarları: brand, smtp, features, backup (biçim ve denetim: settings_service)."""
+
+    __tablename__ = "system_settings"
+
+    key: Mapped[str] = mapped_column(String(40), primary_key=True)
+    value: Mapped[dict] = mapped_column(JSONB, nullable=False)
+    updated_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
+    updated_at: Mapped[datetime] = _updated_at()
+
+
+class BrandLogo(Base):
+    """Kurum logosu (tek satır; PNG ya da JPEG, en çok 512 KB)."""
+
+    __tablename__ = "brand_logo"
+
+    id: Mapped[int] = mapped_column(SmallInteger, primary_key=True, autoincrement=False)
+    content_type: Mapped[str] = mapped_column(String(20), nullable=False)
+    data: Mapped[bytes] = mapped_column(LargeBinary, nullable=False)
+    sha256: Mapped[str] = mapped_column(String(64), nullable=False)
+    updated_at: Mapped[datetime] = _updated_at()
+
+    __table_args__ = (
+        CheckConstraint("id = 1", name="single_row"),
+        CheckConstraint("content_type IN ('image/png', 'image/jpeg')", name="type"),
+        CheckConstraint("octet_length(data) <= 524288", name="size"),
+    )
+
+
+class ServiceStatus(Base):
+    """Arka plan hizmetlerinin son durumu: `backup` (yedek hizmetinin nabzı), `email` (son gönderim)."""
+
+    __tablename__ = "service_status"
+
+    name: Mapped[str] = mapped_column(String(40), primary_key=True)
+    ok: Mapped[bool] = mapped_column(Boolean, nullable=False)
+    detail: Mapped[str] = mapped_column(String(300), nullable=False, server_default=text("''"))
+    seen_at: Mapped[datetime] = _created_at()
+
+
+class BackupRun(Base):
+    """Yedek kaydı. API yalnız satır açar (istek); sonucu ayrı yedek hizmeti yazar (deploy/backup/worker.sh)."""
+
+    __tablename__ = "backup_runs"
+
+    id: Mapped[uuid.UUID] = _uuid_pk()
+    kind: Mapped[str] = mapped_column(String(10), nullable=False)
+    status: Mapped[str] = mapped_column(String(10), nullable=False, server_default=text("'queued'"))
+    requested_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
+    created_at: Mapped[datetime] = _created_at()
+    started_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    file_name: Mapped[str | None] = mapped_column(String(120))
+    size_bytes: Mapped[int | None] = mapped_column(BigInteger)
+    sha256: Mapped[str | None] = mapped_column(String(64))
+    schema_revision: Mapped[str | None] = mapped_column(String(32))
+    error: Mapped[str | None] = mapped_column(String(300))
+
+    __table_args__ = (
+        CheckConstraint("kind IN ('manual', 'scheduled')", name="kind"),
+        CheckConstraint("status IN ('queued', 'running', 'done', 'failed', 'expired')", name="status"),
+        CheckConstraint("file_name IS NULL OR file_name ~ '^performetre_[0-9]{8}-[0-9]{6}_[0-9a-f]{8}[.]dump$'",
+                        name="file_name"),
+        CheckConstraint("status <> 'done' OR (file_name IS NOT NULL AND size_bytes IS NOT NULL AND sha256 IS NOT NULL)",
+                        name="done_has_file"),
+        Index("ix_backup_runs_created", "created_at"),
+        Index("uq_backup_runs_active", text("(true)"), unique=True,
+              postgresql_where=text("status IN ('queued', 'running')")),
+    )

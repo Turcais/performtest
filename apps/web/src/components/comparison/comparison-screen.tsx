@@ -4,6 +4,7 @@ import { Building2, CalendarRange, Users } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import type { WorkClub } from "@/components/shell/club-context";
+import { useSessionUser } from "@/components/shell/session-context";
 import { PageHeader } from "@/components/ui/misc";
 import { WithClub } from "@/components/work/common";
 import { cn } from "@/lib/cn";
@@ -26,7 +27,9 @@ function Comparison({ club }: { club: WorkClub }) {
   const router = useRouter();
   const pathname = usePathname();
   const raw = params.get("tab");
-  const tab: Tab = TABS.includes(raw as Tab) ? (raw as Tab) : "general";
+  const { features } = useSessionUser();
+  const tabs = TABS.filter((k) => k !== "clubs" || features.club_comparison);
+  const tab: Tab = tabs.includes(raw as Tab) ? (raw as Tab) : "general";
   const go = (k: Tab) => router.replace(`${pathname}?tab=${k}`, { scroll: false });
   return (
     <>
@@ -34,7 +37,7 @@ function Comparison({ club }: { club: WorkClub }) {
       <div className="flex min-w-0 flex-col gap-5">
         <div className="-mx-1 min-w-0 overflow-x-auto px-1 pb-1">
           <div className="inline-flex rounded-lg border border-border bg-sunken p-1" role="tablist" aria-label={t("title")}>
-            {TABS.map((k) => (
+            {tabs.map((k) => (
               <button key={k} type="button" role="tab" id={`cmp-tab-${k}`} aria-controls={`cmp-panel-${k}`}
                 aria-selected={tab === k} onClick={() => go(k)}
                 className={cn("flex min-h-11 items-center gap-2 whitespace-nowrap rounded-md px-4 text-sm",

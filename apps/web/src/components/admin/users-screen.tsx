@@ -10,6 +10,7 @@ import {
   ChevronRight,
   CircleCheck,
   CircleDashed,
+  Eye,
   KeyRound,
   LogOut,
   MoreHorizontal,
@@ -40,6 +41,7 @@ import { useApiErrorToast } from "@/lib/use-api-error";
 import { EraseDialog } from "@/components/privacy/erase-dialog";
 import { ConfirmDialog } from "./confirm-dialog";
 import { MembershipsEditor } from "./memberships-editor";
+import { ImpersonateDialog } from "./impersonate-dialog";
 import { TempPasswordDialog } from "./temp-password-dialog";
 
 const PAGE = 25;
@@ -108,6 +110,7 @@ export function UsersScreen() {
     },
   });
 
+  const [viewing, setViewing] = useState<AdminUser | null>(null);
   const [erasing, setErasing] = useState<AdminUser | null>(null);
   const total = users.data?.total ?? 0;
   const pages = Math.max(1, Math.ceil(total / PAGE));
@@ -259,6 +262,11 @@ export function UsersScreen() {
                         ) : null}
                         {u.id !== me.id ? (
                           <>
+                            {u.is_active && !u.is_superadmin ? (
+                              <DropdownItem onSelect={() => setViewing(u)}>
+                                <Eye aria-hidden="true" />{t("impersonation.start")}
+                              </DropdownItem>
+                            ) : null}
                             <DropdownSeparator />
                             <DropdownItem onSelect={() => setPending({ kind: "toggleAdmin", user: u })}>
                               {u.is_superadmin ? <ShieldOff aria-hidden="true" /> : <ShieldCheck aria-hidden="true" />}
@@ -347,6 +355,7 @@ export function UsersScreen() {
       >
         <p>{t("privacy.eraseUserBody")}</p>
       </EraseDialog>
+      {viewing ? <ImpersonateDialog user={viewing} onClose={() => setViewing(null)} /> : null}
       <TempPasswordDialog password={tempPassword} onClose={() => setTempPassword(null)} />
     </>
   );

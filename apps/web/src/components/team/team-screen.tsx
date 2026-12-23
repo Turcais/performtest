@@ -320,6 +320,8 @@ function LinkDialog({ result, onClose }: { result: InvitationCreated; onClose: (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent title={t("team.linkTitle")} description={<bdi dir="ltr">{invitation.email}</bdi>} closeLabel={t("common.close")}>
         <div className="flex flex-col gap-5">
+          {result.email === "sent" ? <Notice tone="success">{t("team.emailSent", { email: invitation.email })}</Notice> : null}
+          {result.email === "failed" || result.email === "limited" ? <Notice tone="danger">{t(`team.email_${result.email}`)}</Notice> : null}
           <Notice tone="warning">
             {t("team.linkBody", { date: format.dateTime(new Date(invitation.expires_at), { dateStyle: "medium", timeStyle: "short" }) })}
           </Notice>

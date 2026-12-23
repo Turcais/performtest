@@ -187,6 +187,21 @@
         }
       }
     },
+    "/api/v1/auth/impersonation/stop": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Stop Impersonation",
+        "description": "Yönetici kendi hesabına döner. Bürünme yoksa (süresi dolmuşsa) bir şey yapmaz.",
+        "operationId": "stop_impersonation_api_v1_auth_impersonation_stop_post",
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          }
+        }
+      }
+    },
     "/api/v1/auth/password": {
       "post": {
         "tags": [
@@ -748,6 +763,60 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/TemporaryPasswordOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/users/{user_id}/impersonate": {
+      "post": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Impersonate",
+        "description": "\"Bu kullanıcı gibi gör\": bu oturum süre dolana kadar kullanıcının gözünden, SALT OKUNUR çalışır. Gerekçe zorunlu;\nbaşlama, bitiş ve arada yapılan her kayıtlı iş yöneticinin kendi adıyla denetim kaydına yazılır.",
+        "operationId": "impersonate_api_v1_admin_users__user_id__impersonate_post",
+        "parameters": [
+          {
+            "name": "user_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "User Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ImpersonateIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImpersonationOut"
                 }
               }
             }
@@ -1857,6 +1926,471 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/brand": {
+      "get": {
+        "tags": [
+          "brand"
+        ],
+        "summary": "Get Brand",
+        "operationId": "get_brand_api_v1_brand_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BrandOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/brand/logo": {
+      "get": {
+        "tags": [
+          "brand"
+        ],
+        "summary": "Get Logo",
+        "operationId": "get_logo_api_v1_brand_logo_get",
+        "parameters": [
+          {
+            "name": "v",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "V"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/system/brand": {
+      "put": {
+        "tags": [
+          "system-admin"
+        ],
+        "summary": "Set Brand",
+        "operationId": "set_brand_api_v1_admin_system_brand_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BrandIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BrandOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/system/brand/logo": {
+      "put": {
+        "tags": [
+          "system-admin"
+        ],
+        "summary": "Set Logo",
+        "operationId": "set_logo_api_v1_admin_system_brand_logo_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LogoIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BrandOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "system-admin"
+        ],
+        "summary": "Delete Logo",
+        "operationId": "delete_logo_api_v1_admin_system_brand_logo_delete",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BrandOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/system/smtp": {
+      "get": {
+        "tags": [
+          "system-admin"
+        ],
+        "summary": "Get Smtp",
+        "operationId": "get_smtp_api_v1_admin_system_smtp_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SmtpOut"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "system-admin"
+        ],
+        "summary": "Set Smtp",
+        "operationId": "set_smtp_api_v1_admin_system_smtp_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SmtpIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SmtpOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/system/smtp/test": {
+      "post": {
+        "tags": [
+          "system-admin"
+        ],
+        "summary": "Test Smtp",
+        "description": "Yöneticinin KENDİ adresine deneme iletisi (kayıtlı ayarlarla; gönderim kapalıyken de denenebilir).",
+        "operationId": "test_smtp_api_v1_admin_system_smtp_test_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SmtpOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/system/features": {
+      "get": {
+        "tags": [
+          "system-admin"
+        ],
+        "summary": "Get Features",
+        "operationId": "get_features_api_v1_admin_system_features_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FeaturesOut"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "system-admin"
+        ],
+        "summary": "Set Features",
+        "operationId": "set_features_api_v1_admin_system_features_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FeaturesIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FeaturesOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/system/backups": {
+      "get": {
+        "tags": [
+          "system-admin"
+        ],
+        "summary": "Get Backups",
+        "operationId": "get_backups_api_v1_admin_system_backups_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BackupsOut"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "system-admin"
+        ],
+        "summary": "Request Backup",
+        "operationId": "request_backup_api_v1_admin_system_backups_post",
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BackupRunOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/system/backups/config": {
+      "put": {
+        "tags": [
+          "system-admin"
+        ],
+        "summary": "Set Backup Config",
+        "operationId": "set_backup_config_api_v1_admin_system_backups_config_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BackupConfig"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BackupConfig"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/system/backups/{run_id}/download": {
+      "post": {
+        "tags": [
+          "system-admin"
+        ],
+        "summary": "Download Backup",
+        "description": "Yedek BÜTÜN kulüplerin kişisel verisini içerir: parola (ve ikinci adım) yeniden istenir, indirme kaydedilir.",
+        "operationId": "download_backup_api_v1_admin_system_backups__run_id__download_post",
+        "parameters": [
+          {
+            "name": "run_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Run Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReauthIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/system/health": {
+      "get": {
+        "tags": [
+          "system-admin"
+        ],
+        "summary": "System Health",
+        "operationId": "system_health_api_v1_admin_system_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SystemHealthOut"
                 }
               }
             }
@@ -7817,6 +8351,179 @@
         ],
         "title": "AuditPageOut"
       },
+      "BackupConfig": {
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "title": "Enabled"
+          },
+          "hour": {
+            "type": "integer",
+            "maximum": 23.0,
+            "minimum": 0.0,
+            "title": "Hour"
+          },
+          "keep_days": {
+            "type": "integer",
+            "maximum": 365.0,
+            "minimum": 1.0,
+            "title": "Keep Days"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "enabled",
+          "hour",
+          "keep_days"
+        ],
+        "title": "BackupConfig"
+      },
+      "BackupRunOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "manual",
+              "scheduled"
+            ],
+            "title": "Kind"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "queued",
+              "running",
+              "done",
+              "failed",
+              "expired"
+            ],
+            "title": "Status"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          },
+          "size_bytes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Size Bytes"
+          },
+          "sha256": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sha256"
+          },
+          "schema_revision": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Schema Revision"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "status",
+          "created_at",
+          "finished_at",
+          "size_bytes",
+          "sha256",
+          "schema_revision",
+          "error"
+        ],
+        "title": "BackupRunOut"
+      },
+      "BackupsOut": {
+        "properties": {
+          "config": {
+            "$ref": "#/components/schemas/BackupConfig"
+          },
+          "worker_alive": {
+            "type": "boolean",
+            "title": "Worker Alive"
+          },
+          "worker_seen_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Worker Seen At"
+          },
+          "can_download": {
+            "type": "boolean",
+            "title": "Can Download"
+          },
+          "runs": {
+            "items": {
+              "$ref": "#/components/schemas/BackupRunOut"
+            },
+            "type": "array",
+            "title": "Runs"
+          }
+        },
+        "type": "object",
+        "required": [
+          "config",
+          "worker_alive",
+          "worker_seen_at",
+          "can_download",
+          "runs"
+        ],
+        "title": "BackupsOut"
+      },
       "BranchOut": {
         "properties": {
           "status": {
@@ -8003,6 +8710,72 @@
         ],
         "title": "BranchOut",
         "description": "Branş grubu eşleştirmesi (Opstoel 2015). status: too_few_qualities (en az `required_qualities` nitelik),\nunavailable (reason: no_age, age_out_of_range, too_few_tests), indistinguishable (yayılım < eşik: grup adı\nYOK), ok (window: sırasız yakın gruplar)."
+      },
+      "BrandIn": {
+        "properties": {
+          "org_name": {
+            "type": "string",
+            "maxLength": 60,
+            "pattern": "^[^\\x00-\\x1f\\x7f\\u2028\\u2029]*$",
+            "title": "Org Name",
+            "default": ""
+          },
+          "accent": {
+            "type": "string",
+            "enum": [
+              "petrol",
+              "ocean",
+              "indigo",
+              "plum",
+              "graphite"
+            ],
+            "title": "Accent"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "accent"
+        ],
+        "title": "BrandIn"
+      },
+      "BrandOut": {
+        "properties": {
+          "org_name": {
+            "type": "string",
+            "title": "Org Name"
+          },
+          "accent": {
+            "type": "string",
+            "enum": [
+              "petrol",
+              "ocean",
+              "indigo",
+              "plum",
+              "graphite"
+            ],
+            "title": "Accent"
+          },
+          "logo_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Logo Version"
+          }
+        },
+        "type": "object",
+        "required": [
+          "org_name",
+          "accent",
+          "logo_version"
+        ],
+        "title": "BrandOut",
+        "description": "Herkese açık (giriş sayfası)."
       },
       "CatalogCardOut": {
         "properties": {
@@ -10972,6 +11745,63 @@
         ],
         "title": "EvaluateOut"
       },
+      "FeaturesIn": {
+        "properties": {
+          "club_comparison": {
+            "type": "boolean",
+            "title": "Club Comparison"
+          },
+          "parent_reports": {
+            "type": "boolean",
+            "title": "Parent Reports"
+          },
+          "server_pdf": {
+            "type": "boolean",
+            "title": "Server Pdf"
+          },
+          "athlete_import": {
+            "type": "boolean",
+            "title": "Athlete Import"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "club_comparison",
+          "parent_reports",
+          "server_pdf",
+          "athlete_import"
+        ],
+        "title": "FeaturesIn"
+      },
+      "FeaturesOut": {
+        "properties": {
+          "club_comparison": {
+            "type": "boolean",
+            "title": "Club Comparison"
+          },
+          "parent_reports": {
+            "type": "boolean",
+            "title": "Parent Reports"
+          },
+          "server_pdf": {
+            "type": "boolean",
+            "title": "Server Pdf"
+          },
+          "athlete_import": {
+            "type": "boolean",
+            "title": "Athlete Import"
+          }
+        },
+        "type": "object",
+        "required": [
+          "club_comparison",
+          "parent_reports",
+          "server_pdf",
+          "athlete_import"
+        ],
+        "title": "FeaturesOut"
+      },
       "FieldProblemOut": {
         "properties": {
           "field": {
@@ -11112,6 +11942,87 @@
         },
         "type": "object",
         "title": "HTTPValidationError"
+      },
+      "HealthCheckOut": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "enum": [
+              "database",
+              "migrations",
+              "storage",
+              "pdf",
+              "email",
+              "backup",
+              "catalog",
+              "accounts"
+            ],
+            "title": "Name"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "warning",
+              "error",
+              "off"
+            ],
+            "title": "Status"
+          },
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "data": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Data"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "status",
+          "code",
+          "data"
+        ],
+        "title": "HealthCheckOut"
+      },
+      "ImpersonateIn": {
+        "properties": {
+          "reason": {
+            "type": "string",
+            "maxLength": 300,
+            "minLength": 5,
+            "pattern": "^[^\\x00-\\x1f\\x7f\\u2028\\u2029]*$",
+            "title": "Reason"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "reason"
+        ],
+        "title": "ImpersonateIn"
+      },
+      "ImpersonationOut": {
+        "properties": {
+          "admin_name": {
+            "type": "string",
+            "title": "Admin Name"
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Expires At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "admin_name",
+          "expires_at"
+        ],
+        "title": "ImpersonationOut"
       },
       "ImportCommitOut": {
         "properties": {
@@ -11561,6 +12472,17 @@
           "token": {
             "type": "string",
             "title": "Token"
+          },
+          "email": {
+            "type": "string",
+            "enum": [
+              "sent",
+              "failed",
+              "off",
+              "limited"
+            ],
+            "title": "Email",
+            "default": "off"
           }
         },
         "type": "object",
@@ -11834,6 +12756,22 @@
         ],
         "title": "LoginOut"
       },
+      "LogoIn": {
+        "properties": {
+          "content_base64": {
+            "type": "string",
+            "maxLength": 700000,
+            "minLength": 4,
+            "title": "Content Base64"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "content_base64"
+        ],
+        "title": "LogoIn"
+      },
       "MeOut": {
         "properties": {
           "id": {
@@ -11884,6 +12822,19 @@
             },
             "type": "array",
             "title": "Memberships"
+          },
+          "features": {
+            "$ref": "#/components/schemas/FeaturesOut"
+          },
+          "impersonation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ImpersonationOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object",
@@ -11896,7 +12847,8 @@
           "must_change_password",
           "mfa_enabled",
           "mfa_setup_required",
-          "memberships"
+          "memberships",
+          "features"
         ],
         "title": "MeOut"
       },
@@ -12960,6 +13912,35 @@
         "title": "PublicTextsOut",
         "description": "Web sunucusunun yerleşik metinlerin üstüne koyduğu düzeltmeler."
       },
+      "ReauthIn": {
+        "properties": {
+          "password": {
+            "type": "string",
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Password"
+          },
+          "code": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 40,
+                "minLength": 6
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Code"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "password"
+        ],
+        "title": "ReauthIn"
+      },
       "RecoveryCodesOut": {
         "properties": {
           "recovery_codes": {
@@ -13775,6 +14756,170 @@
         ],
         "title": "SessionWarningOut"
       },
+      "SmtpIn": {
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "title": "Enabled"
+          },
+          "host": {
+            "type": "string",
+            "maxLength": 253,
+            "pattern": "^[A-Za-z0-9]([A-Za-z0-9.-]*[A-Za-z0-9])?$",
+            "title": "Host"
+          },
+          "port": {
+            "type": "integer",
+            "enum": [
+              25,
+              465,
+              587,
+              2525
+            ],
+            "title": "Port"
+          },
+          "security": {
+            "type": "string",
+            "enum": [
+              "starttls",
+              "tls"
+            ],
+            "title": "Security"
+          },
+          "username": {
+            "type": "string",
+            "maxLength": 200,
+            "pattern": "^[^\\x00-\\x1f\\x7f\\u2028\\u2029]*$",
+            "title": "Username",
+            "default": ""
+          },
+          "password": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Password"
+          },
+          "from_email": {
+            "type": "string",
+            "format": "email",
+            "title": "From Email"
+          },
+          "from_name": {
+            "type": "string",
+            "maxLength": 60,
+            "pattern": "^[^\\x00-\\x1f\\x7f\\u2028\\u2029]*$",
+            "title": "From Name",
+            "default": ""
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "enabled",
+          "host",
+          "port",
+          "security",
+          "from_email"
+        ],
+        "title": "SmtpIn"
+      },
+      "SmtpOut": {
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "title": "Enabled"
+          },
+          "host": {
+            "type": "string",
+            "title": "Host"
+          },
+          "port": {
+            "type": "integer",
+            "title": "Port"
+          },
+          "security": {
+            "type": "string",
+            "enum": [
+              "starttls",
+              "tls"
+            ],
+            "title": "Security"
+          },
+          "username": {
+            "type": "string",
+            "title": "Username"
+          },
+          "has_password": {
+            "type": "boolean",
+            "title": "Has Password"
+          },
+          "from_email": {
+            "type": "string",
+            "title": "From Email"
+          },
+          "from_name": {
+            "type": "string",
+            "title": "From Name"
+          },
+          "public_url": {
+            "type": "string",
+            "title": "Public Url"
+          },
+          "last_ok": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Ok"
+          },
+          "last_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Code"
+          },
+          "last_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "enabled",
+          "host",
+          "port",
+          "security",
+          "username",
+          "has_password",
+          "from_email",
+          "from_name",
+          "public_url"
+        ],
+        "title": "SmtpOut"
+      },
       "StrengthOut": {
         "properties": {
           "quality": {
@@ -13819,6 +14964,33 @@
         ],
         "title": "StrengthOut",
         "description": "Nitelik başına normatif seviye ortalaması (1–6); durum simge + sözcükle gösterilir. Yön göstericidir."
+      },
+      "SystemHealthOut": {
+        "properties": {
+          "version": {
+            "type": "string",
+            "title": "Version"
+          },
+          "checked_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Checked At"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/HealthCheckOut"
+            },
+            "type": "array",
+            "title": "Checks"
+          }
+        },
+        "type": "object",
+        "required": [
+          "version",
+          "checked_at",
+          "checks"
+        ],
+        "title": "SystemHealthOut"
       },
       "TeamMemberOut": {
         "properties": {

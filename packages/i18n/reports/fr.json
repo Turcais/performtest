@@ -254,5 +254,24 @@
     },
     "wilcoxon": "Wilcoxon des rangs signés",
     "insufficient": "athlètes ayant changé {k} < {min} : descriptif uniquement ; aucun test effectué"
+  },
+  "email": {
+    "role": {
+      "coach": "entraîneur",
+      "parent": "parent",
+      "club_admin": "administrateur du club"
+    },
+    "invite": {
+      "subject": "{club} : invitation à Performetre",
+      "title": "{club} vous a invité",
+      "body": "{club} vous a invité à rejoindre Performetre. Votre rôle : {role}. Appuyez sur le bouton pour créer votre compte ou rejoindre le club avec votre compte existant.",
+      "button": "Ouvrir l'invitation",
+      "expires": "Le lien est valable jusqu'au {date} et ne sert qu'une fois. Ne le transférez pas.",
+      "ignore": "Si vous n'attendiez pas cette invitation, supprimez ce message ; aucun compte n'est créé tant que le lien n'est pas utilisé."
+    },
+    "test": {
+      "title": "Message de test Performetre",
+      "body": "Si vous lisez ce message, les réglages de messagerie fonctionnent. Vous n'avez rien à faire."
+    }
   }
 }

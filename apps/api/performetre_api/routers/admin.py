@@ -23,6 +23,7 @@ from sqlalchemy.orm import Session, selectinload
 
 from .. import audit
 from ..auth import DB, SuperAdmin, utcnow
+from ..config import get_settings
 from ..db import new_session
 from ..errors import ApiError, conflict, not_found
 from ..mfa import disable_mfa
@@ -35,6 +36,8 @@ from ..schemas import (
     ClubCreateIn,
     ClubOut,
     ClubUpdateIn,
+    ImpersonateIn,
+    ImpersonationOut,
     MembershipIn,
     MembershipOut,
     MembershipsReplaceIn,
@@ -261,6 +264,27 @@ def reset_password(user_id: uuid.UUID, request: Request, admin: SuperAdmin, db: 
                  target_type="user", target_id=str(user.id))
     db.commit()
     return TemporaryPasswordOut(temporary_password=password)
+
+
+@router.post("/users/{user_id}/impersonate", response_model=ImpersonationOut)
+def impersonate(user_id: uuid.UUID, body: ImpersonateIn, request: Request, admin: SuperAdmin, db: DB) -> ImpersonationOut:
+    """
+    "Bu kullanıcı gibi gör": bu oturum süre dolana kadar kullanıcının gözünden, SALT OKUNUR çalışır. Gerekçe zorunlu;
+    başlama, bitiş ve arada yapılan her kayıtlı iş yöneticinin kendi adıyla denetim kaydına yazılır.
+    """
+    user = _editable_user(db, user_id)
+    if user.id == admin.id or user.is_superadmin or not user.is_active:
+        raise ApiError(409, "admin.cannot_impersonate", "Only active, non-admin accounts can be viewed")
+    session = db.get(AuthSession, admin.session.id)
+    assert session is not None
+    session.impersonated_user_id = user.id
+    session.impersonation_reason = body.reason
+    session.impersonation_expires_at = utcnow() + timedelta(minutes=get_settings().impersonation_minutes)
+    audit.record(db, request, "admin.impersonate_start", actor_id=admin.id, actor_email=admin.user.email,
+                 target_type="user", target_id=str(user.id),
+                 details={"reason": body.reason, "minutes": get_settings().impersonation_minutes})
+    db.commit()
+    return ImpersonationOut(admin_name=admin.user.full_name, expires_at=session.impersonation_expires_at)
 
 
 @router.post("/users/{user_id}/reset-mfa", status_code=status.HTTP_204_NO_CONTENT)
