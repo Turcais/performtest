@@ -4,9 +4,13 @@ Yalnız **hayali sporcular** içerir. Gerçek sporcu verisi girilmemelidir: bura
 
 - **Veritabanı**: Supabase ücretsiz plan, proje `performetre-demo` (Frankfurt). Supabase'in kendi genel veri adresi kapalıdır
   (`anon`/`authenticated` rollerinin `public` şemasına erişimi yok); API iki ayrı rolle bağlanır.
+- **Adres**: https://performetre.vercel.app (Vercel projesi `performetre`)
 - **Site ve API**: Vercel, tek proje; yapı `vercel.json` (`web` = Next.js, `api` = üretimdeki Docker imajının aynısı).
 - İlk açılışta `cli demo-setup` göçleri uygular ve boş veritabanına iki hayali kulüp, 23 sporcu ve hesapları yazar;
   var olan veriye dokunmaz.
+- Yayın dalı `claude/trusting-babbage-g9sd03`: bu dala her gönderim demoyu yeniden yayınlar.
+- Proje ayarları: Framework Preset **Services**, Root Directory **boş**, Node 22. Kök klasör `frontend` olursa eski arayüz yayınlanır.
+- Supabase bağlantısı oturum havuzuyla: `aws-1-eu-central-1.pooler.supabase.com:5432`, kullanıcı `<rol>.<proje kodu>`.
 
 | Hesap | Rol |
 |---|---|
@@ -19,7 +23,7 @@ Parolalar depoda **yoktur** (depo herkese açık); Vercel ortam değişkenlerind
 
 ## Ortam değişkenleri (Vercel)
 `PERFORMETRE_DEMO=1`, `PERFORMETRE_DEMO_PASSWORD`, `PERFORMETRE_DEMO_OWNER_PASSWORD`, `PERFORMETRE_SECRET_KEY`,
-`PERFORMETRE_DATABASE_URL`, `PERFORMETRE_MIGRATION_DATABASE_URL`, `PERFORMETRE_CORS_ORIGINS`, `PERFORMETRE_TRUST_PROXY_HEADERS=true`,
+`PERFORMETRE_DATABASE_URL`, `PERFORMETRE_MIGRATION_DATABASE_URL`, `PERFORMETRE_CORS_ORIGINS` (demoda Vercel'in verdiği adres kullanılır), `PERFORMETRE_TRUST_PROXY_HEADERS=true`,
 `PERFORMETRE_WORKERS=1`, `PERFORMETRE_DB_POOL_SIZE=3`, `PERFORMETRE_DB_MAX_OVERFLOW=2`, `PORT=8000`.
 
 ## Demoda çalışmayanlar
