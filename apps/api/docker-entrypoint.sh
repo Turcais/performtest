@@ -17,6 +17,15 @@ case "${1:-serve}" in
         export PERFORMETRE_CORS_ORIGINS="https://${VERCEL_PROJECT_PRODUCTION_URL}"
       fi
       python -m performetre_api.cli demo-setup
+      # Supabase: oturum havuzu (5432) en çok 15 bağlantı verir, birkaç kapsayıcıda dolar. API işlem havuzuna (6543) bağlanır;
+      # göç ve kurulum yukarıda oturum havuzunda kaldı (oturum kilidi ister).
+      case "${PERFORMETRE_DATABASE_URL:-}" in
+        *.pooler.supabase.com:5432/*)
+          PERFORMETRE_DATABASE_URL=$(printf '%s' "$PERFORMETRE_DATABASE_URL" | sed 's/\.pooler\.supabase\.com:5432/.pooler.supabase.com:6543/')
+          PERFORMETRE_DB_TRANSACTION_POOLER=true
+          export PERFORMETRE_DATABASE_URL PERFORMETRE_DB_TRANSACTION_POOLER
+          ;;
+      esac
       unset PERFORMETRE_MIGRATION_DATABASE_URL PERFORMETRE_DEMO_PASSWORD PERFORMETRE_DEMO_OWNER_PASSWORD
     fi
     # İstemci IP'si uygulamanın kendi X-Forwarded-For mantığıyla okunur (PERFORMETRE_TRUST_PROXY_HEADERS);

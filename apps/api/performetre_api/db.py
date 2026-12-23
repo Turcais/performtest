@@ -97,14 +97,17 @@ def _rls_after_begin(session: Session, transaction: SessionTransaction, connecti
 @lru_cache
 def get_engine() -> Engine:
     settings = get_settings()
+    # Bütün zamanlar UTC: sunucu saat diliminden bağımsız.
+    connect_args: dict[str, object] = {"options": "-c timezone=UTC"}
+    if settings.db_transaction_pooler:
+        connect_args["prepare_threshold"] = None
     return create_engine(
         settings.database_url,
         pool_pre_ping=True,
         pool_size=settings.db_pool_size,
         max_overflow=settings.db_max_overflow,
         future=True,
-        # Bütün zamanlar UTC: sunucu saat diliminden bağımsız.
-        connect_args={"options": "-c timezone=UTC"},
+        connect_args=connect_args,
     )
 
 

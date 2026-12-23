@@ -37,6 +37,9 @@ class Settings(BaseSettings):
     # Bağlantı havuzu (süreç başına). Az bağlantı veren barındırmada (ör. ücretsiz demo) küçültülür.
     db_pool_size: int = Field(default=10, ge=1)
     db_max_overflow: int = Field(default=20, ge=0)
+    # Bağlantıyı işlem başına paylaştıran havuz (Supabase/PgBouncer "transaction" kipi): hazır deyim kullanılamaz.
+    # RLS bağlamı zaten işlem içinde kurulur (db._apply), bu kipte de geçerlidir.
+    db_transaction_pooler: bool = False
 
     # Oturum çerezleri ve CSRF token'ı için ek gizli değer (HMAC). Üretimde zorunlu.
     secret_key: str = Field(default="", repr=False)
