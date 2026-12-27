@@ -20,7 +20,7 @@ anahtarları, sağlık, yedekler, denetim kaydı, iki adımlı doğrulama.
 **Diller**: Türkçe, İngilizce, Almanca, Fransızca, İspanyolca, Rusça, Arapça (sağdan sola). Açık ve koyu tema.
 
 ### Bu sürümde olmayanlar
-- Mobil uygulama (ayrı bütçe; web telefonda da çalışır)
+- Mobil uygulama (sonraki aşama; web telefonda da çalışır)
 - "Parolamı unuttum" e-postası: parolayı yönetici sıfırlar
 - Yedeğin sunucu dışına kendiliğinden kopyalanması ve şifrelenmesi
 

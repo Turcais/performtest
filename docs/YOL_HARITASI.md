@@ -106,7 +106,7 @@ performtest/
 
 ## 4. Fazlar
 
-> **Öncelik (Aralık 2026):** teslim 7 Ocak 2027, kapsam **web**. Sıra: Faz 4 → Faz 6 (güvenlik testleri, gerçek sunucuya kurulum, gerçek e-posta denemesi). Faz 5 teslim sonrasına kaldı. Faz 7 (mobil) ayrı bütçeyle, aynı sunucuyu kullanacak. Sunucu gereksinimleri: `docs/SUNUCU_GEREKSINIMLERI.md`.
+> **Öncelik (Aralık 2026):** teslim 7 Ocak 2027, kapsam **web**. Sıra: Faz 4 → Faz 6 (güvenlik testleri, gerçek sunucuya kurulum, gerçek e-posta denemesi). Faz 5 teslim sonrasına kaldı. **27 Aralık 2026:** mobil uygulama, kamerayla ölçüm ve müşterinin kendi geliştirmeleri de kapsama girdi; sıra: web yayını → müşteri sürümü (6b) → Faz 7 → Faz 8. Mobilin teslim tarihi henüz belirlenmedi. Mobil aynı sunucuyu kullanır. Sunucu gereksinimleri: `docs/SUNUCU_GEREKSINIMLERI.md`.
 
 Her faz: ayrı commit(ler), testler yeşil, bilimsel regresyon (`araclar/reg.py`) değişmez, bu belge güncellenir.
 
@@ -238,8 +238,24 @@ Kapsamın tamamı:
 
 **Demo ve tanıtım ✅ (Aralık 2026):** müşteri demosu yayında (`docs/DEMO.md`). Oturumsuz ziyaretçi ana adreste tanıtım sayfasını görür (`/welcome`, 7 dil): yaşa göre değişen örnek ölçüm (yayımlanmış normla), üç kullanıcının ekranları, dört adım, kurallar.
 
+### Faz 6b — Müşterinin geliştirdiği eski sürüm (dosyalar bekleniyor)
+Müşteri eski sürümü yapay zekâ yardımıyla geliştirmiş: yeni metrikler, SVG değişiklikleri. Dosyalar olduğu gibi üzerine kopyalanmaz.
+1. Hangi sürümden ayrıldığı bulunur, o sürümle fark çıkarılır; fark listesi (metrik / norm / görsel / kod) onaya sunulur.
+2. Yeni metrik: birim, geçerli aralık, protokol ve **yayımlanmış kaynak** denetlenir; kaynağı doğrulanamayan norm alınmaz, metrik normsuz girer.
+3. SVG: güvenlik süzgeci (betik, dış bağlantı), açık/koyu tema, telefon genişliği.
+4. 7 dil (`cli catalog-texts`), `reg.py` ve motor köprüsü testleri: var olan sonuçlar değişmemeli, değişen her değer açıklanır.
+
 ### Faz 7 — Mobil (React Native / Expo)
+- Tek kod tabanı Android ve iOS'u birlikte üretir. İlk yayın Android; iOS aynı koddan, Apple hesabı ve gerçek cihaz denemesi hazır olunca.
 - `apps/mobile`: saha modu öncelikli; `packages/i18n`, `packages/tokens`, `packages/api-client` aynen kullanılır; bearer oturum, güvenli depolama (Keychain/Keystore), çevrimdışı kuyruk.
+- Dışarıdan gereken: müşteri adına Google Play (tercihen kurum) ve Apple Developer hesabı, gizlilik politikası adresi, deneme telefonları.
+
+### Faz 8 — Kamerayla ölçüm
+- Görüntü **telefonda işlenir**, sunucuya yalnız sayı gider; video varsayılan olarak saklanmaz (çocuk verisi, KVKK açık rıza metni gerekir).
+- Kamera değeri öneridir: antrenör görür, onaylar ya da düzeltir. Kayıtta ölçüm yöntemi (elle / kamera) ve uygulama sürümü tutulur.
+- **Yöntem uyumu**: uçuş süresinden bulunan sıçrama yüksekliği, uzanma farkıyla (Sargent, TSYT) ölçülenle aynı şey değildir; norm yalnız aynı yöntemle üretilmişse uygulanır.
+- 1. dalga: uçuş süresinden dikey sıçrama (CMJ/SJ; yüksek kare hızı), tekrar sayımı (şınav, mekik). 2. dalga: eklem açısı, sprint süresi, işaretli zeminde durarak uzun atlama. Kapsam dışı: kuvvet, tork, güç, VO2max, laktat, vücut kompozisyonu.
+- Her ölçüm yayına girmeden önce altın standartla (kuvvet platformu / fotosel / elle sayım) karşılaştırılır; ICC ve Bland–Altman sonucu yazılır. Kabul sınırını Ertuğrul belirler.
 
 ---
 

@@ -64,5 +64,5 @@ kurumun hukuk danışmanına başvurun.
 Parolalar e-posta ya da sohbetle gönderilmez; sunucudaki `.env` dosyasına doğrudan yazılır.
 Kurulum adımları: `docs/YOL_HARITASI.md` §6.
 
-## Mobil uygulama (sonraki aşama, ayrı bütçe)
+## Mobil uygulama (sonraki aşama)
 Sunucuya ek bir şey gerekmez. Yayınlamak için kurum adına Apple Developer ve Google Play geliştirici hesapları açılır.
