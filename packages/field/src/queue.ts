@@ -125,3 +125,33 @@ export function todayIso(): string {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 }
+
+/** Ekrandaki metin değerler → API biçimi (sayı ya da seçenek). Sayı olmayan alan varsa ya da hepsi boşsa null. */
+export function toApiValues(values: Record<string, string>, variables: string[]): Record<string, number | string> | null {
+  const out: Record<string, number | string> = {};
+  for (const v of variables) {
+    const raw = values[v]?.trim();
+    if (!raw) continue;
+    if (textOptions(v)) out[v] = raw;
+    else {
+      const n = parseEntry(raw);
+      if (n === null || Number.isNaN(n)) return null;
+      out[v] = n;
+    }
+  }
+  return Object.keys(out).length ? out : null;
+}
+
+/** Hücreyi verilen durumla kapatır ve sıradaki bekleyen hücreye geçer. */
+export function advance(p: Payload, c: Cell, s: "done" | "absent"): Payload {
+  const next = withState(p, c, s);
+  const n = nextPending(next, c);
+  return { ...next, position: n ? { test: n.test, athlete_id: n.athlete } : null };
+}
+
+/** Bir önceki hücreyi yeniden açar ve ona döner; ilk hücredeyse değişiklik yok. */
+export function stepBack(p: Payload, c: Cell): Payload {
+  const q = queue(p);
+  const prev = q[q.findIndex((x) => x.test === c.test && x.athlete === c.athlete) - 1];
+  return prev ? { ...withState(p, prev, undefined), position: { test: prev.test, athlete_id: prev.athlete } } : p;
+}

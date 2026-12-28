@@ -178,7 +178,8 @@ def _load_principal(request: Request, db: Session) -> Principal | None:
     if session is None:
         return None
     now = utcnow()
-    idle_limit = session.last_seen_at + timedelta(minutes=settings.session_idle_minutes)
+    idle_minutes = settings.mobile_session_idle_minutes if session.client == "mobile" else settings.session_idle_minutes
+    idle_limit = session.last_seen_at + timedelta(minutes=idle_minutes)
     if session.expires_at <= now or idle_limit <= now or not session.user.is_active:
         db.delete(session)
         db.commit()

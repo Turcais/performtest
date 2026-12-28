@@ -1,5 +1,14 @@
 # Performetre — sürüm notları
 
+## Mobil 0.1 (deneme sürümü, Aralık 2026 — Android)
+- İnternet olmadan ölçüm: değerler telefonda saklanır, bağlantı gelince gönderilir
+- Büyük tuş takımı, kronometre, SWFT sayaçları, not, sıradaki ve tablo görünümü, olağandışı değer uyarısı
+- Sporcu listesi ve kaydı, sonuç kartları, test kataloğu, veli/antrenör/kulüp raporu; veli yalnız kendi çocuğunun raporunu görür
+- 7 dil, açık ve koyu tema
+- Mağazada değil; ayrıntı ve kalan işler `MOBIL.md`
+- Mobil oturum artık 7 gün kullanılmazsa kapanır
+- Web ve mobilde alt bilgiye 2187labs imzası eklendi (raporlara girmez)
+
 ## 1.0 (teslim adayı, Aralık 2026 — web)
 **Antrenör**
 - Sporcu kaydı ve Excel/CSV'den toplu aktarma
@@ -20,7 +29,7 @@ anahtarları, sağlık, yedekler, denetim kaydı, iki adımlı doğrulama.
 **Diller**: Türkçe, İngilizce, Almanca, Fransızca, İspanyolca, Rusça, Arapça (sağdan sola). Açık ve koyu tema.
 
 ### Bu sürümde olmayanlar
-- Mobil uygulama (sonraki aşama; web telefonda da çalışır)
+- Mobil uygulama: ayrı pakettir, aşağıda
 - "Parolamı unuttum" e-postası: parolayı yönetici sıfırlar
 - Yedeğin sunucu dışına kendiliğinden kopyalanması ve şifrelenmesi
 

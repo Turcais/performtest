@@ -1,0 +1,10 @@
+.expo/
+dist/
+dist-web/
+android/
+ios/
+expo-env.d.ts
+*.keystore
+*.jks
+*.apk
+*.aab

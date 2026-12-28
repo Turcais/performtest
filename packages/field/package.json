@@ -1,0 +1,21 @@
+{
+  "name": "@performetre/field",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Saha modu mantığı: ölçüm sırası, hücre durumu, taslak eşitleme, SWFT evreleri (web + React Native)",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "node --test src/*.test.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@performetre/api-client": "workspace:*"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3",
+    "@types/node": "22.20.7"
+  }
+}

@@ -18,7 +18,7 @@ import { api } from "@/lib/api-browser";
 import { cn } from "@/lib/cn";
 import { useApiErrorToast } from "@/lib/use-api-error";
 import { useDraftSync, type SyncStatus } from "./draft-sync";
-import { todayIso, valueCount } from "./queue";
+import { todayIso, valueCount } from "@performetre/field";
 import { AthletesStep, InfoStep, TestsStep } from "./setup-steps";
 import { useDay } from "./sessions-screen";
 import { NextMode, TableMode } from "./values-step";

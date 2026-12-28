@@ -1,4 +1,5 @@
 import { Check } from "lucide-react";
+import { MadeBy } from "@/components/ui/made-by";
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Suspense } from "react";
@@ -56,7 +57,10 @@ export default async function LoginPage() {
             ))}
           </ul>
         </div>
-        <p className="relative px-12 pb-8 text-xs text-white/45 xl:px-16">{t("common.copyright", { year: new Date().getFullYear() })}</p>
+        <p className="relative flex flex-wrap justify-between gap-x-6 gap-y-1 px-12 pb-8 text-xs text-white/60 xl:px-16">
+          <span>{t("common.copyright", { year: new Date().getFullYear() })}</span>
+          <MadeBy />
+        </p>
       </section>
 
       {/* Form */}
@@ -89,7 +93,8 @@ export default async function LoginPage() {
           </div>
         </main>
         <footer className="px-4 pb-6 text-center text-xs text-subtle lg:hidden">
-          {t("common.copyright", { year: new Date().getFullYear() })}
+          <p>{t("common.copyright", { year: new Date().getFullYear() })}</p>
+          <p className="mt-1"><MadeBy /></p>
         </footer>
       </section>
     </div>

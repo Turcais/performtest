@@ -41,6 +41,7 @@
     "comingSoon": "Coming soon",
     "phase": "Phase {number}",
     "copyright": "© {year} Performetre. All rights reserved.",
+    "madeBy": "Developed by 2187labs",
     "notSpecified": "Not specified",
     "pageOf": "Page {page} of {pages}"
   },
@@ -1795,7 +1796,8 @@
       "studies": "Studies",
       "interest": "Interest survey",
       "swft": "SWFT entry screen",
-      "landing": "Landing page"
+      "landing": "Landing page",
+      "mobile": "Mobile app"
     },
     "areaCatalog": "Test catalogue",
     "catalogHint": "Test names, protocols and the labels on the drawings. The Turkish text is changed on the “Catalogue and norms” page; the translation of a changed line then counts as missing and Turkish is shown until it is translated. References stay in their original language.",
@@ -2199,5 +2201,60 @@
     },
     "closingTitle": "Have an account? Start now",
     "closingBody": "New accounts are opened by invitation from a club administrator. If you were invited, use the link you received."
+  },
+  "mobile": {
+    "tab": {
+      "measure": "Measure",
+      "athletes": "Athletes",
+      "tests": "Tests",
+      "account": "Account",
+      "reports": "Reports"
+    },
+    "offline": "No connection. You can keep measuring; values are stored on the phone and sent when you are back online.",
+    "sendNow": "Send now",
+    "unsent": "Not sent",
+    "unsentCount": "{count, plural, one {# measurement has not been sent to the server yet.} other {# measurements have not been sent to the server yet.}}",
+    "needsConnection": "Connection needed",
+    "needsConnectionBody": "This information is not stored on the phone. Try again when you are online.",
+    "draftNeedsConnection": "This measurement was started on another device and there is no copy on this phone. It opens once you are online.",
+    "firstOpenOffline": "After the first sign-in the app also opens without a connection. Connect to the internet now and try again.",
+    "sessionExpired": "Your session has ended. Sign in again; unsent measurements on this phone are kept.",
+    "securityNote": "Sessions unused for 7 days on this phone are closed. On a shared phone, sign out when you finish.",
+    "mfaOnWeb": "Two-step verification is set up on the website. Once it is set up you can sign in here.",
+    "pickDate": "Choose a date",
+    "clearDate": "Clear date",
+    "sharePdf": "Share as PDF",
+    "resultsMore": "Detailed analysis and comparison are in the web version.",
+    "athletesEmpty": "Add the first athlete with the button at the top right. Importing from a file is in the web version.",
+    "fixFields": "Correct the marked fields.",
+    "continueTo": "Continue: {step}",
+    "checkOffline": "Finishing the record needs a connection. Your values are safe on the phone.",
+    "allDoneHint": "You can review the values in the table or finish the record.",
+    "openTable": "View in table",
+    "openNext": "Back to Next up",
+    "noteAdded": "note added",
+    "noValue": "no value",
+    "nextField": "Next field",
+    "done": "Done",
+    "keypadTitle": "Keypad",
+    "stopwatch": "Stopwatch",
+    "resetTimer": "Reset",
+    "version": "Version {version}",
+    "signOutTitle": "Sign out?",
+    "signOutBody": "The athlete list and measurement copies stored on this phone are deleted. Records on the server stay.",
+    "signOutAnyway": "Sign out anyway",
+    "signOutUnsent": "{count, plural, one {# measurement has not been sent; it will be permanently deleted if you sign out.} other {# measurements have not been sent; they will be permanently deleted if you sign out.}}",
+    "keypad": {
+      "delete": "Delete",
+      "decimal": "Decimal separator"
+    },
+    "sync": {
+      "saved": "Saved",
+      "dirty": "To be sent",
+      "saving": "Sending",
+      "offline": "On phone",
+      "conflict": "Conflict",
+      "submitted": "Completed"
+    }
   }
 }

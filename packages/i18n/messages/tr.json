@@ -41,6 +41,7 @@
     "comingSoon": "Yakında",
     "phase": "Faz {number}",
     "copyright": "© {year} Performetre. Tüm hakları saklıdır.",
+    "madeBy": "2187labs tarafından geliştirildi",
     "notSpecified": "Belirtilmedi",
     "pageOf": "Sayfa {page} / {pages}"
   },
@@ -1795,7 +1796,8 @@
       "studies": "Çalışmalar",
       "interest": "İlgi anketi",
       "swft": "SWFT giriş ekranı",
-      "landing": "Tanıtım sayfası"
+      "landing": "Tanıtım sayfası",
+      "mobile": "Mobil uygulama"
     },
     "areaCatalog": "Test kataloğu",
     "catalogHint": "Test adları, protokoller ve görsellerin üstündeki yazılar. Türkçesi “Katalog ve normlar” sayfasından değişir; değişen satırın çevirisi eksik sayılır ve çevrilene kadar Türkçesi gösterilir. Kaynakça özgün dilinde kalır.",
@@ -2199,5 +2201,60 @@
     },
     "closingTitle": "Hesabınız varsa hemen başlayın",
     "closingBody": "Yeni hesaplar kulüp yöneticisinin davetiyle açılır. Davet aldıysanız size gelen bağlantıyı kullanın."
+  },
+  "mobile": {
+    "tab": {
+      "measure": "Ölçüm",
+      "athletes": "Sporcular",
+      "tests": "Testler",
+      "account": "Hesap",
+      "reports": "Raporlar"
+    },
+    "offline": "Bağlantı yok. Ölçüme devam edebilirsiniz; değerler telefonda saklanır, bağlantı gelince gönderilir.",
+    "sendNow": "Şimdi gönder",
+    "unsent": "Gönderilmedi",
+    "unsentCount": "{count, plural, one {# ölçüm henüz sunucuya gönderilmedi.} other {# ölçüm henüz sunucuya gönderilmedi.}}",
+    "needsConnection": "Bağlantı gerekiyor",
+    "needsConnectionBody": "Bu bilgi telefonda saklanmıyor. İnternete bağlanınca yeniden deneyin.",
+    "draftNeedsConnection": "Bu ölçüm başka bir cihazda başlatılmış; telefonda kopyası yok. İnternete bağlanınca açılır.",
+    "firstOpenOffline": "İlk girişten sonra uygulama bağlantı olmadan da açılır. Şimdi internete bağlanıp yeniden deneyin.",
+    "sessionExpired": "Oturumunuz kapandı. Yeniden giriş yapın; telefondaki gönderilmemiş ölçümler duruyor.",
+    "securityNote": "Bu telefonda 7 gün kullanılmayan oturum kapanır. Ortak kullanılan telefonda işiniz bitince çıkış yapın.",
+    "mfaOnWeb": "İki adımlı doğrulamanın kurulumu web sitesinden yapılır. Kurduktan sonra buradan giriş yapabilirsiniz.",
+    "pickDate": "Tarih seçin",
+    "clearDate": "Tarihi temizle",
+    "sharePdf": "PDF olarak paylaş",
+    "resultsMore": "Ayrıntılı analiz ve karşılaştırma web sürümündedir.",
+    "athletesEmpty": "Sağ üstteki düğmeyle ilk sporcuyu ekleyin. Dosyadan toplu ekleme web sürümündedir.",
+    "fixFields": "İşaretli alanları düzeltin.",
+    "continueTo": "Devam: {step}",
+    "checkOffline": "Kaydı bitirmek için bağlantı gerekiyor. Değerler telefonda duruyor.",
+    "allDoneHint": "Değerleri Tablo'da gözden geçirebilir ya da kaydı bitirebilirsiniz.",
+    "openTable": "Tablo'da gör",
+    "openNext": "Sıradaki kipine dön",
+    "noteAdded": "not var",
+    "noValue": "değer yok",
+    "nextField": "Sonraki alan",
+    "done": "Tamam",
+    "keypadTitle": "Tuş takımı",
+    "stopwatch": "Kronometre",
+    "resetTimer": "Sıfırla",
+    "version": "Sürüm {version}",
+    "signOutTitle": "Çıkış yapılsın mı?",
+    "signOutBody": "Telefonda saklanan sporcu listesi ve ölçüm kopyaları silinir. Sunucudaki kayıtlar durur.",
+    "signOutAnyway": "Yine de çık",
+    "signOutUnsent": "{count, plural, one {# ölçüm sunucuya gönderilmedi; çıkarsanız kalıcı olarak silinir.} other {# ölçüm sunucuya gönderilmedi; çıkarsanız kalıcı olarak silinir.}}",
+    "keypad": {
+      "delete": "Sil",
+      "decimal": "Ondalık ayırıcı"
+    },
+    "sync": {
+      "saved": "Kaydedildi",
+      "dirty": "Gönderilecek",
+      "saving": "Gönderiliyor",
+      "offline": "Telefonda",
+      "conflict": "Çakışma",
+      "submitted": "Tamamlandı"
+    }
   }
 }

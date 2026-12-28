@@ -41,6 +41,7 @@
     "comingSoon": "Próximamente",
     "phase": "Fase {number}",
     "copyright": "© {year} Performetre. Todos los derechos reservados.",
+    "madeBy": "Desarrollado por 2187labs",
     "notSpecified": "Sin especificar",
     "pageOf": "Página {page} de {pages}"
   },
@@ -1795,7 +1796,8 @@
       "studies": "Estudios",
       "interest": "Cuestionario de intereses",
       "swft": "Entrada SWFT",
-      "landing": "Página de presentación"
+      "landing": "Página de presentación",
+      "mobile": "Aplicación móvil"
     },
     "areaCatalog": "Catálogo de pruebas",
     "catalogHint": "Nombres de pruebas, protocolos y rótulos de los dibujos. El texto turco se cambia en la página «Catálogo y normas»; la traducción de una línea modificada pasa a considerarse pendiente y se muestra el turco hasta traducirla. Las referencias quedan en su idioma original.",
@@ -2199,5 +2201,60 @@
     },
     "closingTitle": "¿Tiene cuenta? Empiece ahora",
     "closingBody": "Las cuentas nuevas se abren por invitación del administrador del club. Si le han invitado, use el enlace recibido."
+  },
+  "mobile": {
+    "tab": {
+      "measure": "Medir",
+      "athletes": "Deportistas",
+      "tests": "Pruebas",
+      "account": "Cuenta",
+      "reports": "Informes"
+    },
+    "offline": "Sin conexión. Puede seguir midiendo; los valores se guardan en el teléfono y se envían al recuperar la conexión.",
+    "sendNow": "Enviar ahora",
+    "unsent": "Sin enviar",
+    "unsentCount": "{count, plural, one {# medición aún no se ha enviado al servidor.} many {# de mediciones aún no se han enviado al servidor.} other {# mediciones aún no se han enviado al servidor.}}",
+    "needsConnection": "Se necesita conexión",
+    "needsConnectionBody": "Esta información no se guarda en el teléfono. Vuelva a intentarlo cuando tenga conexión.",
+    "draftNeedsConnection": "Esta medición se inició en otro dispositivo y no hay copia en este teléfono. Se abrirá cuando tenga conexión.",
+    "firstOpenOffline": "Tras el primer inicio de sesión, la aplicación también se abre sin conexión. Conéctese a internet y vuelva a intentarlo.",
+    "sessionExpired": "Su sesión ha terminado. Inicie sesión de nuevo; las mediciones sin enviar siguen en el teléfono.",
+    "securityNote": "En este teléfono se cierra la sesión que no se usa durante 7 días. En un teléfono compartido, cierre la sesión al terminar.",
+    "mfaOnWeb": "La verificación en dos pasos se configura en el sitio web. Después podrá iniciar sesión aquí.",
+    "pickDate": "Elegir fecha",
+    "clearDate": "Borrar fecha",
+    "sharePdf": "Compartir como PDF",
+    "resultsMore": "El análisis detallado y la comparación están en la versión web.",
+    "athletesEmpty": "Añada el primer deportista con el botón de arriba. La importación desde un archivo está en la versión web.",
+    "fixFields": "Corrija los campos marcados.",
+    "continueTo": "Continuar: {step}",
+    "checkOffline": "Para terminar se necesita conexión. Sus valores están guardados en el teléfono.",
+    "allDoneHint": "Puede revisar los valores en la tabla o terminar el registro.",
+    "openTable": "Ver en la tabla",
+    "openNext": "Volver al modo Siguiente",
+    "noteAdded": "con nota",
+    "noValue": "sin valor",
+    "nextField": "Campo siguiente",
+    "done": "Listo",
+    "keypadTitle": "Teclado",
+    "stopwatch": "Cronómetro",
+    "resetTimer": "Restablecer",
+    "version": "Versión {version}",
+    "signOutTitle": "¿Cerrar sesión?",
+    "signOutBody": "Se eliminan la lista de deportistas y las copias de mediciones guardadas en este teléfono. Los registros del servidor se conservan.",
+    "signOutAnyway": "Cerrar sesión igualmente",
+    "signOutUnsent": "{count, plural, one {# medición no se ha enviado; se eliminará definitivamente si cierra la sesión.} many {# de mediciones no se han enviado; se eliminarán definitivamente si cierra la sesión.} other {# mediciones no se han enviado; se eliminarán definitivamente si cierra la sesión.}}",
+    "keypad": {
+      "delete": "Borrar",
+      "decimal": "Separador decimal"
+    },
+    "sync": {
+      "saved": "Guardado",
+      "dirty": "Por enviar",
+      "saving": "Enviando",
+      "offline": "En el teléfono",
+      "conflict": "Conflicto",
+      "submitted": "Completado"
+    }
   }
 }

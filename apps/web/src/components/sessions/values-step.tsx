@@ -12,9 +12,9 @@ import { fullName, useMeasureFormat, useWarningText } from "@/components/work/co
 import { api } from "@/lib/api-browser";
 import { cn } from "@/lib/cn";
 import {
-  NOTE_TAGS, cellState, cellValues, currentCell, nextPending, parseEntry, queue, textOptions,
+  NOTE_TAGS, advance, cellState, cellValues, currentCell, parseEntry, queue, stepBack, textOptions, toApiValues,
   withNote, withState, withValues, type Cell, type Payload,
-} from "./queue";
+} from "@performetre/field";
 import { SwftPanel } from "./swft-panel";
 
 type Update = (fn: (p: Payload) => Payload) => void;
@@ -161,13 +161,7 @@ export function NextMode({ payload, update, tests, athletes, measuredOn, onFinis
 
   const special = tests[cell.test]?.entry === "swft";
 
-  const complete = () => {
-    update((p) => {
-      const done = withState(p, here, "done");
-      const n = nextPending(done, here);
-      return { ...done, position: n ? { test: n.test, athlete_id: n.athlete } : null };
-    });
-  };
+  const complete = () => update((p) => advance(p, here, "done"));
 
   async function next() {
     setMessage(null);
@@ -185,19 +179,8 @@ export function NextMode({ payload, update, tests, athletes, measuredOn, onFinis
     complete();
   }
 
-  function back() {
-    if (qi <= 0) return;
-    const prev = q[qi - 1]!;
-    update((p) => ({ ...withState(p, prev, undefined), position: { test: prev.test, athlete_id: prev.athlete } }));
-  }
-
-  function skip() {
-    update((p) => {
-      const absent = withState(p, here, "absent");
-      const n = nextPending(absent, here);
-      return { ...absent, position: n ? { test: n.test, athlete_id: n.athlete } : null };
-    });
-  }
+  const back = () => update((p) => stepBack(p, here));
+  const skip = () => update((p) => advance(p, here, "absent"));
 
   const orderList = (
     <ul className="flex max-h-80 flex-col gap-1 overflow-y-auto text-sm">
@@ -316,21 +299,6 @@ export function NextMode({ payload, update, tests, athletes, measuredOn, onFinis
       </Card>
     </div>
   );
-}
-
-function toApiValues(values: Record<string, string>, variables: string[]): Record<string, number | string> | null {
-  const out: Record<string, number | string> = {};
-  for (const v of variables) {
-    const raw = values[v]?.trim();
-    if (!raw) continue;
-    if (textOptions(v)) out[v] = raw;
-    else {
-      const n = parseEntry(raw);
-      if (n === null || Number.isNaN(n)) return null;
-      out[v] = n;
-    }
-  }
-  return Object.keys(out).length ? out : null;
 }
 
 /** Tablo kipi (eski 38b): bütün sporcular satır, test değişkenleri sütun; bilgisayarda hızlı giriş. */

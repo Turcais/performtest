@@ -51,3 +51,25 @@ export function negotiateLocale(acceptLanguage: string | null | undefined): Loca
   }
   return defaultLocale;
 }
+
+export type MessageTree = { [key: string]: string | MessageTree };
+
+/** Yerleşik ağacı değiştirmeden düzeltmeleri uygular; ağaçta olmayan anahtar yok sayılır. */
+export function applyOverrides(tree: MessageTree, overrides: Record<string, string>): MessageTree {
+  const out: MessageTree = { ...tree };
+  for (const [key, value] of Object.entries(overrides)) {
+    const path = key.split(".");
+    const last = path.pop()!;
+    let node: MessageTree | undefined = out;
+    for (const part of path) {
+      const child: string | MessageTree | undefined = Object.hasOwn(node, part) ? node[part] : undefined;
+      if (typeof child !== "object") {
+        node = undefined;
+        break;
+      }
+      node = node[part] = { ...child };
+    }
+    if (node && Object.hasOwn(node, last) && typeof node[last] === "string") node[last] = value;
+  }
+  return out;
+}

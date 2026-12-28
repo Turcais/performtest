@@ -41,6 +41,7 @@
     "comingSoon": "Bientôt disponible",
     "phase": "Phase {number}",
     "copyright": "© {year} Performetre. Tous droits réservés.",
+    "madeBy": "Développé par 2187labs",
     "notSpecified": "Non précisé",
     "pageOf": "Page {page} sur {pages}"
   },
@@ -1795,7 +1796,8 @@
       "studies": "Études",
       "interest": "Questionnaire d’intérêt",
       "swft": "Saisie SWFT",
-      "landing": "Page de présentation"
+      "landing": "Page de présentation",
+      "mobile": "Application mobile"
     },
     "areaCatalog": "Catalogue de tests",
     "catalogHint": "Noms des tests, protocoles et légendes des dessins. Le texte turc se modifie sur la page « Catalogue et normes » ; la traduction d'une ligne modifiée est alors considérée comme manquante et le turc s'affiche jusqu'à sa traduction. Les références restent dans leur langue d'origine.",
@@ -2199,5 +2201,60 @@
     },
     "closingTitle": "Vous avez un compte ? Commencez",
     "closingBody": "Les nouveaux comptes sont ouverts sur invitation de l’administrateur du club. Si vous avez été invité, utilisez le lien reçu."
+  },
+  "mobile": {
+    "tab": {
+      "measure": "Mesurer",
+      "athletes": "Athlètes",
+      "tests": "Tests",
+      "account": "Compte",
+      "reports": "Rapports"
+    },
+    "offline": "Pas de connexion. Vous pouvez continuer à mesurer ; les valeurs restent sur le téléphone et seront envoyées au retour de la connexion.",
+    "sendNow": "Envoyer maintenant",
+    "unsent": "Non envoyé",
+    "unsentCount": "{count, plural, one {# mesure n’a pas encore été envoyée au serveur.} many {# de mesures n’ont pas encore été envoyées au serveur.} other {# mesures n’ont pas encore été envoyées au serveur.}}",
+    "needsConnection": "Connexion nécessaire",
+    "needsConnectionBody": "Ces informations ne sont pas conservées sur le téléphone. Réessayez une fois en ligne.",
+    "draftNeedsConnection": "Cette mesure a été commencée sur un autre appareil ; il n’y a pas de copie sur ce téléphone. Elle s’ouvrira une fois en ligne.",
+    "firstOpenOffline": "Après la première connexion, l’application s’ouvre aussi hors ligne. Connectez-vous à Internet maintenant et réessayez.",
+    "sessionExpired": "Votre session est terminée. Reconnectez-vous ; les mesures non envoyées restent sur le téléphone.",
+    "securityNote": "Une session inutilisée pendant 7 jours sur ce téléphone est fermée. Sur un téléphone partagé, déconnectez-vous quand vous avez terminé.",
+    "mfaOnWeb": "La validation en deux étapes se configure sur le site web. Vous pourrez ensuite vous connecter ici.",
+    "pickDate": "Choisir une date",
+    "clearDate": "Effacer la date",
+    "sharePdf": "Partager en PDF",
+    "resultsMore": "L’analyse détaillée et la comparaison se trouvent dans la version web.",
+    "athletesEmpty": "Ajoutez le premier athlète avec le bouton en haut. L’import depuis un fichier se fait dans la version web.",
+    "fixFields": "Corrigez les champs signalés.",
+    "continueTo": "Continuer : {step}",
+    "checkOffline": "Une connexion est nécessaire pour terminer. Vos valeurs sont conservées sur le téléphone.",
+    "allDoneHint": "Vous pouvez vérifier les valeurs dans le tableau ou terminer l’enregistrement.",
+    "openTable": "Voir dans le tableau",
+    "openNext": "Revenir au mode Suivant",
+    "noteAdded": "note ajoutée",
+    "noValue": "aucune valeur",
+    "nextField": "Champ suivant",
+    "done": "Terminé",
+    "keypadTitle": "Pavé numérique",
+    "stopwatch": "Chronomètre",
+    "resetTimer": "Réinitialiser",
+    "version": "Version {version}",
+    "signOutTitle": "Se déconnecter ?",
+    "signOutBody": "La liste des athlètes et les copies des mesures stockées sur ce téléphone sont supprimées. Les données du serveur sont conservées.",
+    "signOutAnyway": "Se déconnecter quand même",
+    "signOutUnsent": "{count, plural, one {# mesure n’a pas été envoyée ; elle sera définitivement supprimée si vous vous déconnectez.} many {# de mesures n’ont pas été envoyées ; elles seront définitivement supprimées si vous vous déconnectez.} other {# mesures n’ont pas été envoyées ; elles seront définitivement supprimées si vous vous déconnectez.}}",
+    "keypad": {
+      "delete": "Supprimer",
+      "decimal": "Séparateur décimal"
+    },
+    "sync": {
+      "saved": "Enregistré",
+      "dirty": "À envoyer",
+      "saving": "Envoi en cours",
+      "offline": "Sur le téléphone",
+      "conflict": "Conflit",
+      "submitted": "Terminé"
+    }
   }
 }

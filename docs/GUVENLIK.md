@@ -47,6 +47,14 @@ bağımsız bir sızma testinin yerine geçmez.
 - Yedek dosyaları sunucuda şifresizdir (bkz. `KURULUM_VE_ISLETIM.md`).
 - `style-src 'unsafe-inline'`: grafiklerin ölçüsü için; betik çalıştıramaz.
 
+### Mobil uygulama
+- Oturum anahtarı Android Keystore / iOS Keychain'de (`expo-secure-store`). Sporcu listesi, oturum listesi ve gönderilmemiş ölçümler
+  uygulamanın kendi alanında, ayrıca şifrelenmeden durur: telefonun kilit ekranı açık olmalı. Telefon yedeğine girmez (`allowBackup: false`),
+  çıkışta ve başka kullanıcı girince silinir. Sonuç ve rapor saklanmaz.
+- Kaybolan telefon: web'de Hesap ayarları → Açık oturumlar'dan mobil oturum kapatılır (telefonda duran liste uzaktan silinemez).
+- `pnpm audit`: 11 kayıt, hepsi `apps/mobile`'ın dolaylı bağımlılığı (`react-native-svg` → `css-select`; `expo` → `minimatch`). İlki yalnız
+  CSS'li SVG metni okununca, ikincisi yalnız derlemede çalışır; uygulama ikisini de kullanmaz. Web'de açık kayıt yok.
+
 ## Docker yığınında deneme (deneme ortamı, Caddy hariç)
 Gerçek imajlar ve `compose.yaml` ile: roller → göç → API → web → yedek hizmeti. Yönetici oluşturma, örnek kulüp aktarma, giriş,
 iki adımlı doğrulama, Arapça rapor, PDF üretimi (tr/ar/ru yazı), denetim kaydında gerçek istemci IP'si doğrulandı. Kapsayıcı

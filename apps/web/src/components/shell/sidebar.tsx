@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { MadeBy } from "@/components/ui/made-by";
 import { Link, usePathname } from "@/i18n/navigation";
 import { cn } from "@/lib/cn";
 import { useBrand } from "./brand-context";
@@ -61,7 +62,8 @@ export function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
         ) : null}
       </nav>
       <div className="shrink-0 border-t border-border px-5 py-4 text-xs text-subtle">
-        {t("common.copyright", { year: new Date().getFullYear() })}
+        <p>{t("common.copyright", { year: new Date().getFullYear() })}</p>
+        <p className="mt-1"><MadeBy /></p>
       </div>
     </div>
   );

@@ -6,35 +6,9 @@ import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useCatalogText } from "@/components/work/catalog-text";
 import { cn } from "@/lib/cn";
-import { parseEntry } from "./queue";
-
-// Değişken adları kimliktir (Türkçe kalır); ekrana c.name() ile yazılır.
-const PERIODS = [1, 2, 3].map((n) => `Periyot ${n} Atış Sayısı`);
-const HR0 = "HR0 (bpm)";
-const HR1 = "HR1-dk (bpm)";
-const DUMMY = "Manken Ağırlığı (kg)";
-
-/** Marković protokolü (katalogdaki protokol tablosu): < 75 kg → 22, 75–89,99 → 27, ≥ 90 → 32 kg. */
-export function dummyWeight(kg: number): number {
-  return kg < 75 ? 22 : kg < 90 ? 27 : 32;
-}
-
-type Phase = { kind: "work" | "rest" | "recovery"; n: number; seconds: number };
-const PHASES: Phase[] = [
-  { kind: "work", n: 1, seconds: 30 }, { kind: "rest", n: 1, seconds: 20 },
-  { kind: "work", n: 2, seconds: 30 }, { kind: "rest", n: 2, seconds: 20 },
-  { kind: "work", n: 3, seconds: 30 }, { kind: "recovery", n: 3, seconds: 60 },
-];
-
-/** Geçen süreye göre evre ve kalan saniye; bittiyse null. */
-export function phaseAt(elapsed: number): { phase: Phase; left: number } | null {
-  let t = elapsed;
-  for (const phase of PHASES) {
-    if (t < phase.seconds) return { phase, left: Math.ceil(phase.seconds - t) };
-    t -= phase.seconds;
-  }
-  return null;
-}
+import {
+  dummyWeight, parseEntry, phaseAt, SWFT_DUMMY as DUMMY, SWFT_HR0 as HR0, SWFT_HR1 as HR1, SWFT_PERIODS as PERIODS, type SwftPhase as Phase,
+} from "@performetre/field";
 
 function Timer({ onPhase }: { onPhase: (p: Phase | null) => void }) {
   const t = useTranslations();

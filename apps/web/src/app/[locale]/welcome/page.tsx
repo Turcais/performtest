@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { MadeBy } from "@/components/ui/made-by";
 import { getLocale, getTranslations } from "next-intl/server";
 import { NormExplorer } from "@/components/landing/norm-explorer";
 import { LocaleSwitcher } from "@/components/shell/locale-switcher";
@@ -119,7 +120,10 @@ export default async function WelcomePage() {
         </section>
       </main>
 
-      <footer className={cn(wrap, "py-8 text-sm text-muted")}>{tc("copyright", { year: new Date().getFullYear() })}</footer>
+      <footer className={cn(wrap, "flex flex-wrap justify-between gap-x-6 gap-y-1 py-8 text-sm text-muted")}>
+        <span>{tc("copyright", { year: new Date().getFullYear() })}</span>
+        <MadeBy />
+      </footer>
     </div>
   );
 }

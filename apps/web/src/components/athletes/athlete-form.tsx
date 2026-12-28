@@ -1,6 +1,7 @@
 "use client";
 
 import { ApiError, type Athlete, type AthleteInput, type AthleteOptions, type PlausibilityWarning } from "@performetre/api-client";
+import { parseNumber } from "@performetre/field";
 import { useQuery } from "@tanstack/react-query";
 import { TriangleAlert } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -31,14 +32,6 @@ function fromAthlete(a: Athlete | null): FormState {
     sport: a?.sport ?? "", level: a?.level ?? "", group_name: a?.group_name ?? "",
     weekly_training: a?.weekly_training || UNKNOWN_TRAINING,
   };
-}
-
-/** "32,5" ve "32.5" ikisi de sayı (eski formda olduğu gibi); boş → null. */
-export function parseNumber(s: string): number | null {
-  const v = s.trim().replace(/\s/g, "").replace(",", ".");
-  if (!v) return null;
-  const n = Number(v);
-  return Number.isFinite(n) ? n : Number.NaN;
 }
 
 function ageFromBirth(iso: string): number | null {

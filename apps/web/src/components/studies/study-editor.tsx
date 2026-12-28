@@ -6,7 +6,7 @@ import { ArrowLeft, Plus, RefreshCw, Search, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
-import { normalize } from "@/components/sessions/queue";
+import { normalize } from "@performetre/field";
 import { TestsStep } from "@/components/sessions/setup-steps";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";

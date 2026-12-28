@@ -83,7 +83,7 @@ performtest/
 
 ### 3.1 Kimlik doğrulama ve yetki (Faz 0'da kuruldu)
 
-- **Sunucu tarafı oturum**: 256-bit rastgele opak token; veritabanında yalnız SHA-256 özeti. Web'de `HttpOnly; Secure; SameSite=Lax` çerez, mobilde `Authorization: Bearer`. Kayan süre (12 saat hareketsizlik) + mutlak süre (30 gün; super_admin 12 saat). Çıkış = oturum satırı silinir. Parola değişince diğer bütün oturumlar kapanır.
+- **Sunucu tarafı oturum**: 256-bit rastgele opak token; veritabanında yalnız SHA-256 özeti. Web'de `HttpOnly; Secure; SameSite=Lax` çerez, mobilde `Authorization: Bearer`. Kayan süre (web 12 saat, mobil 7 gün hareketsizlik) + mutlak süre (30 gün; super_admin 12 saat). Çıkış = oturum satırı silinir. Parola değişince diğer bütün oturumlar kapanır.
 - **CSRF**: çerezle gelen durum değiştiren her istekte çift gönderimli token (`pf_csrf` çerezi ↔ `X-CSRF-Token` başlığı), sabit zamanlı karşılaştırma. Bearer isteklerinde gerekmez.
 - **Parola**: argon2id; en az 10 karakter; e-posta/ad içeremez.
 - **Giriş sınırlama**: hesap başına (15 dk'da 5 hatalı → 15 dk kilit) **ve** IP başına; yanıt metni hesap varlığını sızdırmaz.
@@ -246,6 +246,8 @@ Müşteri eski sürümü yapay zekâ yardımıyla geliştirmiş: yeni metrikler,
 4. 7 dil (`cli catalog-texts`), `reg.py` ve motor köprüsü testleri: var olan sonuçlar değişmemeli, değişen her değer açıklanır.
 
 ### Faz 7 — Mobil (React Native / Expo)
+> **Durum (28 Aralık 2026):** Android deneme sürümü hazır (`apps/mobile`, `docs/MOBIL.md`). Kalan: gerçek telefonda deneme, mağaza hesapları ve imza anahtarı, iOS derlemesi.
+
 - Tek kod tabanı Android ve iOS'u birlikte üretir. İlk yayın Android; iOS aynı koddan, Apple hesabı ve gerçek cihaz denemesi hazır olunca.
 - `apps/mobile`: saha modu öncelikli; `packages/i18n`, `packages/tokens`, `packages/api-client` aynen kullanılır; bearer oturum, güvenli depolama (Keychain/Keystore), çevrimdışı kuyruk.
 - Dışarıdan gereken: müşteri adına Google Play (tercihen kurum) ve Apple Developer hesabı, gizlilik politikası adresi, deneme telefonları.
@@ -256,6 +258,20 @@ Müşteri eski sürümü yapay zekâ yardımıyla geliştirmiş: yeni metrikler,
 - **Yöntem uyumu**: uçuş süresinden bulunan sıçrama yüksekliği, uzanma farkıyla (Sargent, TSYT) ölçülenle aynı şey değildir; norm yalnız aynı yöntemle üretilmişse uygulanır.
 - 1. dalga: uçuş süresinden dikey sıçrama (CMJ/SJ; yüksek kare hızı), tekrar sayımı (şınav, mekik). 2. dalga: eklem açısı, sprint süresi, işaretli zeminde durarak uzun atlama. Kapsam dışı: kuvvet, tork, güç, VO2max, laktat, vücut kompozisyonu.
 - Her ölçüm yayına girmeden önce altın standartla (kuvvet platformu / fotosel / elle sayım) karşılaştırılır; ICC ve Bland–Altman sonucu yazılır. Kabul sınırını Ertuğrul belirler.
+
+### Öneri havuzu — rakiplerden ayrışma (28 Aralık 2026, KARAR BEKLİYOR)
+Kodda arandı; aşağıdakilerin hiçbiri şu an yok. Seçilmeden yapılmaz. Bilimsel olanlarda formül, kaynak ve eşik Ertuğrul'un kararıdır.
+
+| # | Özellik | Neden ayırır | Dayandığı / gereken |
+|---|---|---|---|
+| 1 | **Gerçek gelişim mi?** Değişim ölçüm hatasından büyük mü, küçük mü | Çoğu araç yalnız farkı gösterir | Test başına yayımlanmış ölçüm hatası; kaynağı olmayan testte gösterilmez |
+| 2 | **Büyüme evresi** (en hızlı uzama dönemine göre konum) | Erken gelişen çocuğu "yetenekli", geç gelişeni "zayıf" sanma hatasını azaltır | Boy, oturma yüksekliği ve ağırlık katalogda var. Tahmin denklemleri erken/geç gelişenlerde yanılır: kesin yaş değil, hata payıyla aralık |
+| 3 | **Gelişim eğrisi**: bütün ölçümler yaş normu bandının üstünde, zamana yayılmış | Tanıtım sayfasındaki grafiğin gerçek veriyle çalışanı; ekranda, raporda ve velide | Var olan normlar; normlu testlerde |
+| 4 | **İstasyon düzeni**: birkaç antrenör aynı oturuma aynı anda girer, sporcu QR koduyla bulunur | Kalabalık test gününü kısaltır | Taslak bugün tek yazarlı; istasyon başına birleştirme gerekir |
+| 5 | **Kamerayla ölçüm** | Faz 8'de planlı | Faz 8 |
+| 6 | **Hedef ve sonraki ölçüm**: sporcuya hedef, kulübe yeniden ölçüm zamanı hatırlatması | Kulübü uygulamaya geri getirir | E-posta (SMTP) ya da telefon bildirimi |
+
+Görsel iyileştirme: sonuç ekranında gelişim eğrisini öne almak, oturum bitince özet ekranı, veli için telefonda zaman çizgisi, sunum kipi (toplantıda büyük ekran).
 
 ---
 

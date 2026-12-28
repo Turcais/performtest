@@ -41,6 +41,7 @@
     "comingSoon": "Demnächst",
     "phase": "Phase {number}",
     "copyright": "© {year} Performetre. Alle Rechte vorbehalten.",
+    "madeBy": "Entwickelt von 2187labs",
     "notSpecified": "Keine Angabe",
     "pageOf": "Seite {page} von {pages}"
   },
@@ -1795,7 +1796,8 @@
       "studies": "Studien",
       "interest": "Interessenfragebogen",
       "swft": "SWFT-Eingabe",
-      "landing": "Startseite"
+      "landing": "Startseite",
+      "mobile": "Mobile App"
     },
     "areaCatalog": "Testkatalog",
     "catalogHint": "Testnamen, Protokolle und Beschriftungen der Zeichnungen. Der türkische Text wird auf der Seite „Katalog und Normen“ geändert; die Übersetzung einer geänderten Zeile gilt dann als fehlend, und bis zur Übersetzung erscheint Türkisch. Quellenangaben bleiben in der Originalsprache.",
@@ -2199,5 +2201,60 @@
     },
     "closingTitle": "Sie haben ein Konto? Legen Sie los",
     "closingBody": "Neue Konten werden auf Einladung des Vereinsadministrators eröffnet. Wenn Sie eingeladen wurden, nutzen Sie den erhaltenen Link."
+  },
+  "mobile": {
+    "tab": {
+      "measure": "Messen",
+      "athletes": "Personen",
+      "tests": "Tests",
+      "account": "Konto",
+      "reports": "Berichte"
+    },
+    "offline": "Keine Verbindung. Sie können weiter messen; die Werte bleiben auf dem Telefon und werden gesendet, sobald Sie wieder online sind.",
+    "sendNow": "Jetzt senden",
+    "unsent": "Nicht gesendet",
+    "unsentCount": "{count, plural, one {# Messung wurde noch nicht an den Server gesendet.} other {# Messungen wurden noch nicht an den Server gesendet.}}",
+    "needsConnection": "Verbindung erforderlich",
+    "needsConnectionBody": "Diese Daten werden nicht auf dem Telefon gespeichert. Versuchen Sie es erneut, wenn Sie online sind.",
+    "draftNeedsConnection": "Diese Messung wurde auf einem anderen Gerät begonnen; auf dem Telefon gibt es keine Kopie. Sie öffnet sich, sobald Sie online sind.",
+    "firstOpenOffline": "Nach der ersten Anmeldung öffnet sich die App auch ohne Verbindung. Stellen Sie jetzt eine Verbindung her und versuchen Sie es erneut.",
+    "sessionExpired": "Ihre Sitzung ist beendet. Melden Sie sich erneut an; nicht gesendete Messungen bleiben auf dem Telefon.",
+    "securityNote": "Eine 7 Tage lang ungenutzte Sitzung wird auf diesem Telefon beendet. Melden Sie sich auf gemeinsam genutzten Telefonen nach der Arbeit ab.",
+    "mfaOnWeb": "Die Bestätigung in zwei Schritten wird auf der Website eingerichtet. Danach können Sie sich hier anmelden.",
+    "pickDate": "Datum wählen",
+    "clearDate": "Datum löschen",
+    "sharePdf": "Als PDF teilen",
+    "resultsMore": "Detailanalyse und Vergleich finden Sie in der Webversion.",
+    "athletesEmpty": "Fügen Sie die erste Person über die Schaltfläche oben rechts hinzu. Der Import aus einer Datei ist in der Webversion möglich.",
+    "fixFields": "Korrigieren Sie die markierten Felder.",
+    "continueTo": "Weiter: {step}",
+    "checkOffline": "Zum Abschließen ist eine Verbindung nötig. Ihre Werte sind auf dem Telefon gespeichert.",
+    "allDoneHint": "Sie können die Werte in der Tabelle prüfen oder die Erfassung abschließen.",
+    "openTable": "In der Tabelle ansehen",
+    "openNext": "Zurück zu „Als Nächstes“",
+    "noteAdded": "Notiz vorhanden",
+    "noValue": "kein Wert",
+    "nextField": "Nächstes Feld",
+    "done": "Fertig",
+    "keypadTitle": "Tastenfeld",
+    "stopwatch": "Stoppuhr",
+    "resetTimer": "Zurücksetzen",
+    "version": "Version {version}",
+    "signOutTitle": "Abmelden?",
+    "signOutBody": "Die auf dem Telefon gespeicherte Personenliste und Messkopien werden gelöscht. Die Daten auf dem Server bleiben erhalten.",
+    "signOutAnyway": "Trotzdem abmelden",
+    "signOutUnsent": "{count, plural, one {# Messung wurde nicht gesendet und wird beim Abmelden endgültig gelöscht.} other {# Messungen wurden nicht gesendet und werden beim Abmelden endgültig gelöscht.}}",
+    "keypad": {
+      "delete": "Löschen",
+      "decimal": "Dezimaltrennzeichen"
+    },
+    "sync": {
+      "saved": "Gespeichert",
+      "dirty": "Wird gesendet",
+      "saving": "Senden läuft",
+      "offline": "Auf dem Telefon",
+      "conflict": "Konflikt",
+      "submitted": "Abgeschlossen"
+    }
   }
 }

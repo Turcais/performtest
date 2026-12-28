@@ -131,6 +131,16 @@ def test_idle_session_expires(client):
         assert con.execute(text("SELECT count(*) FROM auth_sessions")).scalar() == 0
 
 
+def test_mobile_session_survives_a_few_offline_days(client):
+    make_user("m@example.org")
+    r = client.post("/api/v1/auth/login", json={"email": "m@example.org", "password": PASSWORD, "client": "mobile"})
+    auth = {"Authorization": f"Bearer {r.json()['token']}"}
+    for days, status in ((6, 200), (8, 401)):
+        with get_engine().begin() as con:
+            con.execute(text("UPDATE auth_sessions SET last_seen_at = now() - make_interval(days => :d)"), {"d": days})
+        assert client.get("/api/v1/auth/me", headers=auth).status_code == status
+
+
 def test_absolute_session_expiry(client):
     make_user("a@example.org")
     login(client, "a@example.org")

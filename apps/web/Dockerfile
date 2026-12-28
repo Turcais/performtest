@@ -13,6 +13,7 @@ FROM base AS deps
 COPY pnpm-lock.yaml pnpm-workspace.yaml package.json .npmrc tsconfig.base.json ./
 COPY apps/web/package.json apps/web/
 COPY packages/tokens/package.json packages/tokens/
+COPY packages/field/package.json packages/field/
 COPY packages/i18n/package.json packages/i18n/
 COPY packages/api-client/package.json packages/api-client/
 RUN --mount=type=cache,id=pnpm,target=/pnpm/store \

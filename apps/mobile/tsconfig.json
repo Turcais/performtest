@@ -1,0 +1,12 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "jsx": "react-jsx",
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
+    "customConditions": ["react-native"],
+    "types": ["node", "react"],
+    "paths": { "@/*": ["./src/*"] }
+  },
+  "include": ["src", "app.config.ts"]
+}

@@ -35,7 +35,7 @@ const config: NextConfig = {
   agentRules: false,
   experimental: { agentUpgrade: false },
   reactStrictMode: true,
-  transpilePackages: ["@performetre/api-client", "@performetre/i18n", "@performetre/tokens"],
+  transpilePackages: ["@performetre/api-client", "@performetre/field", "@performetre/i18n", "@performetre/tokens"],
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders },

@@ -1,6 +1,7 @@
 "use client";
 
 import type { Athlete, CatalogTest, Study } from "@performetre/api-client";
+import { ageOf, fold, fullName, prune, todayIso, type Payload } from "@performetre/field";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowDown, ArrowUp, Check, Info, Plus, Search, X } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -12,14 +13,10 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Field } from "@/components/ui/field";
 import { Input, Select } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/misc";
-import { ageOf, fullName } from "@/components/work/common";
 import { api } from "@/lib/api-browser";
 import { cn } from "@/lib/cn";
-import { prune, todayIso, type Payload } from "./queue";
 
 type Update = (fn: (p: Payload) => Payload) => void;
-
-const fold = (s: string) => s.toLocaleLowerCase("tr").normalize("NFD").replace(/\p{M}/gu, "").replace(/ı/g, "i");
 
 export function TestsStep({ payload, update, tests }: { payload: Payload; update: Update; tests: Record<string, CatalogTest> }) {
   const t = useTranslations();

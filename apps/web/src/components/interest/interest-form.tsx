@@ -6,7 +6,7 @@ import { ArrowLeft, CircleHelp, Frown, Heart, Meh, Smile, ThumbsDown, type Lucid
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { toast } from "sonner";
-import { todayIso } from "@/components/sessions/queue";
+import { todayIso } from "@performetre/field";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Field } from "@/components/ui/field";

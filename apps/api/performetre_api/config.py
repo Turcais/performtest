@@ -49,6 +49,8 @@ class Settings(BaseSettings):
 
     # Oturum süreleri
     session_idle_minutes: int = 12 * 60
+    # Mobilde token telefonun güvenli deposunda; sahada günlerce bağlantı olmayabilir. Mutlak süre yine geçerli.
+    mobile_session_idle_minutes: int = 7 * 24 * 60
     session_absolute_days: int = 30
     superadmin_session_absolute_hours: int = 12
 
