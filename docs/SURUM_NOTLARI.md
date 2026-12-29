@@ -1,5 +1,15 @@
 # Performetre — sürüm notları
 
+## Üç boyutlu sporcu (30 Aralık 2026 — web ve mobil)
+- Test görsellerindeki çizim figürün yerini gerçek oranlı, giyimli, üç boyutlu bir sporcu aldı (yüz, saç, el parmakları, gölge); 167 testin hepsinde
+- Çömelme, koşu, sıçrama, tekme, şınav, halter, kürek, bisiklet ve güreş/judo aynı ölçüm anlarını gösterir; eller barı kavrar, şınavda avuç yerde, yumruk testlerinde el kapalı
+- Yüzücüler mayo, bone ve çıplak ayakla; suyun altı suyun içinden görünür
+- Judo ve güreşte atılan sporcunun eli artık minderin altına girmez
+- CMJ görsellerinde eller bütün hareket boyunca kalçada (protokoldeki gibi)
+- Kulaç uzunluğunda ölçü oku gerçek parmak uçları arasında
+- Hareket bitince düğme "Hareketi oynat"a döner ve baştan başlatır
+- Eski tarayıcıda, çok yavaş bağlantıda ya da telefonda internet yokken düz çizim gösterilir
+
 ## Kamerayla ölçüm (30 Aralık 2026 — web ve mobil, deneme aşamasında)
 - **Tekrar sayımı:** şınav, mekik ve barfiks canlı kamerayla sayılır; süreli testte 3-2-1 geri sayımından sonra süre kendiliğinden başlar ve biter. Yarım hareket sayılmaz, kaç tane olduğu yazılır
 - **Dikey sıçrama:** telefonun ağır çekim videosundan havada kalma süresi bulunur; kalkış ve iniş kareleri önerilir, antrenör kare kare denetleyip onaylar

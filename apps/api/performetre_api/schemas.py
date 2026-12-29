@@ -478,11 +478,34 @@ class CatalogLabelsOut(BaseModel):
     units: dict[str, str]  # Türkçe birim → karşılığı ("sn" → "s"); yalnız değişenler
 
 
+class FigureTrackOut(BaseModel):
+    role: Literal["olculen", "partner", "iz"]
+    view: Literal["side", "front", "back"]
+    water: bool
+    spin: list[float] | None
+    t: list[float]
+    ch: dict[str, float | list[float]]
+
+
+class FigureStageOut(BaseModel):
+    back: str
+    front: str
+    figures: list[FigureTrackOut]
+
+
+class CatalogStageOut(BaseModel):
+    """Üç boyutlu gösterim: figürsüz sahne katmanları ve figürlerin hareketi (engine/figure.py)."""
+    duration: float
+    moving: FigureStageOut
+    still: FigureStageOut
+
+
 class CatalogVisualOut(BaseModel):
     name: str
     animated: str
     static: str
     note: str
+    stage: CatalogStageOut | None = None
 
 
 class OrderWarningsIn(StrictModel):

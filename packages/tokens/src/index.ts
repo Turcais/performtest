@@ -193,9 +193,9 @@ export const normBands = {
  * Açık temanın değerleri API'deki yedeklerle aynı olmalı (apps/api/performetre_api/engine/body.py; testli).
  */
 export const testVisual = {
-  light: { murekkep: "#1B2430", ikincil: "#5A6472", yuzey: "#FFFFFF", cizgi: "#DEDBD2", ana: "#1D4E89", ikinci: "#9A5B3F",
+  light: { murekkep: "#1B2430", su: "#3E8FB8", ikincil: "#5A6472", yuzey: "#FFFFFF", cizgi: "#DEDBD2", ana: "#1D4E89", ikinci: "#9A5B3F",
     ten: "#E3AE88", tengolge: "#C98F69", sac: "#3A2A22", forma: "#0F8A7E", formagolge: "#0B6B62", sort: "#26344A", sortgolge: "#1A2536", ayakkabi: "#E8EBEF", taban: "#D9660F", rakip: "#B4552D", rakipgolge: "#8E4020" },
-  dark: { murekkep: "#E4E7EB", ikincil: "#A7B0BC", yuzey: "#1B2129", cizgi: "#353D49", ana: "#5590D6", ikinci: "#D6926F",
+  dark: { murekkep: "#E4E7EB", su: "#4C9CC4", ikincil: "#A7B0BC", yuzey: "#1B2129", cizgi: "#353D49", ana: "#5590D6", ikinci: "#D6926F",
     ten: "#E3AE88", tengolge: "#BD835E", sac: "#7A5846", forma: "#1FA89A", formagolge: "#167D73", sort: "#6680AB", sortgolge: "#4F658A", ayakkabi: "#E8EBEF", taban: "#EF8534", rakip: "#D0703F", rakipgolge: "#A4532B" },
 } as const;
 

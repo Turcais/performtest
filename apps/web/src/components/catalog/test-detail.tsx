@@ -6,6 +6,7 @@ import { ArrowLeft, Library, Pause, Play } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
 import { Fragment, useEffect, useState, type ReactNode } from "react";
+import { FigurePlayer, supports3d } from "@/components/figure/figure-player";
 import { useCatalogText } from "@/components/work/catalog-text";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -164,6 +165,10 @@ function Visual({ name, note }: { name: string; note?: string | null }) {
   const visual = useQuery({ queryKey: ["catalog", "visual", c.locale, name], queryFn: () => api.catalog.visual(name, c.locale), staleTime: 5 * 60_000, retry: false });
   const [reduced, setReduced] = useState(false);
   const [paused, setPaused] = useState(false);
+  const [ended, setEnded] = useState(false);
+  const [run, setRun] = useState(0);
+  const [solid, setSolid] = useState<boolean | null>(null);   // üç boyutlu gösterim: null = henüz bakılmadı
+  useEffect(() => setSolid(supports3d()), []);
   useEffect(() => {
     const m = window.matchMedia("(prefers-reduced-motion: reduce)");
     setReduced(m.matches);
@@ -171,22 +176,31 @@ function Visual({ name, note }: { name: string; note?: string | null }) {
     m.addEventListener("change", on);
     return () => m.removeEventListener("change", on);
   }, []);
-  if (visual.isLoading) return <Skeleton className="aspect-[4/3]" />;
+  if (visual.isLoading || solid === null) return <Skeleton className="aspect-[4/3]" />;
   if (!visual.data) return <p className="text-sm text-muted">{t("noVisual")}</p>;
   const animated = !!visual.data.animated && !reduced && !paused;
   const markup = animated ? visual.data.animated : visual.data.static || visual.data.animated;
+  const stage = solid ? visual.data.stage : null;
+  const stopped = paused || (!!stage && ended);
+  const toggle = () => {
+    if (!stopped) { setPaused(true); return; }
+    setPaused(false);
+    setEnded(false);
+    setRun(run + 1);
+  };
   return (
     <figure className="flex flex-col gap-3">
-      <div
-        role="img"
-        aria-label={t("visualAlt", { name: c.name(name) })}
-        className="overflow-hidden rounded-lg border border-border bg-[var(--tg-yuzey)] [&_svg]:h-auto [&_svg]:w-full"
-        dangerouslySetInnerHTML={{ __html: markup }}
-      />
+      <div role="img" aria-label={t("visualAlt", { name: c.name(name) })} className="overflow-hidden rounded-lg border border-border bg-[var(--tg-yuzey)]">
+        {stage ? (
+          <FigurePlayer stage={stage} animated={animated} run={run} onEnd={() => setEnded(true)} onFail={() => setSolid(false)} />
+        ) : (
+          <div key={run} className="[&_svg]:h-auto [&_svg]:w-full" dangerouslySetInnerHTML={{ __html: markup }} />
+        )}
+      </div>
       {visual.data.animated && visual.data.static && !reduced ? (
-        <Button variant="secondary" size="sm" className="self-start" onClick={() => setPaused(!paused)}>
-          {paused ? <Play aria-hidden="true" /> : <Pause aria-hidden="true" />}
-          {paused ? t("play") : t("pause")}
+        <Button variant="secondary" size="sm" className="self-start" onClick={toggle}>
+          {stopped ? <Play aria-hidden="true" /> : <Pause aria-hidden="true" />}
+          {stopped ? t("play") : t("pause")}
         </Button>
       ) : null}
       {note || visual.data.note ? <figcaption className="text-sm text-muted">{note || visual.data.note}</figcaption> : null}

@@ -54,6 +54,8 @@ bağımsız bir sızma testinin yerine geçmez.
   konsolunda bu engellemenin iletisi görülür, hata değildir. **Bu kural gevşetilirse kayıt gitmeye başlar.**
 - İçerik politikasına `'wasm-unsafe-eval'` (derlenmiş modül; metinden betik çalıştırmaz) ve `media-src blob:` (cihazdan seçilen video) eklendi.
 - `/<dil>/camera` oturumsuz açılır: veri göstermez, almaz, göndermez.
+- `/<dil>/figure` (telefondaki üç boyutlu test görseli) de oturumsuzdur: sahneyi uygulama cihaz içinde verir. Sayfa `message` olayını bilerek
+  dinlemez; dinlerse başka bir site açtığı pencereye işaretleme yollayabilir. Sahne metni API'de izin listesinden geçer.
 - Uygulama kaydı elle değiştiren bir istemci "kamera" bilgisi uydurabilir; bu yalnız kendi kulübündeki kayda yazma yetkisi olan personel için mümkündür.
 
 ### Mobil uygulama

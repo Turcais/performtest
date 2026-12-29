@@ -12,7 +12,7 @@ import { type NextRequest, NextResponse } from "next/server";
 import { routing } from "./i18n/routing";
 
 const intl = createMiddleware(routing);
-const PUBLIC_PATHS = new Set(["/login", "/invite", "/welcome", "/camera"]);
+const PUBLIC_PATHS = new Set(["/login", "/invite", "/welcome", "/camera", "/figure"]);
 const SESSION_COOKIES = ["__Host-pf_session", "pf_session"];
 
 const isDev = process.env.NODE_ENV !== "production";

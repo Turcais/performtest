@@ -1,5 +1,7 @@
 """Test görsellerindeki insan figürü (engine/body.py): vücut gerçekçi, güvenli ve sahneye bağlı kalır."""
 
+import json
+import math
 import re
 
 import pytest
@@ -38,7 +40,8 @@ def test_every_scene_is_dressed_and_safe(scenes):
     for name in scenes:
         v = catalog.visual(name)
         for svg in (v["animated"], v["static"]):
-            assert "--tg-ten" in svg and "--tg-forma" in svg, name
+            assert "--tg-ten" in svg, name
+            assert ("--tg-forma" in svg) == (not any(f["su"] for f in scenes[name].figurler)), name     # suda tişört yok
             assert not re.search(r"[\s;\"(](nan|inf)\b", svg, re.I), name
         assert "<animate" not in v["static"], name
         assert len(v["animated"]) < 160_000, (name, len(v["animated"]))
@@ -108,3 +111,42 @@ def test_colors_match_design_tokens():
     light = css.split("--tg-murekkep", 1)[1].split("}", 1)[0]
     found = dict(re.findall(r"--tg-(\w+): (#[0-9A-F]{6})", "--tg-murekkep" + light))
     assert {k: found.get(k) for k in body.COLORS} == body.COLORS
+
+
+def test_hands_stay_above_ground(scenes):
+    """Yerdeki ya da atılan sporcunun eli zeminin altına inmez."""
+    for name, scene in scenes.items():
+        body.dress(scene)
+        for fig in scene.figurler:
+            if fig["cozum"]["yon"] != "side" or fig["su"] or fig.get("donus"):
+                continue
+            for r in fig["cozum"]["kare"]:
+                for i in "12":
+                    down = body.UPPER * math.cos(math.radians(r["k" + i])) + body.FORE * math.cos(math.radians(r["o" + i]))
+                    y = r["y"] + r["s"] * (down - body.TRUNK * math.cos(math.radians(r["g"])))
+                    assert y < body.GROUND + 1, (name, fig["rol"], round(y, 1))
+
+
+def test_stage_for_three_dimensional_figure(scenes):
+    """Üç boyutlu gösterim: her figürün eksiksiz hareketi, figürsüz iki katman; yüz binlerce karaktere çıkmaz."""
+    for name, scene in scenes.items():
+        s = catalog.visual(name)["stage"]
+        assert len(json.dumps(s)) < 120_000, name
+        for part, moving in (("moving", True), ("still", False)):
+            p = s[part]
+            assert len(p["figures"]) >= 1 and any(f["role"] == "olculen" for f in p["figures"]), name
+            assert "--tg-ten" not in p["back"] + p["front"], (name, part)              # düz çizimden vücut kalmaz
+            assert ("<animate" in p["back"] + p["front"]) <= moving, name
+            for f in p["figures"]:
+                n = len(f["t"])
+                assert f["t"] == sorted(f["t"]) and (n == 1) == (not moving) and f["t"][-1] == 1.0, name
+                for k, v in f["ch"].items():
+                    assert not isinstance(v, list) or len(v) == n, (name, k)
+        if scene.duragan is None:                                                     # durağan görünüş = hareketin son anı
+            last = [{k: v[-1] if isinstance(v, list) else v for k, v in f["ch"].items()} for f in s["moving"]["figures"]]
+            assert last == [f["ch"] for f in s["still"]["figures"]], name
+
+
+def test_wingspan_arrow_reaches_real_fingertips():
+    v = catalog.visual("Kulaç Uzunluğu (TSYT)")["stage"]["moving"]["front"]
+    assert 'x1="83.4"' in v and 'x1="97.0"' not in v                                   # ok, gerçek parmak ucunda

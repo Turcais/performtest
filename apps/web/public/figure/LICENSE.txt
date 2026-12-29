@@ -1,0 +1,6 @@
+athlete.bin and the textures in this folder are derived from MakeHuman data (http://www.makehumancommunity.org),
+released under CC0 1.0 Universal by Data Collection AB, Joel Palmius and Jonas Hauquier (September 2020):
+base mesh, morph targets, skeleton, skin, eyes, eyebrows, eyelashes, hair, clothes and shoes
+(community asset packs also CC0 1.0).
+CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/
+Read from the asset files of the npm package ara3d-data 1.4.0; built by araclar/figur_modeli.py.

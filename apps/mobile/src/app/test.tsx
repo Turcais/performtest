@@ -1,5 +1,5 @@
 import type { CatalogDetail } from "@performetre/api-client";
-import { useQuery } from "@tanstack/react-query";
+import { onlineManager, useQuery } from "@tanstack/react-query";
 import { useLocalSearchParams } from "expo-router";
 import Info from "lucide-react-native/icons/info";
 import Pause from "lucide-react-native/icons/pause";
@@ -9,9 +9,11 @@ import { AccessibilityInfo, View } from "react-native";
 import { useTranslations } from "use-intl";
 import { RichText } from "@/features/rich-text";
 import { useCatalogText } from "@/features/text";
-import { api } from "@/lib/api";
+import { api, API_URL } from "@/lib/api";
+import { useLang } from "@/lib/i18n";
 import { useTheme } from "@/lib/theme";
 import { Badge, Banner, Button, Card, Section, T } from "@/ui/base";
+import { FigureView } from "@/ui/figure-view";
 import { HtmlView } from "@/ui/html-view";
 import { PageTitle, Screen } from "@/ui/layout";
 import { QueryView } from "@/ui/query-view";
@@ -52,10 +54,14 @@ function Detail({ d }: { d: CatalogDetail }) {
 function Visual({ name, note }: { name: string; note?: string | null }) {
   const t = useTranslations("catalog");
   const c = useCatalogText();
-  const { visual, c: color } = useTheme();
+  const { visual, c: color, scheme } = useTheme();
+  const { lang } = useLang();
   const q = useQuery({ queryKey: ["test-visual", c.locale, name], queryFn: () => api.catalog.visual(name, c.locale), staleTime: 5 * 60_000 });
   const [reduced, setReduced] = useState(false);
   const [paused, setPaused] = useState(false);
+  const [ended, setEnded] = useState(false);
+  const [run, setRun] = useState(0);
+  const [solid, setSolid] = useState(() => onlineManager.isOnline());   // üç boyutlu gösterim bağlantı ister
   useEffect(() => {
     void AccessibilityInfo.isReduceMotionEnabled().then(setReduced);
     const s = AccessibilityInfo.addEventListener("reduceMotionChanged", setReduced);
@@ -68,12 +74,24 @@ function Visual({ name, note }: { name: string; note?: string | null }) {
         const [, , w = 4, h = 3] = (/viewBox="([^"]+)"/.exec(svg)?.[1] ?? "0 0 4 3").trim().split(/[\s,]+/).map(Number);
         const vars = Object.entries(visual).map(([k, x]) => `--tg-${k}:${x}`).join(";");
         const html = `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'"><style>:root{${vars}}body{margin:0;background:var(--tg-yuzey);font-family:sans-serif}svg{display:block;width:100%;height:auto}</style>${svg}`;
+        const stage = solid ? v.stage : null;
+        const stopped = paused || ended;
+        const toggle = () => {
+          if (!stopped) { setPaused(true); return; }
+          setPaused(false);
+          setEnded(false);
+          setRun(run + 1);
+        };
         return (
           <View style={{ gap: 12 }}>
             <View style={{ aspectRatio: w / h || 4 / 3, borderWidth: 1, borderColor: color.border, borderRadius: 12, overflow: "hidden" }}>
-              <HtmlView html={html} title={t("visualAlt", { name: c.name(name) })} background={visual.yuzey ?? color.surface} />
+              <HtmlView key={run} html={html} title={t("visualAlt", { name: c.name(name) })} background={visual.yuzey ?? color.surface} />
+              {stage ? (
+                <FigureView url={`${API_URL}/${lang}/figure?theme=${scheme === "dark" ? "dark" : "light"}`} origin={API_URL} title={t("visualAlt", { name: c.name(name) })}
+                  stage={stage} animated={!reduced && !paused} run={run} onEnd={() => setEnded(true)} onFail={() => setSolid(false)} />
+              ) : null}
             </View>
-            {v.animated && v.static && !reduced ? <Button variant="secondary" icon={paused ? Play : Pause} title={t(paused ? "play" : "pause")} onPress={() => setPaused(!paused)} style={{ alignSelf: "flex-start" }} /> : null}
+            {v.animated && v.static && !reduced ? <Button variant="secondary" icon={stopped ? Play : Pause} title={t(stopped ? "play" : "pause")} onPress={toggle} style={{ alignSelf: "flex-start" }} /> : null}
             {note || v.note ? <T tone="muted">{note || v.note}</T> : null}
           </View>
         );

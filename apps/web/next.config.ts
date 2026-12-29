@@ -40,6 +40,7 @@ const config: NextConfig = {
     return [
       { source: "/:path*", headers: securityHeaders },
       { source: "/:file(.*\\..*)", headers: [{ key: "Content-Security-Policy", value: STATIC_CSP }] },
+      { source: "/figure/:file(.*\\.(?:bin|webp))", headers: [{ key: "Cache-Control", value: "public, max-age=604800, stale-while-revalidate=2592000" }] },
       // Kamera modeli ve çalıştırma dosyası büyüktür (~20 MB): bir kez iner, haftada bir denetlenir.
       { source: "/camera/:file(.*\\.(?:task|wasm|js))", headers: [{ key: "Cache-Control", value: "public, max-age=604800, stale-while-revalidate=2592000" }] },
     ];

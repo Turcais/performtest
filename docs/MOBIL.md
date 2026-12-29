@@ -6,6 +6,7 @@ mantığı web ile ortaktır (`packages/i18n`, `tokens`, `api-client`, `field`).
 ## Ne yapar
 - **Antrenör / kulüp yöneticisi:** ölçüm oturumu (saha modu: tuş takımı, kronometre, SWFT, not, Tablo), sporcu listesi ve kaydı,
   sonuç kartları, ölçüm geçmişi, test kataloğu ve görselleri, veli/antrenör/kulüp raporu.
+- **Test görseli:** üç boyutlu sporcu sunucudaki `/<dil>/figure` sayfasıyla çizilir (`ui/figure-view.tsx`); hazır olana dek ve bağlantı yokken düz çizim görünür.
 - **Kamerayla ölçüm:** ölçüm ekranındaki "Kamerayla ölç" düğmesi sunucudaki `/<dil>/camera` sayfasını uygulama içinde açar (`features/field/camera-sheet.tsx`,
   `ui/camera-view.tsx`); web ile aynı ekran. Sayfaya sporcu bilgisi ve oturum verilmez, geriye yalnız onaylanan sayı döner. **Bağlantı ister**
   (ilk açılışta ~20 MB iner). Kamera izni ilk kullanımda sorulur.

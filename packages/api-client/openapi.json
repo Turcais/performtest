@@ -9868,6 +9868,28 @@
         ],
         "title": "CatalogShelfOut"
       },
+      "CatalogStageOut": {
+        "properties": {
+          "duration": {
+            "type": "number",
+            "title": "Duration"
+          },
+          "moving": {
+            "$ref": "#/components/schemas/FigureStageOut"
+          },
+          "still": {
+            "$ref": "#/components/schemas/FigureStageOut"
+          }
+        },
+        "type": "object",
+        "required": [
+          "duration",
+          "moving",
+          "still"
+        ],
+        "title": "CatalogStageOut",
+        "description": "Üç boyutlu gösterim: figürsüz sahne katmanları ve figürlerin hareketi (engine/figure.py)."
+      },
       "CatalogTestOut": {
         "properties": {
           "name": {
@@ -10057,6 +10079,16 @@
           "note": {
             "type": "string",
             "title": "Note"
+          },
+          "stage": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CatalogStageOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object",
@@ -12565,6 +12597,106 @@
         ],
         "title": "FieldProblemOut"
       },
+      "FigureStageOut": {
+        "properties": {
+          "back": {
+            "type": "string",
+            "title": "Back"
+          },
+          "front": {
+            "type": "string",
+            "title": "Front"
+          },
+          "figures": {
+            "items": {
+              "$ref": "#/components/schemas/FigureTrackOut"
+            },
+            "type": "array",
+            "title": "Figures"
+          }
+        },
+        "type": "object",
+        "required": [
+          "back",
+          "front",
+          "figures"
+        ],
+        "title": "FigureStageOut"
+      },
+      "FigureTrackOut": {
+        "properties": {
+          "role": {
+            "type": "string",
+            "enum": [
+              "olculen",
+              "partner",
+              "iz"
+            ],
+            "title": "Role"
+          },
+          "view": {
+            "type": "string",
+            "enum": [
+              "side",
+              "front",
+              "back"
+            ],
+            "title": "View"
+          },
+          "water": {
+            "type": "boolean",
+            "title": "Water"
+          },
+          "spin": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Spin"
+          },
+          "t": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "T"
+          },
+          "ch": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "items": {
+                    "type": "number"
+                  },
+                  "type": "array"
+                }
+              ]
+            },
+            "type": "object",
+            "title": "Ch"
+          }
+        },
+        "type": "object",
+        "required": [
+          "role",
+          "view",
+          "water",
+          "spin",
+          "t",
+          "ch"
+        ],
+        "title": "FigureTrackOut"
+      },
       "GroupDistanceOut": {
         "properties": {
           "group": {
@@ -13860,7 +13992,7 @@
           "version"
         ],
         "title": "MeasureMethod",
-        "description": "Değerin elle değil kamerayla ölçüldüğünün kaydı (görüntü sunucuya gelmez, yalnız sonuç ve ölçüm bilgisi).\nversion: ölçüm mantığının sürümü (`packages/field` CAMERA_VERSION); fps: çekim/işleme hızı; error: ± hata (değerin\nbiriminde; tekrar sayımında yok); adjusted: antrenör önerilen sonucu değiştirdi."
+        "description": "Değerin elle değil kamerayla ölçüldüğünün kaydı (görüntü sunucuya gelmez, yalnız sonuç ve ölçüm bilgisi).\nversion: ölçüm mantığının sürümü (`packages/field` CAMERA_VERSION); fps: çekim/işleme hızı; error: bir karelik\nkaymanın değerdeki karşılığı (değerin biriminde; tekrar sayımında yok); adjusted: antrenör önerilen sonucu değiştirdi."
       },
       "MeasurementPointOut": {
         "properties": {

@@ -3197,6 +3197,16 @@ export interface components {
             /** Branch */
             branch: string | null;
         };
+        /**
+         * CatalogStageOut
+         * @description Üç boyutlu gösterim: figürsüz sahne katmanları ve figürlerin hareketi (engine/figure.py).
+         */
+        CatalogStageOut: {
+            /** Duration */
+            duration: number;
+            moving: components["schemas"]["FigureStageOut"];
+            still: components["schemas"]["FigureStageOut"];
+        };
         /** CatalogTestOut */
         CatalogTestOut: {
             /** Name */
@@ -3256,6 +3266,7 @@ export interface components {
             static: string;
             /** Note */
             note: string;
+            stage?: components["schemas"]["CatalogStageOut"] | null;
         };
         /** ChangeLogOut */
         ChangeLogOut: {
@@ -4177,6 +4188,38 @@ export interface components {
             /** Limit */
             limit?: number | null;
         };
+        /** FigureStageOut */
+        FigureStageOut: {
+            /** Back */
+            back: string;
+            /** Front */
+            front: string;
+            /** Figures */
+            figures: components["schemas"]["FigureTrackOut"][];
+        };
+        /** FigureTrackOut */
+        FigureTrackOut: {
+            /**
+             * Role
+             * @enum {string}
+             */
+            role: "olculen" | "partner" | "iz";
+            /**
+             * View
+             * @enum {string}
+             */
+            view: "side" | "front" | "back";
+            /** Water */
+            water: boolean;
+            /** Spin */
+            spin: number[] | null;
+            /** T */
+            t: number[];
+            /** Ch */
+            ch: {
+                [key: string]: number | number[];
+            };
+        };
         /** GroupDistanceOut */
         GroupDistanceOut: {
             /**
@@ -4626,8 +4669,8 @@ export interface components {
         /**
          * MeasureMethod
          * @description Değerin elle değil kamerayla ölçüldüğünün kaydı (görüntü sunucuya gelmez, yalnız sonuç ve ölçüm bilgisi).
-         *     version: ölçüm mantığının sürümü (`packages/field` CAMERA_VERSION); fps: çekim/işleme hızı; error: ± hata (değerin
-         *     biriminde; tekrar sayımında yok); adjusted: antrenör önerilen sonucu değiştirdi.
+         *     version: ölçüm mantığının sürümü (`packages/field` CAMERA_VERSION); fps: çekim/işleme hızı; error: bir karelik
+         *     kaymanın değerdeki karşılığı (değerin biriminde; tekrar sayımında yok); adjusted: antrenör önerilen sonucu değiştirdi.
          */
         MeasureMethod: {
             /**

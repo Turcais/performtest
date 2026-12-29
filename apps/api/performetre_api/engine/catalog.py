@@ -14,10 +14,11 @@ from __future__ import annotations
 import re
 import unicodedata
 import xml.etree.ElementTree as ET
+from collections.abc import Callable
 from functools import lru_cache
 from typing import Any
 
-from . import body, load
+from . import body, figure, load
 from .catalog_text import Translator
 from .overlay import closed_tests
 
@@ -304,7 +305,18 @@ def visual(name: str) -> dict[str, Any] | None:
         "animated": sanitize_svg(scene_.svg(True, canon, "tg-svg")),
         "static": sanitize_svg(scene_.svg(False, canon, "tg-svg")),
         "note": g.TEST_GORSELLERI[canon][1],
+        "stage": _clean_stage(figure.stage(scene_, canon)),
     }
+
+
+def _stage_svg(stage: dict[str, Any] | None, change: Callable[[str], str]) -> dict[str, Any] | None:
+    if stage is None:
+        return None
+    return {**stage, **{k: {**stage[k], "back": change(stage[k]["back"]), "front": change(stage[k]["front"])} for k in ("moving", "still")}}
+
+
+def _clean_stage(stage: dict[str, Any] | None) -> dict[str, Any] | None:
+    return _stage_svg(stage, sanitize_svg)
 
 
 # Harf genişliği / yazı boyu (Source Sans ortalaması; geniş yazılarda Kiril payı).
@@ -359,4 +371,4 @@ def localized_visual(name: str, translator: Translator) -> dict[str, Any] | None
     if v is None or translator.locale == "tr":
         return v
     return {**v, "animated": localize_svg(v["animated"], translator), "static": localize_svg(v["static"], translator),
-            "note": translator.text(v["note"])}
+            "note": translator.text(v["note"]), "stage": _stage_svg(v["stage"], lambda svg: localize_svg(svg, translator))}

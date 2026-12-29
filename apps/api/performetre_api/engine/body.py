@@ -22,7 +22,7 @@ from typing import Any
 COLORS = {
     "ten": "#E3AE88", "tengolge": "#C98F69", "sac": "#3A2A22", "forma": "#0F8A7E", "formagolge": "#0B6B62",
     "sort": "#26344A", "sortgolge": "#1A2536", "ayakkabi": "#E8EBEF", "taban": "#D9660F",
-    "rakip": "#B4552D", "rakipgolge": "#8E4020", "murekkep": "#1B2430",
+    "rakip": "#B4552D", "rakipgolge": "#8E4020", "murekkep": "#1B2430", "su": "#3E8FB8",
 }
 
 THIGH, SHANK, UPPER, FORE = 21.1, 20.8, 16.0, 15.0
@@ -323,6 +323,24 @@ def _frames(keys: list[tuple[float, dict[str, Any]]], duration: float, world: li
 
 # ── Kareden eklem açıları ─────────────────────────────────────────────────
 
+GROUND = 116.0                    # sahnenin zemin çizgisi (olcut/gorseller/cizim.py TG_ZEMIN)
+
+
+def _above_ground(rows: list[dict[str, Any]]) -> None:
+    """Zemine giren el zeminin üstüne alınır (atılan, yerde yatan sporcu); dirsek aynı yana bükülür."""
+    for r in rows:
+        g, s = math.radians(r["g"]), r["s"]
+        shoulder = r["y"] - TRUNK * s * math.cos(g)
+        room = (GROUND - 1.2 - shoulder) / s                   # omuzdan zemine
+        for i in "12":
+            k, o = r["k" + i], r["o" + i]
+            (kx, ky), (ox, oy) = _dir(k), _dir(o)
+            tx, ty = UPPER * kx + FORE * ox, UPPER * ky + FORE * oy
+            if ty > room:
+                nk, no = _ik(tx, max(room, 1.0), UPPER, FORE, 1 if _wrap(k - o) > 0 else -1)
+                r["k" + i], r["o" + i] = k + _wrap(nk - k), o + _wrap(no - o)
+
+
 def _solve(frames: list[tuple[float, dict[str, Any]]], front: bool) -> list[dict[str, Any]]:
     floor = max(_low(p) for _, p in frames)
     out = []
@@ -482,7 +500,8 @@ def _markup(w: _Writer, fr: list[dict[str, Any]], role: str, front: bool, back: 
         foot = f'<g transform="translate(0 {SHANK})">' + rot([-(f["a" + i] - (0 if front else 90)) + f["b" + i] for f in fr], shoe) + "</g>"
         shank = (f'<g transform="translate(0 {THIGH})">'
                  + rot([f["u" + i] - f["b" + i] for f in fr], _part("shank", skin, shade) + foot) + "</g>")
-        body = rot([-f["u" + i] for f in fr], _part("thigh", skin, shade) + shank + _part("shorts", short, short_shade))
+        cover = "" if water else _part("shorts", short, short_shade)
+        body = rot([-f["u" + i] for f in fr], _part("thigh", skin, shade) + shank + cover)
         if not front:
             return body
         body = w.group("scale", [(f["leg" + i], f["leg" + i]) for f in fr], body)
@@ -490,7 +509,7 @@ def _markup(w: _Writer, fr: list[dict[str, Any]], role: str, front: bool, back: 
 
     def arm(i: str, far: bool) -> str:
         skin, shade = ("tengolge", None) if far else ("ten", "tengolge")
-        cloth, cloth_shade = (shirt + "golge", None) if far else (shirt, shirt + "golge")
+        cloth, cloth_shade = (skin, shade) if water else (shirt + "golge", None) if far else (shirt, shirt + "golge")
         fore = (f'<g transform="translate(0 {UPPER})">'
                 + rot([f["k" + i] - f["o" + i] for f in fr], _part("fore", skin, shade) + _path(_closed(_HAND), skin)) + "</g>")
         body = rot([-f["k" + i] for f in fr], _part("upper", skin, shade) + fore + _part("sleeve", cloth, cloth_shade))
@@ -503,10 +522,11 @@ def _markup(w: _Writer, fr: list[dict[str, Any]], role: str, front: bool, back: 
         return w.group("translate", pos, body)
 
     shapes = _F if front else _P
+    top, top_shade = ("ten", "tengolge") if water else (shirt, shirt + "golge")     # suda: tişört yok, mayo
     lower = rot([f["g"] - f["curl"] / 2 for f in fr],
-                _part("waist", shirt, None if front else shirt + "golge", shapes) + _part("pelvis", "sort", None if front else "sortgolge", shapes))
+                _part("waist", top, None if front else top_shade, shapes) + _part("pelvis", "sort", None if front else "sortgolge", shapes))
     upper = w.group("translate", [f["shoulder"] for f in fr],
-                    rot([f["g"] + f["curl"] / 2 for f in fr], _part("neck", "ten", "tengolge") + _part("chest", shirt, None if front else shirt + "golge", shapes)))
+                    rot([f["g"] + f["curl"] / 2 for f in fr], _part("neck", "ten", "tengolge") + _part("chest", top, None if front else top_shade, shapes)))
     if back:
         face = _path(_closed(_F_HEAD), "ten") + _path(_closed(_F_BACK_HAIR), "sac")
     elif front:
@@ -572,12 +592,17 @@ def _figure(fig: dict[str, Any], duration: float, world: list[tuple[float, float
         keys = [(t, dict(p, cephe=False, a1=90, a2=90) if p.get("cephe") else p) for t, p in keys]
     frames = _frames(keys, duration, world)
     solved = _solve(frames, front)
+    if not (front or fig.get("su") or fig.get("donus")):
+        _above_ground(solved)
     times = [t for t, _ in frames]
     if times[0] > 0:
         times, solved = [0.0, *times], [solved[0], *solved]
     if times[-1] < 1:
         times, solved = [*times, 1.0], [*solved, solved[-1]]
     back = front and _hands_on_back(keys[-1][1])
+    held = [p["pin"] for _, p in frames]
+    held = [held[0]] * (len(times) - len(held) - (1 if frames[-1][0] < 1 else 0)) + held + ([held[-1]] if frames[-1][0] < 1 else [])
+    fig["cozum"] = {"t": times, "kare": solved, "tutunan": held, "yon": "back" if back else "front" if front else "side"}
     moving = _markup(_Writer(times, duration, True), solved, fig["rol"], front, back, bool(fig.get("su")))
     still = _markup(_Writer(times, duration, False), solved, fig["rol"], front, back, bool(fig.get("su")))
     if fig.get("donus"):
@@ -617,7 +642,9 @@ def dress(scene: Any) -> Any:
         scene.ogeler[fig["oge"]] = _figure(fig, scene.sure, world if fig["rol"] == "olculen" else None)
     for fixed in scene.sabit_figurler:
         pose = _pose_of(fixed["eklemler"], fixed["s"], fixed["cephe"])
-        _, still = _figure({"anahtarlar": [(1.0, pose)], "rol": fixed["rol"]}, scene.sure, None)
+        fixed["anahtarlar"] = [(1.0, pose)]
+        _, still = _figure(fixed, scene.sure, None)
+        fixed["cizim"] = still
         scene.ogeler = [(a.replace(fixed["xml"], still), b.replace(fixed["xml"], still)) for a, b in scene.ogeler]
     if scene.duragan is not None:
         dress(scene.duragan)
