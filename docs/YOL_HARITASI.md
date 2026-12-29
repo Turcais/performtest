@@ -266,7 +266,7 @@ Kodda arandı; aşağıdakilerin hiçbiri şu an yok. Seçilmeden yapılmaz. Bil
 |---|---|---|---|
 | 1 | **Gerçek gelişim mi?** Değişim ölçüm hatasından büyük mü, küçük mü | Çoğu araç yalnız farkı gösterir | Test başına yayımlanmış ölçüm hatası; kaynağı olmayan testte gösterilmez |
 | 2 | **Büyüme evresi** (en hızlı uzama dönemine göre konum) | Erken gelişen çocuğu "yetenekli", geç gelişeni "zayıf" sanma hatasını azaltır | Boy, oturma yüksekliği ve ağırlık katalogda var. Tahmin denklemleri erken/geç gelişenlerde yanılır: kesin yaş değil, hata payıyla aralık |
-| 3 | **Gelişim eğrisi**: bütün ölçümler yaş normu bandının üstünde, zamana yayılmış | Tanıtım sayfasındaki grafiğin gerçek veriyle çalışanı; ekranda, raporda ve velide | Var olan normlar; normlu testlerde |
+| 3 | **Gelişim eğrisi (yapıldı, 29 Aralık 2026)**: bütün ölçümler yaş normu bandının üstünde, zamana yayılmış | Tanıtım sayfasındaki grafiğin gerçek veriyle çalışanı; ekranda, raporda ve velide | Var olan normlar; normlu testlerde |
 | 4 | **İstasyon düzeni**: birkaç antrenör aynı oturuma aynı anda girer, sporcu QR koduyla bulunur | Kalabalık test gününü kısaltır | Taslak bugün tek yazarlı; istasyon başına birleştirme gerekir |
 | 5 | **Kamerayla ölçüm** | Faz 8'de planlı | Faz 8 |
 | 6 | **Hedef ve sonraki ölçüm**: sporcuya hedef, kulübe yeniden ölçüm zamanı hatırlatması | Kulübü uygulamaya geri getirir | E-posta (SMTP) ya da telefon bildirimi |

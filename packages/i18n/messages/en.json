@@ -1000,6 +1000,29 @@
     "testPicker": "Test shown in the cards",
     "listSeparator": ", ",
     "cards": {
+      "curve": {
+        "title": "Growth curve",
+        "intro": "Every measurement, plotted over the published norms for age and sex.",
+        "band": "Most people of this age and sex (P10–⁠P90)",
+        "median": "Median (P50)",
+        "pick": "Measurement",
+        "point": "<b>{value}</b> at age {age} ({date}).",
+        "range": "Most people of the same age and sex are between {approx, select, true {about } other {}}{low} and {high}{unit}.",
+        "noNormAtAge": "There is no published norm for this age; only the measurement is shown.",
+        "birthYear": "This test’s norms use age by year of birth, so the steps change on 1 January rather than on the birthday.",
+        "single": "The points are joined by a line once there is a second measurement.",
+        "source": "Norm source: {source}",
+        "ageAxis": "Age",
+        "rangeColumn": "Norm range",
+        "label": "{test}: {count, plural, one {# measurement} other {# measurements}} over the norm range for age",
+        "openProfile": "Add date of birth",
+        "reason": {
+          "no_norm": "There are no published age norms for this test, so a growth curve cannot be drawn.",
+          "no_birth_date": "The athlete’s date of birth is needed for the growth curve.",
+          "no_dated_measurement": "There is no measurement with a known date.",
+          "outside_norm_ages": "This test’s norms do not cover the ages at which the measurements were taken."
+        }
+      },
       "development": {
         "title": "How is the athlete progressing?",
         "empty": "This athlete has no numeric results.",

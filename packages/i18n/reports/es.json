@@ -111,7 +111,10 @@
     "opstoel": "La comparación física se basa en los seis grupos deportivos de un estudio realizado en Bélgica con 620 niños y niñas de 9 a 11 años (Opstoel et al., 2015).",
     "closing": "{adult, select, true {Estos resultados reflejan el día de la medición; el desarrollo continúa y los resultados pueden cambiar con el tiempo. Ningún resultado impide al/a la deportista practicar cualquier deporte. Siempre se debe apoyar que practique el deporte que le interesa.} other {Estos resultados reflejan el día de la medición; el desarrollo de su hijo/a continúa y los resultados pueden cambiar con el tiempo. Ningún resultado impide a su hijo/a practicar cualquier deporte. Siempre se debe apoyar que practique el deporte que le interesa.}}",
     "normVersion": "Versión de normas y catálogo: {version}",
-    "fileStem": "Informe_familias"
+    "fileStem": "Informe_familias",
+    "curveNote": "{adult, select, true {En los gráficos, los escalones grises muestran el rango en el que está la mayoría de los deportistas de la misma edad y sexo; el eje horizontal es la edad. El rango cambia con la edad.} other {En los gráficos, los escalones grises muestran el rango en el que está la mayoría de los niños de la misma edad y sexo; el eje horizontal es la edad. El rango cambia con la edad.}}",
+    "curveLabel": "{test}: mediciones por edad y rango en el que está la mayoría de las personas de la misma edad y sexo",
+    "ageAxis": "Edad"
   },
   "sections": {
     "speed": "Velocidad y agilidad",

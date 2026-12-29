@@ -111,7 +111,10 @@
     "opstoel": "La comparaison physique repose sur les six groupes sportifs d’une étude menée en Belgique auprès de 620 enfants de 9 à 11 ans (Opstoel et al., 2015).",
     "closing": "{adult, select, true {Ces résultats reflètent le jour de la mesure ; le développement de l’athlète continue et les résultats peuvent évoluer. Aucun résultat n’empêche l’athlète de pratiquer un sport. Pratiquer le sport qui l’intéresse doit être soutenu dans tous les cas.} other {Ces résultats reflètent le jour de la mesure ; le développement de votre enfant continue et les résultats peuvent évoluer. Aucun résultat n’empêche votre enfant de pratiquer un sport. Qu’il pratique le sport qui l’intéresse doit être soutenu dans tous les cas.}}",
     "normVersion": "Version des normes et du catalogue : {version}",
-    "fileStem": "Rapport_parents"
+    "fileStem": "Rapport_parents",
+    "curveNote": "{adult, select, true {Dans les graphiques, les paliers gris montrent la plage où se situent la plupart des sportifs du même âge et du même sexe ; l’axe horizontal est l’âge. La plage change avec l’âge.} other {Dans les graphiques, les paliers gris montrent la plage où se situent la plupart des enfants du même âge et du même sexe ; l’axe horizontal est l’âge. La plage change avec l’âge.}}",
+    "curveLabel": "{test} : mesures selon l’âge et plage où se situent la plupart des personnes du même âge et du même sexe",
+    "ageAxis": "Âge"
   },
   "sections": {
     "speed": "Vitesse et agilité",

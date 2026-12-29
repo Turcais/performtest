@@ -111,7 +111,10 @@
     "opstoel": "The physical comparison is based on the six sport groups of a study carried out in Belgium with 620 children aged 9–11 (Opstoel et al., 2015).",
     "closing": "{adult, select, true {These results show the day of measurement; the athlete's development continues and the results may change over time. No result is an obstacle to the athlete doing any sport. Doing the sport the athlete is interested in should be supported in every case.} other {These results show the day of measurement; your child's development continues and the results may change over time. No result is an obstacle to your child doing any sport. Your child doing the sport they are interested in should be supported in every case.}}",
     "normVersion": "Norm and catalogue version: {version}",
-    "fileStem": "Parent_report"
+    "fileStem": "Parent_report",
+    "curveNote": "{adult, select, true {The grey steps in the charts show the range in which most athletes of the same age and sex are found; the horizontal axis is age. The range changes with age.} other {The grey steps in the charts show the range in which most children of the same age and sex are found; the horizontal axis is age. The range changes with age.}}",
+    "curveLabel": "{test}: measurements by age, with the range in which most people of the same age and sex are found",
+    "ageAxis": "Age"
   },
   "sections": {
     "speed": "Speed and agility",

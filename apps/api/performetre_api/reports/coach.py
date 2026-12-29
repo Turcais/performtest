@@ -23,8 +23,8 @@ PROFILE_FIELDS = ("Yaş", "Boy (cm)", "Kilo (kg)")
 
 class CoachReport(ParentReport):
     def __init__(self, v: dict, locale: str, brand_html: str | None = None, translator: Translator = TURKISH,
-                 sport: str | None = None):
-        super().__init__(v, locale, brand_html, translator)
+                 sport: str | None = None, curves: bool = False):
+        super().__init__(v, locale, brand_html, translator, curves)
         self.sport = sport  # branşın rapor dilindeki adı; verilmezse kayıttaki ad
 
     # ── küçük yardımcılar ──
@@ -341,6 +341,9 @@ class CoachReport(ParentReport):
         return (f'<p class=kucuk><b>{_e(self.c(k["test"]))} — {_e(self.c(k["degisken"]))}:</b> '
                 + " · ".join(_e(s) for s in lines) + "</p>" + strip)
 
+    def curve_hidden(self) -> set[str]:
+        return set()
+
     def own_development(self) -> list[str]:
         v, R = self.v, self.E.R
         if not v.get("gelisim"):
@@ -350,7 +353,7 @@ class CoachReport(ParentReport):
         composite = {s["test"] for s in per_test if s["tur"] == "bilesik"}
         rows = ([s for s in per_test if s["tur"] != "bilesik"]
                 + [o for o in v["gelisim"] if R.kanonik_test(o["test"]) in composite])
-        return [f"<h2>{self.x('devTitle')}</h2>",
+        return [f"<h2>{self.x('devTitle')}</h2>", self.curve_note(rows),
                 "".join(self.dev_card(o, colors) for o in rows if len(o["olcumler"]) >= 2)
                 + self.first_table([o for o in rows if len(o["olcumler"]) == 1]),
                 f"<h3>{self.x('positionTitle')}</h3>", *(self.position(k, colors) for k in v.get("konum", []))]
@@ -387,5 +390,6 @@ TERMS = ("zScore", "performancePercentile", "percentile", "p5p95", "limit", "nor
 
 
 def coach_report_html(v: dict, locale: str = "tr", brand_html: str | None = None,
-                      translator: Translator = TURKISH, sport: str | None = None) -> str:
-    return CoachReport(v, locale, brand_html, translator, sport).render()
+                      translator: Translator = TURKISH, sport: str | None = None,
+                      curves: bool = False) -> str:
+    return CoachReport(v, locale, brand_html, translator, sport, curves).render()

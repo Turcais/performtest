@@ -7,17 +7,19 @@ hangi testin hangi kutuya girdiği, aralık (P10–P90), sapma derecesi, gelişi
 fonksiyonlardan gelir (`veli_test_ozeti`, `veli_aralik_konumu`, `veli_bolumleri`, `veli_konum_uygun` …).
 
 Türkçe çıktı, eski raporla bayt bayt aynıdır (marka satırı hariç): tests/test_reports.py bunu 5 regresyon
-sporcusu ve 17 sporculuk demo için denetler. Katalog içeriği (test ve değişken adları, gelişim kartlarının
+sporcusu ve 17 sporculuk demo için denetler. Yeni platformda `curves=True` ile gelişim grafikleri yaş normu
+bandının üstünde çizilir (eski raporda yoktu). Katalog içeriği (test ve değişken adları, gelişim kartlarının
 başlıkları) Faz 2 kararı gereği Türkçe kalır; veli kutularındaki kısa test adları çevrilir.
 """
 from __future__ import annotations
 
 import html as _html
+import math
 import re
 from functools import cache
 from typing import Any
 
-from ..engine import load
+from ..engine import growth, load
 from ..engine.catalog_text import TURKISH, Translator
 from .messages import Messages, catalog
 
@@ -72,8 +74,10 @@ def rtl_css(css: str) -> str:
 
 
 class ParentReport:
-    def __init__(self, v: dict, locale: str, brand_html: str | None = None, translator: Translator = TURKISH):
+    def __init__(self, v: dict, locale: str, brand_html: str | None = None, translator: Translator = TURKISH,
+                 curves: bool = False):
         self.v = v
+        self.curves = curves            # gelişim grafiği yaş normu bandının üstünde (eski rapor: bantsız)
         self.m = Messages(locale)
         self.E = _engine()
         self.brand_html = brand_html
@@ -376,9 +380,73 @@ class ParentReport:
         p.append("</svg>")
         return "".join(p)
 
+    def curve_of(self, o: dict) -> dict | None:
+        """Gelişim eğrisi (engine/growth.py); dayanıklılık normu veli raporunda gösterilmez (dört başlığın kuralı)."""
+        if not self.curves or len(o["olcumler"]) < 2 or self.E.R.kanonik_test(o["test"]) in self.curve_hidden():
+            return None
+        c = growth.curve(self.v.get("bilgi") or {}, o)
+        return c if c["available"] else None
+
+    def curve_hidden(self) -> set[str]:
+        return self.E.R.VELI_DISARIDA
+
+    def curve_note(self, rows: list[dict]) -> str:
+        return (f'<p class="kucuk">{_e(self.t("parent.curveNote"))}</p>'
+                if self.curves and any(self.curve_of(o) for o in rows) else "")
+
+    def curve_svg(self, o: dict, c: dict, renk: dict) -> str:
+        """Ölçümler, basamaklı P10–P90 bandının üstünde; yatay eksen yaş, büyük değer yukarıda."""
+        m, bands, pts = self.m, c["bands"], c["points"]
+        W, H, L, R_, T, B = 460, 250, 52, 14, 26, 46
+        x0 = min([b["from_age"] for b in bands] + [p["age"] - 0.25 for p in pts])
+        x1 = max([b["to_age"] for b in bands] + [p["age"] + 0.25 for p in pts])
+        vs = [v for b in bands for v in (b["low"], b["high"])] + [p["value"] for p in pts]
+        pad = ((max(vs) - min(vs)) or 1.0) * 0.08
+        y0, y1 = (max(0.0, min(vs) - pad) if min(vs) >= 0 else min(vs) - pad), max(vs) + pad
+        x = lambda a: L + (a - x0) / (x1 - x0) * (W - L - R_)  # noqa: E731
+        y = lambda v: T + (1 - (v - y0) / (y1 - y0)) * (H - T - B)  # noqa: E731
+        p = [f'<svg viewBox="0 0 {W} {H}" width="{W}" height="{H}" role="img" '
+             f'aria-label="{_e(self.t("parent.curveLabel", test=self.c(o["test"])))}" style="max-width:100%;height:auto">']
+        # Tek şekil (bitişik basamaklar arasında baskıda saç teli çizgi kalmasın); normu olmayan yaşta bant kesilir.
+        runs: list[list[dict]] = []
+        for b in bands:
+            if runs and abs(runs[-1][-1]["to_age"] - b["from_age"]) < 1e-6:
+                runs[-1].append(b)
+            else:
+                runs.append([b])
+        for run in runs:
+            top, low = ([f"{x(b[e]):.1f} {y(b[k]):.1f}" for b in run for e in ("from_age", "to_age")] for k in ("high", "low"))
+            p.append(f'<path class="norm-bandi" d="M{"L".join(top + low[::-1])}Z" fill="{renk["cizgi"]}"/>'
+                     f'<path d="M{"L".join(top)}M{"L".join(low)}" fill="none" stroke="{renk["ikincil"]}" stroke-width="1"/>')
+        for v in growth.nice_ticks(y0, y1, 4):
+            p.append(f'<text x="{L - 8}" y="{y(v) + 5:.1f}" text-anchor="end" font-size="15" fill="{renk["ikincil"]}">{_e(m.num(v))}</text>')
+        p.append(f'<line x1="{L}" y1="{H - B}" x2="{W - R_}" y2="{H - B}" stroke="{renk["ikincil"]}" stroke-width="1"/>')
+        every = max(1, math.ceil(30 / (x(1) - x(0))))
+        first = math.ceil(x0 - 1e-6)
+        for a in range(first, math.floor(x1 + 1e-6) + 1, every):
+            p.append(f'<text x="{x(a):.1f}" y="{H - B + 19}" text-anchor="middle" font-size="15" fill="{renk["ikincil"]}">{_e(m.num(a))}</text>')
+        p.append(f'<text x="{(L + W - R_) / 2:.1f}" y="{H - 6}" text-anchor="middle" font-size="15" fill="{renk["ikincil"]}">'
+                 f'{_e(self.t("parent.ageAxis"))}</text>')
+        nok = [(x(q["age"]), y(q["value"])) for q in pts]
+        p.append(f'<polyline points="{" ".join(f"{a:.1f},{b:.1f}" for a, b in nok)}" fill="none" stroke="{renk["ana"]}" stroke-width="2.5"/>')
+        shown, prev = set(), math.inf
+        for i in range(len(nok) - 1, -1, -1):
+            if prev - nok[i][0] >= 52:
+                shown.add(i)
+                prev = nok[i][0]
+        for i, ((a, b), q) in enumerate(zip(nok, pts, strict=True)):
+            p.append(f'<circle cx="{a:.1f}" cy="{b:.1f}" r="5" fill="{renk["ana"]}" stroke="{renk["yuzey"]}" stroke-width="1.5"/>')
+            if i in shown:
+                p.append(f'<text x="{a:.1f}" y="{b - 11:.1f}" text-anchor="middle" font-size="16" font-weight="600" fill="{renk["murekkep"]}" '
+                         f'stroke="{renk["yuzey"]}" stroke-width="4" paint-order="stroke">{_e(m.num(q["value"]))}</text>')
+        p.append("</svg>")
+        return "".join(p)
+
     def dev_card(self, o: dict, renk: dict) -> str:
         R, m = self.E.R, self.m
         u = self.unit(o["birim"])
+        curve = self.curve_of(o)
+        chart = self.curve_svg(o, curve, renk) if curve else self.chart_svg(o, renk)
         rows = []
         for i, (t, y) in enumerate(o["olcumler"]):
             mark = (f' <span aria-label="{_e(self.t("parent.directionLabel"))}">{R._yon_isareti(o)}</span>'
@@ -390,7 +458,7 @@ class ParentReport:
                 f'<div style="display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start">'
                 f'<table style="flex:1 1 200px;min-width:200px;font-size:14px"><tr><th>{_e(self.t("parent.colDate"))}</th>'
                 f'<th>{_e(self.t("parent.colResult"))}</th></tr>'
-                f'{"".join(rows)}</table><div style="flex:1 1 260px">{self.chart_svg(o, renk)}</div></div>'
+                f'{"".join(rows)}</table><div style="flex:1 1 {340 if curve else 260}px">{chart}</div></div>'
                 f'<p style="margin:8px 0 0;font-size:14px">{_e(self.progress(o))}</p></div>')
 
     def first_table(self, sat: list[dict]) -> str:
@@ -424,7 +492,7 @@ class ParentReport:
         coklu = [o for o in liste if len(o["olcumler"]) >= 2]
         tek = [o for o in liste if len(o["olcumler"]) == 1]
         p = [f"<h2>{_e(self.t('parent.devTitle'))}</h2>",
-             f'<p class="kucuk">{_e(self.t("parent.devIntro"))}</p>',
+             f'<p class="kucuk">{_e(self.t("parent.devIntro"))}</p>', self.curve_note(coklu),
              "".join(self.dev_card(o, renk) for o in coklu) + self.first_table(tek)]
         if b_["bilesik"]:
             p.append(f'<h3>{_e(self.t("parent.compositeTitle"))}</h3><table class="bilesik" style="font-size:14px">'
@@ -509,6 +577,6 @@ def brand_html(locale: str = "tr", org_name: str = "", logo: str | None = None) 
 
 
 def parent_report_html(v: dict, locale: str = "tr", brand_html: str | None = None,
-                       translator: Translator = TURKISH) -> str:
+                       translator: Translator = TURKISH, curves: bool = False) -> str:
     """`v`: motorun rapor verisi (`analiz.rapor_verisi` / engine.service.report_data)."""
-    return ParentReport(v, locale, brand_html, translator).render()
+    return ParentReport(v, locale, brand_html, translator, curves).render()

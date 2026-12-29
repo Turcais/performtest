@@ -1,4 +1,5 @@
-import type { ResultPair, Strength } from "@performetre/api-client";
+import type { Curve, ResultPair, Strength } from "@performetre/api-client";
+import { curveLayout } from "@performetre/field";
 import { View } from "react-native";
 import Svg, { Circle, Defs, G, Line, Path, Pattern, Polyline, Rect, Text as SvgText } from "react-native-svg";
 import { useTranslations } from "use-intl";
@@ -41,6 +42,48 @@ export function DevelopmentChart({ pair }: { pair: ResultPair }) {
             <Circle cx={x(i)} cy={y(p.value)} r={i === last ? 5.5 : 4} fill={i === last ? chart[0] : c.surface} stroke={chart[0]} strokeWidth={2} />
             {labelled(i) ? <SvgText x={x(i)} y={y(p.value) - 11} textAnchor="middle" fontSize={14} fontFamily={font("semibold")} fill={c.text}>{num(p.value)}</SvgText> : null}
             {i === 0 || i === last ? <SvgText x={i === 0 ? 2 : W - 2} y={H - 8} textAnchor={i === 0 ? "start" : "end"} fontSize={14} fontFamily={font()} fill={c.textMuted}>{day(p.date, "month")}</SvgText> : null}
+          </G>
+        ))}
+      </Svg>
+    </View>
+  );
+}
+
+const CURVE_BOX = { width: 340, height: 256, left: 42, right: 10, top: 28, bottom: 54 };
+
+/** Gelişim eğrisi (web `growth-curve.tsx`): ölçümler, basamaklı P10–P90 norm bandının üstünde; yatay eksen yaş. */
+export function GrowthChart({ curve, test, picked, onPick }: { curve: Curve; test: string; picked: number; onPick: (i: number) => void }) {
+  const t = useTranslations("results.cards.curve");
+  const { c } = useTheme();
+  const cat = useCatalogText();
+  const num = useNum();
+  const font = useFont();
+  const B = CURVE_BOX;
+  const l = curveLayout(curve, B, { minLabelGap: 46, minAgeGap: 28 });
+  const p = l.points[picked]!;
+  const floor = B.height - B.bottom;
+  return (
+    <View accessible accessibilityRole="image" style={{ direction: "ltr" }} accessibilityLabel={t("label", { test: cat.name(test), count: l.points.length })}>
+      <Svg width="100%" style={{ aspectRatio: B.width / B.height, maxWidth: 620 }} viewBox={`0 0 ${B.width} ${B.height}`}>
+        {l.ticks.map((k) => (
+          <G key={k.value}>
+            <Line x1={B.left} x2={B.width - B.right} y1={k.y} y2={k.y} stroke={c.border} />
+            <SvgText x={B.left - 6} y={k.y + 5} textAnchor="end" fontSize={14} fontFamily={font()} fill={c.textMuted}>{num(k.value)}</SvgText>
+          </G>
+        ))}
+        {l.areas.map((d) => <Path key={d} d={d} fill={c.primary} fillOpacity={0.14} />)}
+        {l.edges.map((d) => <Path key={d} d={d} fill="none" stroke={c.primary} strokeOpacity={0.55} strokeWidth={1.25} />)}
+        {l.middles.map((d) => <Path key={d} d={d} fill="none" stroke={c.primary} strokeWidth={1.5} strokeDasharray="5 4" />)}
+        <Line x1={B.left} x2={B.width - B.right} y1={floor} y2={floor} stroke={c.borderStrong} />
+        {l.ages.map((a) => <SvgText key={a.age} x={a.x} y={floor + 20} textAnchor="middle" fontSize={14} fontFamily={font()} fill={c.textMuted}>{num(a.age)}</SvgText>)}
+        <SvgText x={(B.left + B.width - B.right) / 2} y={B.height - 8} textAnchor="middle" fontSize={14} fontFamily={font()} fill={c.textMuted}>{t("ageAxis")}</SvgText>
+        <Line x1={p.x} x2={p.x} y1={p.y} y2={floor} stroke={c.text} strokeDasharray="2 4" />
+        {l.line ? <Polyline points={l.line} fill="none" stroke={c.text} strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" /> : null}
+        {l.points.map((q, i) => (
+          <G key={i} onPress={() => onPick(i)}>
+            <Circle cx={q.x} cy={q.y} r={22} fill="transparent" />
+            <Circle cx={q.x} cy={q.y} r={i === picked ? 6.5 : 4.5} fill={i === picked ? c.accent : c.surface} stroke={c.text} strokeWidth={2} />
+            {i === picked || (q.labelled && Math.abs(q.x - p.x) >= 46) ? <SvgText x={q.x} y={q.y - 12} textAnchor={q.x > B.width - 32 ? "end" : "middle"} fontSize={14} fontFamily={font("semibold")} fill={c.text}>{num(q.value)}</SvgText> : null}
           </G>
         ))}
       </Svg>

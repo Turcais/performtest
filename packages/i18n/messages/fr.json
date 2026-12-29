@@ -1000,6 +1000,29 @@
     "testPicker": "Test affiché dans les cartes",
     "listSeparator": ", ",
     "cards": {
+      "curve": {
+        "title": "Courbe de développement",
+        "intro": "Toutes les mesures, sur les normes publiées selon l’âge et le sexe.",
+        "band": "La plupart des personnes de cet âge et de ce sexe (P10–⁠P90)",
+        "median": "Médiane (P50)",
+        "pick": "Mesure",
+        "point": "<b>{value}</b> à {age} ans ({date}).",
+        "range": "La plupart des personnes du même âge et du même sexe se situent entre {approx, select, true {environ } other {}}{low} et {high}{unit}.",
+        "noNormAtAge": "Aucune norme publiée pour cet âge ; seule la mesure est affichée.",
+        "birthYear": "Les normes de ce test reposent sur l’âge selon l’année de naissance : les paliers changent le 1er janvier et non le jour de l’anniversaire.",
+        "single": "Les points seront reliés dès la deuxième mesure.",
+        "source": "Source des normes : {source}",
+        "ageAxis": "Âge",
+        "rangeColumn": "Plage de la norme",
+        "label": "{test} : {count, plural, one {# mesure} many {# mesures} other {# mesures}} sur la plage de la norme selon l’âge",
+        "openProfile": "Ajouter la date de naissance",
+        "reason": {
+          "no_norm": "Il n’existe pas de normes publiées par âge pour ce test ; la courbe ne peut pas être tracée.",
+          "no_birth_date": "La date de naissance est nécessaire pour la courbe de développement.",
+          "no_dated_measurement": "Aucune mesure avec une date connue.",
+          "outside_norm_ages": "Les normes de ce test ne couvrent pas l’âge auquel les mesures ont été faites."
+        }
+      },
       "development": {
         "title": "Comment progresse-t-il ?",
         "empty": "Ce sportif n'a pas de résultat numérique.",

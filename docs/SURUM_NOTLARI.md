@@ -1,5 +1,10 @@
 # Performetre — sürüm notları
 
+## Gelişim eğrisi (29 Aralık 2026 — web, mobil ve raporlar)
+- Sonuçlar ekranında sporcunun bütün ölçümleri, yaşına ve cinsiyetine göre yayımlanmış normun P10–P90 aralığı üstünde tek grafikte; ölçüm seçilince o günkü yaş, değer ve aralıktaki yeri cümleyle okunur, norm kaynağı yazılır
+- Veli ve antrenör raporundaki gelişim grafikleri de aynı aralığın üstünde (7 dil, PDF dahil)
+- Aralık her yaşta o yaşın kendi normudur; norm yoksa aralık çizilmez. Doğum tarihi gerekir, normu olmayan testlerde eğri çizilmez
+
 ## Mobil 0.1 (deneme sürümü, Aralık 2026 — Android)
 - İnternet olmadan ölçüm: değerler telefonda saklanır, bağlantı gelince gönderilir
 - Büyük tuş takımı, kronometre, SWFT sayaçları, not, sıradaki ve tablo görünümü, olağandışı değer uyarısı

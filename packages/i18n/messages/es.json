@@ -1000,6 +1000,29 @@
     "testPicker": "Prueba mostrada en las tarjetas",
     "listSeparator": ", ",
     "cards": {
+      "curve": {
+        "title": "Curva de desarrollo",
+        "intro": "Todas las mediciones, sobre las normas publicadas para la edad y el sexo.",
+        "band": "La mayoría de esta edad y sexo (P10–⁠P90)",
+        "median": "Mediana (P50)",
+        "pick": "Medición",
+        "point": "<b>{value}</b> a los {age} años ({date}).",
+        "range": "La mayoría de las personas de la misma edad y sexo está entre {approx, select, true {aproximadamente } other {}}{low} y {high}{unit}.",
+        "noNormAtAge": "No hay norma publicada para esta edad; solo se muestra la medición.",
+        "birthYear": "Las normas de esta prueba usan la edad por año de nacimiento: los escalones cambian el 1 de enero, no el día del cumpleaños.",
+        "single": "Los puntos se unen con una línea a partir de la segunda medición.",
+        "source": "Fuente de la norma: {source}",
+        "ageAxis": "Edad",
+        "rangeColumn": "Rango de la norma",
+        "label": "{test}: {count, plural, one {# medición} many {# mediciones} other {# mediciones}} sobre el rango de la norma por edad",
+        "openProfile": "Añadir fecha de nacimiento",
+        "reason": {
+          "no_norm": "No hay normas publicadas por edad para esta prueba; no se puede trazar la curva.",
+          "no_birth_date": "Se necesita la fecha de nacimiento para la curva de desarrollo.",
+          "no_dated_measurement": "No hay ninguna medición con fecha conocida.",
+          "outside_norm_ages": "Las normas de esta prueba no cubren las edades en que se hicieron las mediciones."
+        }
+      },
       "development": {
         "title": "¿Cómo evoluciona?",
         "empty": "Este deportista no tiene resultados numéricos.",

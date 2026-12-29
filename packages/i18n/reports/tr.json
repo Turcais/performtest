@@ -111,7 +111,10 @@
     "opstoel": "Fiziksel karşılaştırma, Belçika'da 9-11 yaşında 620 çocukla yapılan bir araştırmadaki altı spor grubuna göre yapılmıştır (Opstoel ve ark., 2015).",
     "closing": "{adult, select, true {Bu sonuçlar, ölçümün yapıldığı günü gösterir; sporcunun gelişimi devam ediyor ve sonuçlar zamanla değişebilir. Hiçbir sonuç, sporcunun herhangi bir sporu yapmasına engel değildir. Sporcunun ilgi duyduğu sporu yapması her durumda desteklenmelidir.} other {Bu sonuçlar, ölçümün yapıldığı günü gösterir; çocuğunuzun gelişimi devam ediyor ve sonuçlar zamanla değişebilir. Hiçbir sonuç, çocuğunuzun herhangi bir sporu yapmasına engel değildir. Çocuğunuzun ilgi duyduğu sporu yapması her durumda desteklenmelidir.}}",
     "normVersion": "Norm ve katalog sürümü: {version}",
-    "fileStem": "Veli_raporu"
+    "fileStem": "Veli_raporu",
+    "curveNote": "{adult, select, true {Grafiklerdeki gri basamaklar, aynı yaş ve cinsiyetteki sporcuların çoğunun bulunduğu aralığı gösterir; yatay eksen yaştır. Aralık yaşla birlikte değişir.} other {Grafiklerdeki gri basamaklar, aynı yaş ve cinsiyetteki çocukların çoğunun bulunduğu aralığı gösterir; yatay eksen yaştır. Aralık yaşla birlikte değişir.}}",
+    "curveLabel": "{test}: yaşa göre ölçümler ve aynı yaş ve cinsiyettekilerin çoğunun bulunduğu aralık",
+    "ageAxis": "Yaş"
   },
   "sections": {
     "speed": "Hız ve çabukluk",

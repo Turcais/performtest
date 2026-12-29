@@ -3,7 +3,7 @@
 import type { Athlete, Branch, Peers, ResultPair, ResultsOverview } from "@performetre/api-client";
 import { useQuery } from "@tanstack/react-query";
 import {
-  BarChart3, ChevronDown, Compass, FileText, Search, Sprout, TrendingUp, TriangleAlert, Users, UserRound,
+  BarChart3, ChartSpline, ChevronDown, Compass, FileText, Search, Sprout, TrendingUp, TriangleAlert, Users, UserRound,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
@@ -21,6 +21,7 @@ import { api } from "@/lib/api-browser";
 import { cn } from "@/lib/cn";
 import { AnalysisTabs } from "./analysis";
 import { DevelopmentChart, usePairLabel, RangeStrip, StrengthBars, useChangeText, useNum, useShortDate } from "./charts";
+import { GrowthCurve } from "./growth-curve";
 
 export function ResultsScreen() {
   return <WithClub>{(club) => <Results key={club.id} club={club} />}</WithClub>;
@@ -149,6 +150,12 @@ function AthleteResults({ athlete, session }: { athlete: Athlete; session: strin
         </Field>
       ) : null}
 
+      {pair ? (
+        <QuestionCard icon={<ChartSpline />} title={t("cards.curve.title")}>
+          <GrowthCurve key={`${pair.test} ${pair.variable}`} curve={pair.curve} test={pair.test} unit={pair.unit} name={athlete.first_name} athleteId={athlete.id} />
+        </QuestionCard>
+      ) : null}
+
       <div className="grid gap-4 lg:grid-cols-2">
         <QuestionCard icon={<TrendingUp />} title={t("cards.development.title")}>
           <DevelopmentCard pair={pair} />
@@ -209,7 +216,8 @@ function DevelopmentCard({ pair }: { pair?: ResultPair }) {
       {pair.measurements.length >= 2 ? (
         <>
           {c ? <p className="font-semibold"><span aria-hidden="true">{c.arrow} </span>{c.text}</p> : null}
-          <DevelopmentChart pair={pair} />
+          {/* Üstteki gelişim eğrisi aynı ölçümleri zaten çiziyorsa ikinci kez çizilmez. */}
+          {pair.curve.available ? null : <DevelopmentChart pair={pair} />}
         </>
       ) : <p className="text-sm text-muted">{t("firstOnly")}</p>}
       {pair.direction === "lower_better" ? <p className="text-sm text-muted">{t("lowerBetter")}</p> : null}

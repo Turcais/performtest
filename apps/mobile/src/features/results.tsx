@@ -4,7 +4,7 @@ import TriangleAlert from "lucide-react-native/icons/triangle-alert";
 import { useState, type ReactNode } from "react";
 import { View } from "react-native";
 import { useTranslations } from "use-intl";
-import { DevelopmentChart, RangeStrip, StrengthBars } from "@/features/charts";
+import { DevelopmentChart, GrowthChart, RangeStrip, StrengthBars } from "@/features/charts";
 import { useCatalogText, useChangeText, useDay, useNum, usePairLabel } from "@/features/text";
 import { api } from "@/lib/api";
 import { useTheme } from "@/lib/theme";
@@ -34,6 +34,7 @@ export function Results({ athleteId, firstName }: { athleteId: string; firstName
               <T tone="muted">{t("lastMeasured", { date: day(o.summary.last_measured_on) })}</T>
             </View>
             {o.pairs.length ? <Select label={t("testPicker")} value={String(idx ?? "")} onChange={(v) => setPicked(Number(v))} options={o.pairs.map((p, i) => ({ value: String(i), label: label(p) }))} /> : null}
+            {pair ? <Question title={t("cards.curve.title")}><GrowthCurve key={`${pair.test} ${pair.variable}`} pair={pair} name={firstName} /></Question> : null}
             <Question title={t("cards.development.title")}><Development pair={pair} /></Question>
             <Question title={t("cards.peers.title")}><Peers pair={pair} name={firstName} /></Question>
             <Question title={t("cards.strengths.title")}>
@@ -53,6 +54,46 @@ function Question({ title, children }: { title: string; children: ReactNode }) {
   return <Card><T size="base" weight="semibold" accessibilityRole="header">{title}</T>{children}</Card>;
 }
 
+function GrowthCurve({ pair, name }: { pair: ResultPair; name: string }) {
+  const t = useTranslations("results.cards.curve");
+  const tp = useTranslations("results.cards.peers");
+  const cat = useCatalogText();
+  const num = useNum();
+  const day = useDay();
+  const { c } = useTheme();
+  const [picked, setPicked] = useState<number | null>(null);
+  const curve = pair.curve;
+  const points = curve.points ?? [];
+  if (!curve.available || !points.length) return <T tone="muted">{t(`reason.${curve.reason ?? "no_norm"}`)}</T>;
+  const idx = picked != null && picked < points.length ? picked : points.length - 1;
+  const p = points[idx]!;
+  const unit = cat.suffix(pair.unit);
+  return (
+    <>
+      <GrowthChart curve={curve} test={pair.test} picked={idx} onPick={setPicked} />
+      <View style={{ gap: 6 }}>
+        <Key swatch={<View style={{ width: 24, height: 12, backgroundColor: c.primarySoft, borderTopWidth: 1, borderBottomWidth: 1, borderColor: c.primary }} />}>{t("band")}</Key>
+        {curve.bands?.every((b) => b.mid != null) ? <Key swatch={<View style={{ width: 24, borderTopWidth: 2, borderStyle: "dashed", borderColor: c.primary }} />}>{t("median")}</Key> : null}
+      </View>
+      {points.length > 1 ? <Select label={t("pick")} value={String(idx)} onChange={(v) => setPicked(Number(v))} options={points.map((q, i) => ({ value: String(i), label: `${day(q.date)} · ${num(q.value)}${unit}` }))} /> : null}
+      <T>
+        {t.rich("point", { value: `${num(p.value)}${unit}`, age: num(p.age, 1), date: day(p.date), b: (x) => <T key="b" weight="bold" tabular>{x}</T> })}{" "}
+        {p.position && p.low != null && p.high != null
+          ? <>{t("range", { approx: String(!curve.exact), low: num(p.low, 1), high: num(p.high, 1), unit })} <T weight="semibold">{tp(`position.${p.position}`, { name })}</T></>
+          : t("noNormAtAge")}
+      </T>
+      {p.position?.endsWith("_cok") ? <Banner tone="warning" icon={TriangleAlert}><T weight="semibold">{tp("checkTitle")}</T><T>{tp("checkBody")}</T></Banner> : null}
+      {points.length === 1 ? <T tone="muted">{t("single")}</T> : null}
+      {curve.by_birth_year ? <T tone="muted">{t("birthYear")}</T> : null}
+      {curve.source ? <T tone="muted">{t("source", { source: curve.source })}</T> : null}
+    </>
+  );
+}
+
+function Key({ swatch, children }: { swatch: ReactNode; children: ReactNode }) {
+  return <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>{swatch}<T tone="muted" style={{ flex: 1 }}>{children}</T></View>;
+}
+
 function Development({ pair }: { pair?: ResultPair }) {
   const t = useTranslations("results.cards.development");
   const cat = useCatalogText();
@@ -66,7 +107,7 @@ function Development({ pair }: { pair?: ResultPair }) {
     <>
       <T>{t.rich("lastValue", { value: `${num(last?.value)}${cat.suffix(pair.unit)}`, date: day(last?.date), b: (x) => <T key="b" weight="bold" tabular>{x}</T> })}</T>
       {pair.measurements.length >= 2 ? (
-        <>{c ? <T weight="semibold">{[c.arrow, c.text].filter(Boolean).join(" ")}</T> : null}<DevelopmentChart pair={pair} /></>
+        <>{c ? <T weight="semibold">{[c.arrow, c.text].filter(Boolean).join(" ")}</T> : null}{pair.curve.available ? null : <DevelopmentChart pair={pair} />}</>
       ) : <T tone="muted">{t("firstOnly")}</T>}
       {pair.direction === "lower_better" ? <T tone="muted">{t("lowerBetter")}</T> : null}
     </>

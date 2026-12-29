@@ -161,7 +161,7 @@ def parent_report(
         v = _club_scope_report_data(principal, athlete)
     stem = Messages(locale).t("parent.fileStem")
     html = parent_report_html(v, locale, brand_html=_brand(db, locale),
-                              translator=text_service.catalog_translator(db, locale))
+                              translator=text_service.catalog_translator(db, locale), curves=True)
     out = report_response(stamped(html, locale), locale, format,
                           (stem, athlete.first_name, athlete.last_name))
     if format == "pdf":
@@ -187,7 +187,7 @@ def coach_report(athlete_id: uuid.UUID, request: Request, principal: CurrentPrin
     v = report_data(load_club_data(db, athlete.club_id), athlete.id)
     html = coach_report_html(v, locale, brand_html=_brand(db, locale),
                              translator=text_service.catalog_translator(db, locale),
-                             sport=_sport_name(db, locale, v["bilgi"].get("Spor Dalı")))
+                             sport=_sport_name(db, locale, v["bilgi"].get("Spor Dalı")), curves=True)
     out = report_response(stamped(html, locale), locale, format,
                           (Messages(locale).t("coach.fileStem"), athlete.first_name, athlete.last_name))
     if format == "pdf":

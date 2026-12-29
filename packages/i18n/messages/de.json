@@ -1000,6 +1000,29 @@
     "testPicker": "Test in den Karten",
     "listSeparator": ", ",
     "cards": {
+      "curve": {
+        "title": "Entwicklungskurve",
+        "intro": "Alle Messungen vor den veröffentlichten Normen für Alter und Geschlecht.",
+        "band": "Die meisten in diesem Alter und Geschlecht (P10–⁠P90)",
+        "median": "Median (P50)",
+        "pick": "Messung",
+        "point": "<b>{value}</b> im Alter von {age} Jahren ({date}).",
+        "range": "Die meisten gleichen Alters und Geschlechts liegen zwischen {approx, select, true {etwa } other {}}{low} und {high}{unit}.",
+        "noNormAtAge": "Für dieses Alter gibt es keine veröffentlichte Norm; es wird nur die Messung gezeigt.",
+        "birthYear": "Die Normen dieses Tests beruhen auf dem Alter nach Geburtsjahr: Die Stufen wechseln am 1. Januar, nicht am Geburtstag.",
+        "single": "Ab der zweiten Messung werden die Punkte durch eine Linie verbunden.",
+        "source": "Normquelle: {source}",
+        "ageAxis": "Alter",
+        "rangeColumn": "Normbereich",
+        "label": "{test}: {count, plural, one {# Messung} other {# Messungen}} über dem altersbezogenen Normbereich",
+        "openProfile": "Geburtsdatum ergänzen",
+        "reason": {
+          "no_norm": "Für diesen Test gibt es keine veröffentlichten Altersnormen; eine Entwicklungskurve ist nicht möglich.",
+          "no_birth_date": "Für die Entwicklungskurve wird das Geburtsdatum benötigt.",
+          "no_dated_measurement": "Es gibt keine Messung mit bekanntem Datum.",
+          "outside_norm_ages": "Die Normen dieses Tests decken das Alter bei den Messungen nicht ab."
+        }
+      },
       "development": {
         "title": "Wie entwickelt sich die Leistung?",
         "empty": "Für diese Person gibt es keine numerischen Ergebnisse.",

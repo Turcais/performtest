@@ -1000,6 +1000,29 @@
     "testPicker": "Kartlardaki test",
     "listSeparator": ", ",
     "cards": {
+      "curve": {
+        "title": "Gelişim eğrisi",
+        "intro": "Bütün ölçümler, yaşa ve cinsiyete göre yayımlanmış normların üstünde.",
+        "band": "Bu yaş ve cinsiyettekilerin çoğu (P10–⁠P90)",
+        "median": "Ortanca (P50)",
+        "pick": "Ölçüm",
+        "point": "{age} yaşında <b>{value}</b> ({date}).",
+        "range": "Aynı yaş ve cinsiyettekilerin çoğu {approx, select, true {yaklaşık } other {}}{low}–{high}{unit} arasında.",
+        "noNormAtAge": "Bu yaş için yayımlanmış norm yok; yalnız ölçüm gösteriliyor.",
+        "birthYear": "Bu testin normu doğum yılına göre yaşla kurulmuş: basamaklar doğum gününde değil yılbaşında değişir.",
+        "single": "İkinci ölçümle birlikte noktalar çizgiyle birleşir.",
+        "source": "Norm kaynağı: {source}",
+        "ageAxis": "Yaş",
+        "rangeColumn": "Norm aralığı",
+        "label": "{test}: {count, plural, one {# ölçüm} other {# ölçüm}}, yaş normu aralığının üstünde",
+        "openProfile": "Doğum tarihini ekle",
+        "reason": {
+          "no_norm": "Bu test için yaşa göre yayımlanmış norm yok; gelişim eğrisi çizilemiyor.",
+          "no_birth_date": "Gelişim eğrisi için sporcunun doğum tarihi gerekli.",
+          "no_dated_measurement": "Tarihi belli bir ölçüm yok.",
+          "outside_norm_ages": "Bu testin normları ölçümlerin yapıldığı yaşları kapsamıyor."
+        }
+      },
       "development": {
         "title": "Nasıl gelişiyor?",
         "empty": "Bu sporcunun sayısal sonucu yok.",

@@ -994,6 +994,39 @@ class PeersOut(BaseModel):
     reason_args: dict[str, int] | None = None
 
 
+class CurveBandOut(BaseModel):
+    """Bir norm yaşının basamağı: yayımlanmış tablonun P10–P90 aralığı ve (varsa) P50'si."""
+    from_age: float
+    to_age: float
+    norm_age: int
+    low: float
+    mid: float | None
+    high: float
+
+
+class CurvePointOut(BaseModel):
+    date: date
+    age: float
+    value: float
+    low: float | None
+    high: float | None
+    position: PositionCode | None
+
+
+class CurveOut(BaseModel):
+    """
+    Gelişim eğrisi: bütün ölçümler (oturum süzgecinden bağımsız) yaş/cinsiyet normunun bandı üstünde. Normu
+    olmayan yaşta bant ve yer yoktur; yaşlar arasında ara değer üretilmez.
+    """
+    available: bool
+    reason: Literal["no_norm", "no_birth_date", "no_dated_measurement", "outside_norm_ages"] | None = None
+    by_birth_year: bool = False
+    exact: bool = True
+    bands: list[CurveBandOut] = []
+    points: list[CurvePointOut] = []
+    source: str | None = None
+
+
 class ResultPairOut(BaseModel):
     """Bir test × sonuç değişkeni: gelişim (son iki ölçümün farkı) ve yaşıt konumu."""
     test: str
@@ -1006,6 +1039,7 @@ class ResultPairOut(BaseModel):
     percent: float | None
     good_direction: bool | None
     peers: PeersOut
+    curve: CurveOut
 
 
 class ResultsSummaryOut(BaseModel):

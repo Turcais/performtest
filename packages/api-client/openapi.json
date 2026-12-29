@@ -11504,6 +11504,189 @@
         ],
         "title": "CorrectionResultOut"
       },
+      "CurveBandOut": {
+        "properties": {
+          "from_age": {
+            "type": "number",
+            "title": "From Age"
+          },
+          "to_age": {
+            "type": "number",
+            "title": "To Age"
+          },
+          "norm_age": {
+            "type": "integer",
+            "title": "Norm Age"
+          },
+          "low": {
+            "type": "number",
+            "title": "Low"
+          },
+          "mid": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mid"
+          },
+          "high": {
+            "type": "number",
+            "title": "High"
+          }
+        },
+        "type": "object",
+        "required": [
+          "from_age",
+          "to_age",
+          "norm_age",
+          "low",
+          "mid",
+          "high"
+        ],
+        "title": "CurveBandOut",
+        "description": "Bir norm yaşının basamağı: yayımlanmış tablonun P10–P90 aralığı ve (varsa) P50'si."
+      },
+      "CurveOut": {
+        "properties": {
+          "available": {
+            "type": "boolean",
+            "title": "Available"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "no_norm",
+                  "no_birth_date",
+                  "no_dated_measurement",
+                  "outside_norm_ages"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "by_birth_year": {
+            "type": "boolean",
+            "title": "By Birth Year",
+            "default": false
+          },
+          "exact": {
+            "type": "boolean",
+            "title": "Exact",
+            "default": true
+          },
+          "bands": {
+            "items": {
+              "$ref": "#/components/schemas/CurveBandOut"
+            },
+            "type": "array",
+            "title": "Bands",
+            "default": []
+          },
+          "points": {
+            "items": {
+              "$ref": "#/components/schemas/CurvePointOut"
+            },
+            "type": "array",
+            "title": "Points",
+            "default": []
+          },
+          "source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source"
+          }
+        },
+        "type": "object",
+        "required": [
+          "available"
+        ],
+        "title": "CurveOut",
+        "description": "Gelişim eğrisi: bütün ölçümler (oturum süzgecinden bağımsız) yaş/cinsiyet normunun bandı üstünde. Normu\nolmayan yaşta bant ve yer yoktur; yaşlar arasında ara değer üretilmez."
+      },
+      "CurvePointOut": {
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "title": "Date"
+          },
+          "age": {
+            "type": "number",
+            "title": "Age"
+          },
+          "value": {
+            "type": "number",
+            "title": "Value"
+          },
+          "low": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Low"
+          },
+          "high": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "High"
+          },
+          "position": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "icinde",
+                  "ustunde",
+                  "altinda",
+                  "ustunde_belirgin",
+                  "altinda_belirgin",
+                  "ustunde_cok",
+                  "altinda_cok"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Position"
+          }
+        },
+        "type": "object",
+        "required": [
+          "date",
+          "age",
+          "value",
+          "low",
+          "high",
+          "position"
+        ],
+        "title": "CurvePointOut"
+      },
       "DashboardOut": {
         "properties": {
           "user": {
@@ -14819,6 +15002,9 @@
           },
           "peers": {
             "$ref": "#/components/schemas/PeersOut"
+          },
+          "curve": {
+            "$ref": "#/components/schemas/CurveOut"
           }
         },
         "type": "object",
@@ -14832,7 +15018,8 @@
           "diff",
           "percent",
           "good_direction",
-          "peers"
+          "peers",
+          "curve"
         ],
         "title": "ResultPairOut",
         "description": "Bir test × sonuç değişkeni: gelişim (son iki ölçümün farkı) ve yaşıt konumu."

@@ -3760,6 +3760,75 @@ export interface components {
              */
             updated_at: string;
         };
+        /**
+         * CurveBandOut
+         * @description Bir norm yaşının basamağı: yayımlanmış tablonun P10–P90 aralığı ve (varsa) P50'si.
+         */
+        CurveBandOut: {
+            /** From Age */
+            from_age: number;
+            /** To Age */
+            to_age: number;
+            /** Norm Age */
+            norm_age: number;
+            /** Low */
+            low: number;
+            /** Mid */
+            mid: number | null;
+            /** High */
+            high: number;
+        };
+        /**
+         * CurveOut
+         * @description Gelişim eğrisi: bütün ölçümler (oturum süzgecinden bağımsız) yaş/cinsiyet normunun bandı üstünde. Normu
+         *     olmayan yaşta bant ve yer yoktur; yaşlar arasında ara değer üretilmez.
+         */
+        CurveOut: {
+            /** Available */
+            available: boolean;
+            /** Reason */
+            reason?: ("no_norm" | "no_birth_date" | "no_dated_measurement" | "outside_norm_ages") | null;
+            /**
+             * By Birth Year
+             * @default false
+             */
+            by_birth_year: boolean;
+            /**
+             * Exact
+             * @default true
+             */
+            exact: boolean;
+            /**
+             * Bands
+             * @default []
+             */
+            bands: components["schemas"]["CurveBandOut"][];
+            /**
+             * Points
+             * @default []
+             */
+            points: components["schemas"]["CurvePointOut"][];
+            /** Source */
+            source?: string | null;
+        };
+        /** CurvePointOut */
+        CurvePointOut: {
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /** Age */
+            age: number;
+            /** Value */
+            value: number;
+            /** Low */
+            low: number | null;
+            /** High */
+            high: number | null;
+            /** Position */
+            position: ("icinde" | "ustunde" | "altinda" | "ustunde_belirgin" | "altinda_belirgin" | "ustunde_cok" | "altinda_cok") | null;
+        };
         /** DashboardOut */
         DashboardOut: {
             user: components["schemas"]["MeOut"];
@@ -4938,6 +5007,7 @@ export interface components {
             /** Good Direction */
             good_direction: boolean | null;
             peers: components["schemas"]["PeersOut"];
+            curve: components["schemas"]["CurveOut"];
         };
         /**
          * ResultsOverviewOut

@@ -19,7 +19,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from ..models import Athlete, InterestSurvey, TestResult, TestSession
-from . import frames, load
+from . import frames, growth, load
 from .catalog import CARD_CODES
 
 # Eski sayfanın sabitleri (olcut/sayfalar/sonuclar.py; sayfa modülü streamlit ister, API'de yüklenmez).
@@ -245,12 +245,15 @@ def results_overview(db: Session, athlete: Athlete, session_id: uuid.UUID | None
     df_tum, df_test = _with_dates(full.test), _with_dates(scoped.test)
     df_s = df_test[df_test["Sporcu"] == key] if not df_test.empty else df_test
 
+    v = report_data(full, athlete.id)
     ciftler = analiz.rapor_konum_degiskenleri(df_test, key)
     ozetler = [analiz.gelisim_ozeti(df_test, key, t, d) for t, d in ciftler]
     pairs = []
     for (t, d), o in zip(ciftler, ozetler, strict=True):
         k = analiz.grup_ici_konum(df_tum, full.sporcular, key, t, d)
-        pairs.append({**_pair_out(o), "peers": _peers_out(k)})
+        # Gelişim eğrisi bütün ölçümlerle çizilir (oturum süzgeci yalnız kartları daraltır).
+        whole = o if session_id is None else analiz.gelisim_ozeti(df_tum, key, t, d)
+        pairs.append({**_pair_out(o), "peers": _peers_out(k), "curve": growth.curve(v["bilgi"], whole)})
 
     notes = 0
     if "Notlar" in df_s.columns:
@@ -258,7 +261,6 @@ def results_overview(db: Session, athlete: Athlete, session_id: uuid.UUID | None
         notes = int(((n != "") & (n != "nan")).sum())
     last = df_s["Tarih_dt"].max() if not df_s.empty else pd.NaT
 
-    v = report_data(full, athlete.id)
     zp = norm.sporcu_z_profili(df_test, key, bilgi=v["bilgi"])     # eski sayfa: süzülmüş tabloyla
 
     covered = sorted({katalog.nitelik_karti(t) for t in df_s["Test"].unique()} - {katalog.NITELIK_DIGER}) \
