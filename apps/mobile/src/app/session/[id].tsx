@@ -39,7 +39,7 @@ function Detail({ d }: { d: SessionDetail }) {
       {!groups.length ? <Empty icon={ClipboardList} title={t("sessions.noRecords")} /> : groups.map((g) => (
         <Section key={g.id} title={g.name}>
           <Card padded={false}>
-            {g.rows.map((r, i) => <Row key={r.id} first={!i} title={c.name(r.test_name)} end={<Measures measures={r.measures} />} subtitle={r.notes || null} onPress={() => router.push(`/athlete/${g.id}`)} />)}
+            {g.rows.map((r, i) => <Row key={r.id} first={!i} title={c.name(r.test_name)} end={<Measures measures={r.measures} methods={r.methods} />} subtitle={r.notes || null} onPress={() => router.push(`/athlete/${g.id}`)} />)}
           </Card>
         </Section>
       ))}

@@ -1,7 +1,10 @@
 import type { DraftPayload, NoteTag } from "@performetre/api-client";
+import type { CameraMethod } from "./camera/tests.ts";
 
 /** Taslak içeriği, bütün alanları dolu (API varsayılanları istemcide de uygulanır). */
-export type Payload = Required<Omit<DraftPayload, "position" | "info" | "study">> & {
+export type Payload = Required<Omit<DraftPayload, "position" | "info" | "study" | "methods">> & {
+  /** Kamerayla ölçülen değişkenler: {sporcu: {test: {değişken: ölçüm bilgisi}}}. */
+  methods: Record<string, Record<string, Record<string, CameraMethod>>>;
   info: { name: string; held_on?: string | null; location: string; administrator: string };
   position?: DraftPayload["position"];
   /** Çalışmanın ölçüm zamanı; doluysa oturumun adı çalışmadan gelir. */
@@ -14,6 +17,7 @@ export function normalize(p: DraftPayload): Payload {
     athletes: p.athletes ?? [],
     info: { name: p.info?.name ?? "", held_on: p.info?.held_on ?? null, location: p.info?.location ?? "", administrator: p.info?.administrator ?? "" },
     values: p.values ?? {},
+    methods: (p.methods ?? {}) as Payload["methods"],
     notes: p.notes ?? {},
     state: p.state ?? {},
     position: p.position ?? null,
@@ -90,14 +94,27 @@ function setNested<T>(obj: Nested<T> | undefined, a: string, b: string, v: T | u
 export function withValues(p: Payload, c: Cell, values: Record<string, string>): Payload {
   const clean = Object.fromEntries(Object.entries(values).filter(([, v]) => v.trim()));
   const next: Payload = { ...p, values: setNested(p.values, c.athlete, c.test, Object.keys(clean).length ? clean : undefined) };
+  // Kameranın ölçtüğü değer elle değişince artık kamera ölçümü değildir.
+  const before = cellValues(p, c), methods = Object.entries(cellMethods(p, c)).filter(([v]) => clean[v] !== undefined && clean[v] === before[v]);
+  next.methods = setNested(p.methods, c.athlete, c.test, methods.length ? Object.fromEntries(methods) : undefined);
   // Değer girilen hücre "gelmedi" olamaz (eski _ot_deger_cb).
   if (Object.keys(clean).length && cellState(p, c) === "absent") next.state = setNested(p.state, c.athlete, c.test, undefined);
   return next;
 }
 
+export function cellMethods(p: Payload, c: Cell): Record<string, CameraMethod> {
+  return p.methods?.[c.athlete]?.[c.test] ?? {};
+}
+
+/** Kameranın ölçtüğü ve antrenörün onayladığı değeri, ölçüm bilgisiyle birlikte yazar. */
+export function withMeasured(p: Payload, c: Cell, variable: string, value: string, method: CameraMethod): Payload {
+  const next = withValues(p, c, { ...cellValues(p, c), [variable]: value });
+  return { ...next, methods: setNested(next.methods, c.athlete, c.test, { ...cellMethods(next, c), [variable]: method }) };
+}
+
 export function withState(p: Payload, c: Cell, s: "done" | "absent" | undefined): Payload {
   let next: Payload = { ...p, state: setNested(p.state, c.athlete, c.test, s) };
-  if (s === "absent") next = { ...next, values: setNested(next.values, c.athlete, c.test, undefined) };
+  if (s === "absent") next = { ...next, values: setNested(next.values, c.athlete, c.test, undefined), methods: setNested(next.methods as Nested<Record<string, CameraMethod>>, c.athlete, c.test, undefined) };
   return next;
 }
 
@@ -118,7 +135,7 @@ export function prune(p: Payload): Payload {
         .filter(([, byTest]) => Object.keys(byTest).length),
     );
   const pos = p.position && tests.has(p.position.test) && athletes.has(p.position.athlete_id) ? p.position : null;
-  return { ...p, values: keep(p.values), notes: keep(p.notes), state: keep(p.state), position: pos };
+  return { ...p, values: keep(p.values), methods: keep(p.methods), notes: keep(p.notes), state: keep(p.state), position: pos };
 }
 
 export function todayIso(): string {

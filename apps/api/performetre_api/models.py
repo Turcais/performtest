@@ -404,6 +404,7 @@ class TestResult(Base):
     """
     Bir sporcuya bir testin bir kez uygulanışı (eski tablodaki bir satır).
 
+    `methods`: kamerayla ölçülen değişkenler → ölçüm bilgisi (schemas.MeasureMethod); elle girişte boş. Motor okumaz.
     `measures`: değişken adı → sayı ya da metin (ör. {"Deneme 1 (cm)": 24, "En İyi Değer (cm)": 26}).
     Türü JSONB değil JSON: anahtar SIRASI korunur (JSONB yeniden sıralar). Bilimsel motor değişkenleri
     sütun sırasıyla dolaşır; sıra eski tablodaki gibi kalmalı (motor regresyon testi denetler).
@@ -428,6 +429,7 @@ class TestResult(Base):
     location: Mapped[str] = mapped_column(String(200), nullable=False, server_default=text("''"))
     administrator: Mapped[str] = mapped_column(String(200), nullable=False, server_default=text("''"))
     measures: Mapped[dict] = mapped_column(JSON, nullable=False)
+    methods: Mapped[dict | None] = mapped_column(JSON(none_as_null=True))
     source: Mapped[str] = mapped_column(String(80), nullable=False, server_default=text("'api'"))
     source_row: Mapped[int | None] = mapped_column()
     created_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
@@ -442,6 +444,7 @@ class TestResult(Base):
         ForeignKeyConstraint(["session_id", "club_id"], ["test_sessions.id", "test_sessions.club_id"],
                              name="fk_test_results_session_club", ondelete="RESTRICT"),
         CheckConstraint("json_typeof(measures) = 'object'", name="measures_object"),
+        CheckConstraint("methods IS NULL OR json_typeof(methods) = 'object'", name="methods_object"),
         CheckConstraint("length(trim(test_name)) > 0", name="test_name_not_blank"),
         CheckConstraint("age_at_test IS NULL OR age_at_test BETWEEN 2 AND 110", name="age_sane"),
         CheckConstraint("deleted_by IS NULL OR deleted_at IS NOT NULL", name="deleted_by_needs_deleted_at"),

@@ -7,3 +7,4 @@ export * from "./draft-engine.ts";
 export * from "./queue.ts";
 export * from "./swft.ts";
 export * from "./growth-curve.ts";
+export * from "./camera/tests.ts";

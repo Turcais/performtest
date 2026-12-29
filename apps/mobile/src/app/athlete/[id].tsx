@@ -75,7 +75,7 @@ function Measurements({ id }: { id: string }) {
       {(rows) => !rows.length ? <Empty icon={ClipboardList} title={t("noMeasurements")} body={t("noMeasurementsHint")} /> : (
         <Card padded={false}>
           {[...rows].sort((x, y) => y.measured_on.localeCompare(x.measured_on) || x.test_name.localeCompare(y.test_name)).map((r, i) => (
-            <Row key={r.id} first={!i} title={c.name(r.test_name)} subtitle={[day(r.measured_on), r.session?.name].filter(Boolean).join("\n")} end={<Measures measures={r.measures} />} />
+            <Row key={r.id} first={!i} title={c.name(r.test_name)} subtitle={[day(r.measured_on), r.session?.name].filter(Boolean).join("\n")} end={<Measures measures={r.measures} methods={r.methods} />} />
           ))}
         </Card>
       )}

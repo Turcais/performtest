@@ -1,20 +1,25 @@
 "use client";
 
 import type { Athlete, CatalogTest, NoteTag, PlausibilityWarning } from "@performetre/api-client";
-import { ArrowLeft, ArrowRight, ChevronDown, CircleCheck, CircleDot, CircleMinus, Circle, Flag, RotateCcw, SkipForward, TimerReset, TriangleAlert } from "lucide-react";
+import { ArrowLeft, ArrowRight, Camera, ChevronDown, CircleCheck, CircleDot, CircleMinus, Circle, Flag, RotateCcw, SkipForward, TimerReset, TriangleAlert } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useCatalogText } from "@/components/work/catalog-text";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { CameraBadge } from "@/components/work/measures";
 import { fullName, useMeasureFormat, useWarningText } from "@/components/work/common";
 import { api } from "@/lib/api-browser";
 import { cn } from "@/lib/cn";
 import {
-  NOTE_TAGS, advance, cellState, cellValues, currentCell, parseEntry, queue, stepBack, textOptions, toApiValues,
-  withNote, withState, withValues, type Cell, type Payload,
+  NOTE_TAGS, advance, cellMethods, cellState, cellValues, currentCell, parseEntry, queue, stepBack, textOptions, toApiValues,
+  withMeasured, withNote, withState, withValues, type Cell, type Payload,
 } from "@performetre/field";
+import { cameraSpec, type CameraResult } from "@performetre/field/camera";
+import { CameraMeasure } from "@/components/camera/camera-measure";
+import { useSessionUser } from "@/components/shell/session-context";
+import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { SwftPanel } from "./swft-panel";
 
 type Update = (fn: (p: Payload) => Payload) => void;
@@ -24,6 +29,22 @@ type Ctx = {
 
 function decimalSep(locale: string) {
   return (1.5).toLocaleString(locale).includes(",") ? "," : ".";
+}
+
+/** Kamerayla ölçüm penceresi: `variable` doluyken açık. */
+function CameraDialog({ test, variable, person, onUse, onClose }: { test: string; variable: string | null; person: string; onUse: (r: CameraResult) => void; onClose: () => void }) {
+  const t = useTranslations();
+  const c = useCatalogText();
+  const spec = variable ? cameraSpec(test, variable) : null;
+  return (
+    <Dialog open={!!spec} onOpenChange={(open) => { if (!open) onClose(); }}>
+      {spec && variable ? (
+        <DialogContent persistent className="max-h-[96dvh] max-w-2xl" closeLabel={t("common.close")} title={t(`camera.title.${spec.mode}`)} description={`${person}, ${c.name(variable)}`}>
+          <CameraMeasure spec={spec} onUse={onUse} />
+        </DialogContent>
+      ) : null}
+    </Dialog>
+  );
 }
 
 /** Kronometre: başlat/durdur/sıfırla; "Değere aktar" süreyi (sn, 2 ondalık) seçili alana yazar. */
@@ -104,6 +125,9 @@ export function NextMode({ payload, update, tests, athletes, measuredOn, onFinis
   const [warnings, setWarnings] = useState<PlausibilityWarning[] | null>(null);
   const [derived, setDerived] = useState<Record<string, unknown>>({});
   const [checking, setChecking] = useState(false);
+  const features = useSessionUser().features;
+  const locale = useLocale();
+  const [camera, setCamera] = useState<string | null>(null);
   const focused = useRef<string | null>(null);
   const firstInput = useRef<HTMLInputElement>(null);
   const cellKey = cell ? `${cell.test}::${cell.athlete}` : "";
@@ -112,6 +136,7 @@ export function NextMode({ payload, update, tests, athletes, measuredOn, onFinis
     setMessage(null);
     setWarnings(null);
     setDerived({});
+    setCamera(null);
     focused.current = null;
     firstInput.current?.focus();
   }, [cellKey]);
@@ -156,6 +181,13 @@ export function NextMode({ payload, update, tests, athletes, measuredOn, onFinis
   const q = queue(payload);
   const qi = q.findIndex((c) => c.test === cell.test && c.athlete === cell.athlete);
   const setValue = (v: string, value: string) => update((p) => withValues(p, here, { ...cellValues(p, here), [v]: value }));
+  const methods = cellMethods(payload, here);
+  const measured = (v: string, r: CameraResult) => {
+    update((p) => withMeasured(p, here, v, String(r.value).replace(".", decimalSep(locale)), r.method));
+    setMessage(null);
+    setWarnings(null);
+    setCamera(null);
+  };
   const numeric = variables.filter((v) => !textOptions(v));
   const choice = variables.filter((v) => textOptions(v));
 
@@ -231,8 +263,9 @@ export function NextMode({ payload, update, tests, athletes, measuredOn, onFinis
             {special ? null : numeric.map((v, i) => {
               const bad = Number.isNaN(parseEntry(values[v]));
               return (
-                <label key={v} className="flex flex-col gap-1.5">
-                  <span className="text-sm font-medium">{c.name(v)}</span>
+                <div key={v} className="flex flex-col gap-2">
+                <label className="flex flex-col gap-1.5">
+                  <span className="text-sm font-medium">{c.name(v)}{methods[v] ? <CameraBadge /> : null}</span>
                   <input
                     ref={i === 0 ? firstInput : undefined}
                     inputMode="decimal"
@@ -246,6 +279,12 @@ export function NextMode({ payload, update, tests, athletes, measuredOn, onFinis
                   />
                   {bad ? <span className="text-xs text-danger" role="alert">{t("sessions.notANumberField")}</span> : null}
                 </label>
+                {features.camera_measurement && cameraSpec(cell.test, v) ? (
+                  <Button variant="secondary" className="self-start" aria-label={t("camera.measureFor", { variable: c.name(v) })} onClick={() => setCamera(v)}>
+                    <Camera aria-hidden="true" />{t("camera.measure")}
+                  </Button>
+                ) : null}
+                </div>
               );
             })}
           </div>
@@ -275,6 +314,7 @@ export function NextMode({ payload, update, tests, athletes, measuredOn, onFinis
               ))}
             </div>
           ) : null}
+          <CameraDialog test={cell.test} variable={camera} person={athlete ? fullName(athlete) : "—"} onClose={() => setCamera(null)} onUse={(r) => measured(camera!, r)} />
           <NoteEditor payload={payload} update={update} cell={cell} />
           {message ? <p className="text-sm font-medium text-danger" role="alert">{message}</p> : null}
           {warnings ? (
@@ -308,13 +348,17 @@ export function TableMode({ payload, update, tests, athletes }: Ctx) {
   const [active, setActive] = useState(payload.tests[0] ?? "");
   const test = payload.tests.includes(active) ? active : (payload.tests[0] ?? "");
   const variables = useMemo(() => tests[test]?.variables ?? [], [test, tests]);
+  const features = useSessionUser().features;
+  const locale = useLocale();
+  const tc = useTranslations("camera");
+  const [camera, setCamera] = useState<{ athlete: string; variable: string } | null>(null);
   if (!test) return null;
 
-  const setCell = (athlete: string, v: string, value: string) =>
+  const setCell = (athlete: string, v: string, value: string, method?: CameraResult["method"]) =>
     update((p) => {
       const c = { test, athlete };
       const vals = { ...cellValues(p, c), [v]: value };
-      let next = withValues(p, c, vals);
+      let next = method ? withMeasured(p, c, v, value, method) : withValues(p, c, vals);
       const any = Object.values(vals).some((x) => x.trim());
       next = withState(next, c, any ? "done" : cellState(next, c) === "done" ? undefined : cellState(next, c));
       return next;
@@ -344,6 +388,7 @@ export function TableMode({ payload, update, tests, athletes }: Ctx) {
             {payload.athletes.map((id) => {
               const c = { test, athlete: id };
               const vals = cellValues(payload, c);
+              const methods = cellMethods(payload, c);
               const absent = cellState(payload, c) === "absent";
               const note = payload.notes?.[id]?.[test];
               const name = athletes[id] ? fullName(athletes[id]) : "—";
@@ -362,8 +407,15 @@ export function TableMode({ payload, update, tests, athletes }: Ctx) {
                             {opts.map((o) => <option key={o} value={o}>{cat.option(v, opts, o)}</option>)}
                           </select>
                         ) : (
-                          <Input inputMode="decimal" value={vals[v] ?? ""} onChange={(e) => setCell(id, v, e.target.value)}
-                            aria-label={`${name} · ${cat.name(v)}`} aria-invalid={bad || undefined} className="tabular" disabled={absent} />
+                          <div className="flex items-center gap-1">
+                            <Input inputMode="decimal" value={vals[v] ?? ""} onChange={(e) => setCell(id, v, e.target.value)}
+                              aria-label={`${name} · ${cat.name(v)}`} aria-invalid={bad || undefined} className="min-w-20 tabular" disabled={absent} />
+                            {features.camera_measurement && cameraSpec(test, v) ? (
+                              <Button variant={methods[v] ? "secondary" : "ghost"} size="icon" disabled={absent} title={methods[v] ? tc("badgeHint") : tc("measure")}
+                                aria-label={`${name}, ${tc("measureFor", { variable: cat.name(v) })}${methods[v] ? ` (${tc("badgeHint")})` : ""}`}
+                                onClick={() => setCamera({ athlete: id, variable: v })}><Camera aria-hidden="true" /></Button>
+                            ) : null}
+                          </div>
                         )}
                       </td>
                     );
@@ -385,6 +437,8 @@ export function TableMode({ payload, update, tests, athletes }: Ctx) {
           </tbody>
         </table>
       </Card>
+      <CameraDialog test={test} variable={camera?.variable ?? null} person={camera && athletes[camera.athlete] ? fullName(athletes[camera.athlete]!) : "—"} onClose={() => setCamera(null)}
+        onUse={(r) => { if (camera) setCell(camera.athlete, camera.variable, String(r.value).replace(".", decimalSep(locale)), r.method); setCamera(null); }} />
       <p className="flex items-center gap-2 text-xs text-muted"><RotateCcw className="size-4" aria-hidden="true" />{t("tableHint")}</p>
     </div>
   );

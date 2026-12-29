@@ -1820,7 +1820,8 @@
       "interest": "Interessenfragebogen",
       "swft": "SWFT-Eingabe",
       "landing": "Startseite",
-      "mobile": "Mobile App"
+      "mobile": "Mobile App",
+      "camera": "Kameramessung"
     },
     "areaCatalog": "Testkatalog",
     "catalogHint": "Testnamen, Protokolle und Beschriftungen der Zeichnungen. Der türkische Text wird auf der Seite „Katalog und Normen“ geändert; die Übersetzung einer geänderten Zeile gilt dann als fehlend, und bis zur Übersetzung erscheint Türkisch. Quellenangaben bleiben in der Originalsprache.",
@@ -1996,7 +1997,9 @@
       "athlete_import": "Sportler aus Datei importieren",
       "athlete_importHint": "Sammelerfassung aus einer Excel- oder CSV-Datei.",
       "server_pdf": "PDF-Download",
-      "server_pdfHint": "Berichte sind auch dann am Bildschirm lesbar. Bei Überlastung des Servers vorübergehend ausschalten."
+      "server_pdfHint": "Berichte sind auch dann am Bildschirm lesbar. Bei Überlastung des Servers vorübergehend ausschalten.",
+      "camera_measurement": "Messung per Kamera",
+      "camera_measurementHint": "Sprunghöhe und Wiederholungen. Das Bild wird auf dem Gerät verarbeitet und erreicht den Server nicht."
     }
   },
   "studies": {
@@ -2224,6 +2227,111 @@
     },
     "closingTitle": "Sie haben ein Konto? Legen Sie los",
     "closingBody": "Neue Konten werden auf Einladung des Vereinsadministrators eröffnet. Wenn Sie eingeladen wurden, nutzen Sie den erhaltenen Link."
+  },
+  "camera": {
+    "measure": "Mit Kamera messen",
+    "measureFor": "{variable}: mit Kamera messen",
+    "badge": "Kamera",
+    "badgeHint": "Dieser Wert wurde mit der Kamera gemessen",
+    "title": {
+      "jump": "Sprungmessung per Kamera",
+      "pushup": "Liegestütze zählen per Kamera",
+      "situp": "Sit-ups zählen per Kamera",
+      "pullup": "Klimmzüge zählen per Kamera"
+    },
+    "privacy": "Das Bild wird nur auf diesem Gerät verarbeitet; es wird weder gespeichert noch versendet. Erfasst wird nur die Zahl, die Sie bestätigen.",
+    "trial": "In Erprobung: Vergleichen Sie das Ergebnis mit Ihrer eigenen Beobachtung.",
+    "open": "Kamera öffnen",
+    "loading": "Kamera und Messmodell werden geöffnet. Beim ersten Mal kann es etwas dauern.",
+    "preview": "Kamerabild",
+    "start": "Zählen starten",
+    "startTimed": "{seconds} Sekunden starten",
+    "finish": "Beenden",
+    "again": "Erneut messen",
+    "use": "{value} übernehmen",
+    "sound": "Ton",
+    "flip": "Zwischen Front- und Rückkamera wechseln",
+    "status": {
+      "ok": "Bereit, Bewegung wird verfolgt",
+      "no-person": "Keine Person im Bild. Der ganze Körper muss sichtbar sein.",
+      "position": {
+        "pushup": "Ausgangsstellung: Liegestütz, Arme gestreckt",
+        "situp": "Ausgangsstellung: Rücken am Boden, Knie gebeugt",
+        "pullup": "Ausgangsstellung: an der Stange hängend, Arme gestreckt"
+      }
+    },
+    "setup": {
+      "pushup": "Stellen Sie das Telefon seitlich und bodennah auf; der ganze Körper muss von Kopf bis Fuß sichtbar sein.",
+      "situp": "Stellen Sie das Telefon seitlich und bodennah auf; Kopf, Hüfte und Füße müssen sichtbar sein.",
+      "pullup": "Stellen Sie das Telefon genau vor oder hinter die Person; Stange, Kopf und Hüfte müssen sichtbar sein.",
+      "steady": "Telefon nicht in der Hand halten, sondern fest aufstellen. Keine weitere Person im Bild.",
+      "timed": "Nach drei Sekunden Countdown laufen {seconds} Sekunden und enden automatisch.",
+      "untimed": "Drücken Sie am Ende des Tests auf „Beenden“."
+    },
+    "fault": {
+      "denied": "Der Kamerazugriff wurde nicht erlaubt. Erlauben Sie ihn in den Browser- oder App-Einstellungen und versuchen Sie es erneut.",
+      "missing": "Auf diesem Gerät wurde keine Kamera gefunden.",
+      "busy": "Die Kamera ist nicht verfügbar. Schließen Sie andere Apps, die sie nutzen, und versuchen Sie es erneut.",
+      "insecure": "Die Kamera öffnet nur über eine sichere Verbindung (https).",
+      "failed": "Das Messmodell konnte nicht geöffnet werden. Prüfen Sie die Internetverbindung und versuchen Sie es erneut."
+    },
+    "reps": {
+      "count": "Wiederholungszahl",
+      "unit": "{count, plural, one {Wiederholung} other {Wiederholungen}}",
+      "less": "Eins weniger",
+      "more": "Eins mehr",
+      "incomplete": "{count, plural, one {# unvollständige Bewegung wurde nicht gezählt.} other {# unvollständige Bewegungen wurden nicht gezählt.}}",
+      "rule": {
+        "pushup": "Gezählt wird, wenn die Ellenbogen auf etwa 90° gebeugt und die Arme wieder gestreckt werden.",
+        "situp": "Gezählt wird, wenn der Oberkörper zu den Knien kommt und der Rücken wieder den Boden berührt.",
+        "pullup": "Gezählt wird, wenn aus gestreckten Armen das Kinn die Stange erreicht."
+      },
+      "gap": "Die Person war während der Messung etwa {seconds} s nicht sichtbar; die Zahl kann zu niedrig sein.",
+      "slow": "Dieses Gerät verarbeitet das Bild langsam; schnelle Wiederholungen können fehlen. Zählen Sie zur Kontrolle mit.",
+      "confirm": "Prüfen Sie die Zahl, korrigieren Sie sie bei Bedarf und bestätigen Sie."
+    },
+    "jump": {
+      "step1": "Wählen Sie in der Kamera-App die Zeitlupe: 120 oder 240 Bilder pro Sekunde.",
+      "step2": "Halten Sie das Telefon tief und ruhig; die Person ist von Kopf bis Fuß zu sehen, die Füße sind scharf.",
+      "step3": "Die Person steht eine Sekunde still, springt einmal und landet mit so gestreckten Knien wie beim Absprung.",
+      "step4": "Wählen Sie das Video hier aus; Absprung- und Landebild werden gefunden, Sie bestätigen sie.",
+      "why": "Die Höhe wird aus der Flugzeit berechnet. Bei normaler Aufnahme (30 Bilder/s) beträgt der Fehler bis zu ±4 cm, daher ist Zeitlupe nötig.",
+      "pick": "Video auswählen",
+      "other": "Anderes Video",
+      "analysing": "Sprung wird gesucht",
+      "review": "Prüfen Sie die Bilder: das erste Bild ohne Bodenkontakt und das erste Bild mit erneutem Bodenkontakt.",
+      "manual": "Der Sprung wurde nicht automatisch gefunden. Wählen Sie beide Bilder mit Reglern und Tasten.",
+      "takeoff": "Erstes Bild in der Luft",
+      "landing": "Erstes Bild am Boden",
+      "takeoffFrame": "Absprung, Bild {frame}",
+      "landingFrame": "Landung, Bild {frame}",
+      "back10": "10 Bilder zurück",
+      "back1": "1 Bild zurück",
+      "next1": "1 Bild vor",
+      "next10": "10 Bilder vor",
+      "slider": "Position im Video",
+      "whole": "Ganzes Bild zeigen",
+      "feet": "Auf die Füße zoomen",
+      "speed": "Aufnahmegeschwindigkeit",
+      "speedAsk": "Auswählen",
+      "speedReal": "{fps} Bilder/s (Video in Echtzeit)",
+      "speedSlow": "{fps} Bilder/s (Video {times}-fach verlangsamt)",
+      "speedHint": "Aus dem Video ermittelt; korrigieren Sie den Wert, wenn er nicht zur Zeitlupe Ihres Telefons passt.",
+      "detail": "{ms} ms in der Luft, {fps} Bilder/s. Ein Bild Abweichung ändert das Ergebnis um {error} cm.",
+      "coarse": "Bei dieser Aufnahmegeschwindigkeit ist der Fehler groß. Nehmen Sie für ein genaues Ergebnis mit 120 oder 240 Bildern/s auf.",
+      "problem": {
+        "speed": "Die Aufnahmegeschwindigkeit ließ sich nicht ermitteln. Wählen Sie oben die Zeitlupengeschwindigkeit Ihres Telefons.",
+        "tooSlow": "Dieses Video wurde mit normaler Geschwindigkeit aufgenommen; der Sprung ist nicht zuverlässig messbar. Nehmen Sie erneut in Zeitlupe auf (mindestens 120 Bilder/s).",
+        "order": "Das Landebild muss nach dem Absprungbild liegen.",
+        "range": "Die ermittelte Höhe ist nicht plausibel. Prüfen Sie die Bilder und die Aufnahmegeschwindigkeit."
+      },
+      "fault": {
+        "open": "Das Video konnte nicht geöffnet werden. Möglicherweise unterstützt dieses Gerät das Format nicht; versuchen Sie es auf dem Aufnahmetelefon.",
+        "long": "Das Video ist zu lang. Kürzen Sie es auf den Sprung und wählen Sie es erneut (höchstens 90 s).",
+        "timing": "Die Bildrate des Videos war nicht lesbar. Wählen Sie die Originaldatei aus der Kamera-App des Telefons."
+      }
+    },
+    "offline": "Die Kameramessung benötigt eine Internetverbindung. Sie können den Wert von Hand eingeben."
   },
   "mobile": {
     "tab": {

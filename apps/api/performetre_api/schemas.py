@@ -373,6 +373,7 @@ class ResultOut(BaseModel):
     age_at_test: float | None
     session: SessionRefOut | None
     measures: dict[str, Any]
+    methods: Methods | None = None
     notes: str
 
 
@@ -643,11 +644,30 @@ class DraftStudy(BaseModel):
     time: StudyTime
 
 
+class MeasureMethod(BaseModel):
+    """
+    Değerin elle değil kamerayla ölçüldüğünün kaydı (görüntü sunucuya gelmez, yalnız sonuç ve ölçüm bilgisi).
+    version: ölçüm mantığının sürümü (`packages/field` CAMERA_VERSION); fps: çekim/işleme hızı; error: bir karelik
+    kaymanın değerdeki karşılığı (değerin biriminde; tekrar sayımında yok); adjusted: antrenör önerilen sonucu değiştirdi.
+    """
+
+    model_config = ConfigDict(extra="forbid")
+
+    by: Literal["camera"]
+    version: str = Field(min_length=1, max_length=12, pattern=r"^[0-9A-Za-z.]+$")
+    fps: float | None = Field(None, ge=0, le=2000)
+    error: float | None = Field(None, ge=0, le=100)
+    adjusted: bool = False
+
+
+Methods = dict[str, MeasureMethod]
+
+
 class DraftPayload(BaseModel):
     """
     Taslağın içeriği (eski `oturum_taslagi.json`): testler ve sporcular SIRALIDIR (Sıradaki kipinin kuyruğu
     test × sporcu bu sırayla). values: {sporcu: {test: {değişken: girilen metin}}} — sayı virgül ya da noktalı
-    ("4,52"); denetim gönderimde. state: done (ölçüldü) / absent (gelmedi).
+    ("4,52"); denetim gönderimde. state: done (ölçüldü) / absent (gelmedi). methods: kamerayla ölçülen değişkenler.
     """
 
     model_config = ConfigDict(extra="forbid")
@@ -657,6 +677,7 @@ class DraftPayload(BaseModel):
     info: DraftInfo = Field(default_factory=DraftInfo)
     study: DraftStudy | None = None
     values: dict[uuid.UUID, dict[str, dict[str, DraftValue]]] = Field(default_factory=dict)
+    methods: dict[uuid.UUID, dict[str, Methods]] = Field(default_factory=dict)
     notes: dict[uuid.UUID, dict[str, DraftNote]] = Field(default_factory=dict)
     state: dict[uuid.UUID, dict[str, Literal["done", "absent"]]] = Field(default_factory=dict)
     position: DraftPosition | None = None
@@ -779,6 +800,7 @@ class SessionResultOut(BaseModel):
     age_at_test: float | None
     notes: str
     measures: dict[str, Any]
+    methods: Methods | None = None
 
 
 class SessionDetailOut(SessionSummaryOut):
@@ -937,6 +959,7 @@ class CorrectionResultOut(BaseModel):
     age_at_test: float | None
     notes: str
     measures: dict[str, Any]
+    methods: Methods | None = None
     entered_variables: list[str]
     deleted_at: datetime | None
     updated_at: datetime
@@ -1767,6 +1790,7 @@ class FeaturesOut(BaseModel):
     parent_reports: bool
     server_pdf: bool
     athlete_import: bool
+    camera_measurement: bool
 
 
 class FeaturesIn(StrictModel):
@@ -1774,6 +1798,7 @@ class FeaturesIn(StrictModel):
     parent_reports: bool
     server_pdf: bool
     athlete_import: bool
+    camera_measurement: bool
 
 
 class BackupConfig(StrictModel):

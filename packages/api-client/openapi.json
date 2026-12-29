@@ -11462,6 +11462,20 @@
             "type": "object",
             "title": "Measures"
           },
+          "methods": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "$ref": "#/components/schemas/MeasureMethod"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Methods"
+          },
           "entered_variables": {
             "items": {
               "type": "string"
@@ -12057,6 +12071,22 @@
             "type": "object",
             "title": "Values"
           },
+          "methods": {
+            "additionalProperties": {
+              "additionalProperties": {
+                "additionalProperties": {
+                  "$ref": "#/components/schemas/MeasureMethod"
+                },
+                "type": "object"
+              },
+              "type": "object"
+            },
+            "propertyNames": {
+              "format": "uuid"
+            },
+            "type": "object",
+            "title": "Methods"
+          },
           "notes": {
             "additionalProperties": {
               "additionalProperties": {
@@ -12101,7 +12131,7 @@
         "additionalProperties": false,
         "type": "object",
         "title": "DraftPayload",
-        "description": "Taslağın içeriği (eski `oturum_taslagi.json`): testler ve sporcular SIRALIDIR (Sıradaki kipinin kuyruğu\ntest × sporcu bu sırayla). values: {sporcu: {test: {değişken: girilen metin}}} — sayı virgül ya da noktalı\n(\"4,52\"); denetim gönderimde. state: done (ölçüldü) / absent (gelmedi)."
+        "description": "Taslağın içeriği (eski `oturum_taslagi.json`): testler ve sporcular SIRALIDIR (Sıradaki kipinin kuyruğu\ntest × sporcu bu sırayla). values: {sporcu: {test: {değişken: girilen metin}}} — sayı virgül ya da noktalı\n(\"4,52\"); denetim gönderimde. state: done (ölçüldü) / absent (gelmedi). methods: kamerayla ölçülen değişkenler."
       },
       "DraftPosition": {
         "properties": {
@@ -12456,6 +12486,10 @@
           "athlete_import": {
             "type": "boolean",
             "title": "Athlete Import"
+          },
+          "camera_measurement": {
+            "type": "boolean",
+            "title": "Camera Measurement"
           }
         },
         "additionalProperties": false,
@@ -12464,7 +12498,8 @@
           "club_comparison",
           "parent_reports",
           "server_pdf",
-          "athlete_import"
+          "athlete_import",
+          "camera_measurement"
         ],
         "title": "FeaturesIn"
       },
@@ -12485,6 +12520,10 @@
           "athlete_import": {
             "type": "boolean",
             "title": "Athlete Import"
+          },
+          "camera_measurement": {
+            "type": "boolean",
+            "title": "Camera Measurement"
           }
         },
         "type": "object",
@@ -12492,7 +12531,8 @@
           "club_comparison",
           "parent_reports",
           "server_pdf",
-          "athlete_import"
+          "athlete_import",
+          "camera_measurement"
         ],
         "title": "FeaturesOut"
       },
@@ -13767,6 +13807,61 @@
         "type": "object",
         "title": "MeUpdateIn"
       },
+      "MeasureMethod": {
+        "properties": {
+          "by": {
+            "type": "string",
+            "const": "camera",
+            "title": "By"
+          },
+          "version": {
+            "type": "string",
+            "maxLength": 12,
+            "minLength": 1,
+            "pattern": "^[0-9A-Za-z.]+$",
+            "title": "Version"
+          },
+          "fps": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 2000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fps"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 100.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "adjusted": {
+            "type": "boolean",
+            "title": "Adjusted",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "by",
+          "version"
+        ],
+        "title": "MeasureMethod",
+        "description": "Değerin elle değil kamerayla ölçüldüğünün kaydı (görüntü sunucuya gelmez, yalnız sonuç ve ölçüm bilgisi).\nversion: ölçüm mantığının sürümü (`packages/field` CAMERA_VERSION); fps: çekim/işleme hızı; error: ± hata (değerin\nbiriminde; tekrar sayımında yok); adjusted: antrenör önerilen sonucu değiştirdi."
+      },
       "MeasurementPointOut": {
         "properties": {
           "date": {
@@ -14908,6 +15003,20 @@
             "type": "object",
             "title": "Measures"
           },
+          "methods": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "$ref": "#/components/schemas/MeasureMethod"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Methods"
+          },
           "notes": {
             "type": "string",
             "title": "Notes"
@@ -15419,6 +15528,20 @@
             "additionalProperties": true,
             "type": "object",
             "title": "Measures"
+          },
+          "methods": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "$ref": "#/components/schemas/MeasureMethod"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Methods"
           }
         },
         "type": "object",

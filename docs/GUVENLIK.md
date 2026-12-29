@@ -47,6 +47,15 @@ bağımsız bir sızma testinin yerine geçmez.
 - Yedek dosyaları sunucuda şifresizdir (bkz. `KURULUM_VE_ISLETIM.md`).
 - `style-src 'unsafe-inline'`: grafiklerin ölçüsü için; betik çalıştıramaz.
 
+### Kamerayla ölçüm
+- Görüntü tarayıcının (telefonda uygulama içi sayfanın) içinde işlenir; görüntü alan bir uç yoktur. Model ve çalıştırma dosyası kendi sunucumuzdan gelir.
+  Sunucuya yalnız onaylanan sayı ve ölçüm bilgisi (sürüm, kare hızı, hata, düzeltildi mi) gider.
+- Kullanılan kitaplık (MediaPipe) Google'a kullanım kaydı göndermeyi dener; sayfanın içerik politikası (`connect-src 'self'`) engeller. Tarayıcı
+  konsolunda bu engellemenin iletisi görülür, hata değildir. **Bu kural gevşetilirse kayıt gitmeye başlar.**
+- İçerik politikasına `'wasm-unsafe-eval'` (derlenmiş modül; metinden betik çalıştırmaz) ve `media-src blob:` (cihazdan seçilen video) eklendi.
+- `/<dil>/camera` oturumsuz açılır: veri göstermez, almaz, göndermez.
+- Uygulama kaydı elle değiştiren bir istemci "kamera" bilgisi uydurabilir; bu yalnız kendi kulübündeki kayda yazma yetkisi olan personel için mümkündür.
+
 ### Mobil uygulama
 - Oturum anahtarı Android Keystore / iOS Keychain'de (`expo-secure-store`). Sporcu listesi, oturum listesi ve gönderilmemiş ölçümler
   uygulamanın kendi alanında, ayrıca şifrelenmeden durur: telefonun kilit ekranı açık olmalı. Telefon yedeğine girmez (`allowBackup: false`),

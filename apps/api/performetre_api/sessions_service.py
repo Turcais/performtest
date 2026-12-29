@@ -100,7 +100,7 @@ def structural_problems(db: Session, club_id: uuid.UUID, p: DraftPayload,
                                                          Athlete.anonymized_at.is_(None))))
         out += [{"code": "unknown_athlete", "athlete_id": a} for a in p.athletes if a not in found]
     chosen_a, chosen_t = set(p.athletes), set(p.tests)
-    for section in (p.values, p.notes, p.state):
+    for section in (p.values, p.methods, p.notes, p.state):
         for a, by_test in section.items():
             if a not in chosen_a:
                 out.append({"code": "not_in_draft", "athlete_id": a})
@@ -108,11 +108,12 @@ def structural_problems(db: Session, club_id: uuid.UUID, p: DraftPayload,
             for t in by_test:
                 if t not in chosen_t:
                     out.append({"code": "not_in_draft", "athlete_id": a, "test": t})
-    for a, by_test in p.values.items():
-        for t, vals in by_test.items():
-            variables = set(tests.get(t, {}).get("variables", []))
-            out += [{"code": "unknown_variable", "athlete_id": a, "test": t, "variable": v}
-                    for v in vals if t in tests and v not in variables]
+    for section in (p.values, p.methods):
+        for a, by_test in section.items():
+            for t, vals in by_test.items():
+                variables = set(tests.get(t, {}).get("variables", []))
+                out += [{"code": "unknown_variable", "athlete_id": a, "test": t, "variable": v}
+                        for v in vals if t in tests and v not in variables]
     if p.study:
         s = study_of(db, club_id, p)
         if s is None:
@@ -122,6 +123,18 @@ def structural_problems(db: Session, club_id: uuid.UUID, p: DraftPayload,
     if p.position and (p.position.test not in chosen_t or p.position.athlete_id not in chosen_a):
         out.append({"code": "not_in_draft", "athlete_id": p.position.athlete_id, "test": p.position.test})
     return out[:MAX_PROBLEMS]
+
+
+def has_new_methods(p: DraftPayload, previous: dict[str, Any]) -> bool:
+    """Taslağa, kayıtlı halinde olmayan bir kamera ölçümü mü ekleniyor (özellik kapalıyken eskiler kalabilir)."""
+    old = previous.get("methods") or {}
+    return any(m.model_dump(mode="json") != (old.get(str(a)) or {}).get(t, {}).get(v)
+               for a, by_test in p.methods.items() for t, ms in by_test.items() for v, m in ms.items())
+
+
+def _methods(p: DraftPayload, athlete_id: uuid.UUID, test: str, measures: dict[str, Any]) -> dict[str, Any] | None:
+    got = (p.methods.get(athlete_id) or {}).get(test) or {}
+    return {v: m.model_dump(mode="json") for v, m in got.items() if v in measures} or None
 
 
 def study_of(db: Session, club_id: uuid.UUID, p: DraftPayload, lock: bool = False) -> Study | None:
@@ -249,11 +262,12 @@ def write_session(db: Session, club_id: uuid.UUID, p: DraftPayload, built: Built
         session.study_id = study.id
     db.flush()
     for athlete, rec in built.records:
+        measures = measures_of(rec)
         db.add(TestResult(
             club_id=club_id, athlete_id=athlete.id, session_id=session.id, test_name=rec["Test"],
             category=str(rec.get("Kategori") or ""), battery=str(rec.get("Batarya") or ""),
             branch=str(rec.get("Branş") or ""), measured_on=built.held_on, age_at_test=_age(rec.get("Test Yaşı")),
             notes=rec.get("Notlar") or "", location=rec.get("Yer") or "", administrator=rec.get("Uygulayıcı") or "",
-            measures=measures_of(rec), source="session", created_by=user_id))
+            measures=measures, methods=_methods(p, athlete.id, rec["Test"], measures), source="session", created_by=user_id))
         db.flush()  # created_at satır başına ilerler: sıra korunur
     return session

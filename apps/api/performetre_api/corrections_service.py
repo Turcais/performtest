@@ -180,6 +180,9 @@ def apply_changes(r: TestResult, changes: list[tuple[str, Any, Any]]) -> None:
         else:
             measures[f] = new
     r.measures = measures
+    if r.methods:  # elle düzeltilen değer artık kameranın ölçtüğü değer değildir
+        changed = {f for f, _, _ in changes}
+        r.methods = {v: m for v, m in r.methods.items() if v not in changed and v in measures} or None
 
 
 def _jsonable(v: Any) -> Any:

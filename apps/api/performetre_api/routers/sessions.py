@@ -22,6 +22,7 @@ from ..auth import DB, CurrentPrincipal, Principal, deny
 from ..engine.overlay import EngineRoute
 from ..errors import ApiError, conflict, not_found
 from ..models import Club, ClubRole, SessionDraft, Study, TestResult, TestSession
+from ..settings_service import ensure_feature
 from ..schemas import (
     DraftCheckOut,
     DraftCreateIn,
@@ -66,10 +67,12 @@ def _out(d: SessionDraft) -> DraftOut:
                     created_at=d.created_at, updated_at=d.updated_at)
 
 
-def _validated(db: DB, club_id: uuid.UUID, p: DraftPayload, previous_tests: list[str]) -> dict:
-    problems = svc.structural_problems(db, club_id, p, previous_tests)
+def _validated(db: DB, club_id: uuid.UUID, p: DraftPayload, previous: dict) -> dict:
+    problems = svc.structural_problems(db, club_id, p, previous.get("tests") or [])
     if problems:
         raise ApiError(422, "sessions.invalid_draft", "Invalid draft", {"problems": _jsonable(problems)})
+    if p.methods and svc.has_new_methods(p, previous):
+        ensure_feature(db, "camera_measurement")
     return p.model_dump(mode="json")
 
 
@@ -109,7 +112,7 @@ def create_draft(club_id: uuid.UUID, body: DraftCreateIn, request: Request, resp
         if existing is not None:
             response.status_code = status.HTTP_200_OK
             return _out(existing)
-    payload = _validated(db, club_id, body.payload, [])
+    payload = _validated(db, club_id, body.payload, {})
     d = SessionDraft(club_id=club_id, client_id=body.client_id, created_by=principal.id, updated_by=principal.id,
                      payload=payload, version=1, status="open")
     db.add(d)
@@ -142,7 +145,7 @@ def update_draft(draft_id: uuid.UUID, body: DraftUpdateIn, request: Request, pri
         raise conflict("sessions.draft_submitted", {"session_id": str(d.submitted_session_id)})
     if body.version != d.version:
         raise conflict("sessions.draft_conflict", {"current": _out(d).model_dump(mode="json")})
-    d.payload = _validated(db, d.club_id, body.payload, d.payload.get("tests") or [])
+    d.payload = _validated(db, d.club_id, body.payload, d.payload)
     d.version += 1
     d.updated_by = principal.id
     db.commit()
@@ -270,4 +273,4 @@ def get_session(session_id: uuid.UUID, request: Request, principal: CurrentPrinc
         **_summaries(db, [s])[0].model_dump(),
         results=[SessionResultOut(id=r.id, athlete_id=r.athlete_id, test_name=r.test_name, measured_on=r.measured_on,
                                   age_at_test=float(r.age_at_test) if r.age_at_test is not None else None,
-                                  notes=r.notes, measures=r.measures) for r in results])
+                                  notes=r.notes, measures=r.measures, methods=r.methods) for r in results])

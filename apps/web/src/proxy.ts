@@ -12,7 +12,7 @@ import { type NextRequest, NextResponse } from "next/server";
 import { routing } from "./i18n/routing";
 
 const intl = createMiddleware(routing);
-const PUBLIC_PATHS = new Set(["/login", "/invite", "/welcome"]);
+const PUBLIC_PATHS = new Set(["/login", "/invite", "/welcome", "/camera"]);
 const SESSION_COOKIES = ["__Host-pf_session", "pf_session"];
 
 const isDev = process.env.NODE_ENV !== "production";
@@ -20,10 +20,12 @@ const isDev = process.env.NODE_ENV !== "production";
 function contentSecurityPolicy(nonce: string): string {
   return [
     "default-src 'self'",
-    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${isDev ? " 'unsafe-eval'" : ""}`,
+    // 'wasm-unsafe-eval': kamera ölçümünün WebAssembly dosyası (yalnız derlenmiş modül; metinden betik çalıştırmaz).
+    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic' 'wasm-unsafe-eval'${isDev ? " 'unsafe-eval'" : ""}`,
     // Grafik çubuklarının genişliği style özniteliğiyle verilir (yalnız sayı).
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data: blob:",
+    "media-src 'self' blob:", // kullanıcının cihazından seçtiği video
     "font-src 'self' data:",
     `connect-src 'self'${isDev ? " ws:" : ""}`,
     "frame-ancestors 'none'",

@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import type { CameraMethod } from "./camera/tests.ts";
 import {
-  advance, cellState, currentCell, fold, normalize, parseEntry, phaseAt, prune, stepBack, textOptions, toApiValues, valueCount, withValues,
+  advance, cellState, currentCell, fold, normalize, parseEntry, phaseAt, prune, stepBack, textOptions, toApiValues, valueCount, withMeasured, withValues,
 } from "./index.ts";
 
 const p = normalize({ tests: ["T1", "T2"], athletes: ["a", "b"] });
@@ -26,6 +27,19 @@ test("değer girilen hücre gelmedi sayılmaz; gelmedi işareti değeri siler; l
   assert.equal(valueCount(x), 0);
   assert.equal(cellState(withValues(x, c, { V: "1" }), c), undefined);
   assert.deepEqual(prune({ ...withValues(p, c, { V: "1" }), athletes: ["b"] }).values, {});
+});
+
+test("kamera ölçümü: değer elle değişince ölçüm bilgisi düşer, öbür alan değişince kalır", () => {
+  const c = { test: "T1", athlete: "a" }, m: CameraMethod = { by: "camera", version: "1", fps: 240, error: 0.9, adjusted: false };
+  const x = withMeasured(p, c, "V", "31,2", m);
+  assert.deepEqual(x.values.a!.T1, { V: "31,2" });
+  assert.deepEqual(x.methods, { a: { T1: { V: m } } });
+  assert.deepEqual(withValues(x, c, { V: "31,2", W: "4" }).methods, x.methods);
+  assert.deepEqual(withValues(x, c, { V: "31,3" }).methods, {});
+  assert.deepEqual(withMeasured(x, c, "W", "30", m).methods, { a: { T1: { V: m, W: m } } });
+  assert.deepEqual(advance(x, c, "absent").methods, {});
+  assert.deepEqual(prune({ ...x, tests: ["T2"] }).methods, {});
+  assert.deepEqual(normalize(x).methods, x.methods);
 });
 
 test("sayı girişi: virgül ve nokta; seçenekli değişken; API biçimi", () => {

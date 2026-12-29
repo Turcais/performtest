@@ -1820,7 +1820,8 @@
       "interest": "Cuestionario de intereses",
       "swft": "Entrada SWFT",
       "landing": "Página de presentación",
-      "mobile": "Aplicación móvil"
+      "mobile": "Aplicación móvil",
+      "camera": "Medición con cámara"
     },
     "areaCatalog": "Catálogo de pruebas",
     "catalogHint": "Nombres de pruebas, protocolos y rótulos de los dibujos. El texto turco se cambia en la página «Catálogo y normas»; la traducción de una línea modificada pasa a considerarse pendiente y se muestra el turco hasta traducirla. Las referencias quedan en su idioma original.",
@@ -1996,7 +1997,9 @@
       "athlete_import": "Importar deportistas desde un archivo",
       "athlete_importHint": "Alta en bloque desde un archivo Excel o CSV.",
       "server_pdf": "Descarga en PDF",
-      "server_pdfHint": "Los informes siguen viéndose en pantalla. Desactívela temporalmente si el servidor está saturado."
+      "server_pdfHint": "Los informes siguen viéndose en pantalla. Desactívela temporalmente si el servidor está saturado.",
+      "camera_measurement": "Medición con cámara",
+      "camera_measurementHint": "Altura de salto y conteo de repeticiones. La imagen se procesa en el dispositivo y no llega al servidor."
     }
   },
   "studies": {
@@ -2224,6 +2227,111 @@
     },
     "closingTitle": "¿Tiene cuenta? Empiece ahora",
     "closingBody": "Las cuentas nuevas se abren por invitación del administrador del club. Si le han invitado, use el enlace recibido."
+  },
+  "camera": {
+    "measure": "Medir con la cámara",
+    "measureFor": "{variable}: medir con la cámara",
+    "badge": "Cámara",
+    "badgeHint": "Este valor se midió con la cámara",
+    "title": {
+      "jump": "Medición de salto con cámara",
+      "pushup": "Conteo de flexiones con cámara",
+      "situp": "Conteo de abdominales con cámara",
+      "pullup": "Conteo de dominadas con cámara"
+    },
+    "privacy": "La imagen se procesa solo en este dispositivo; no se guarda ni se envía. Solo se registra el número que usted aprueba.",
+    "trial": "Función en prueba: compare el resultado con su propia observación.",
+    "open": "Abrir la cámara",
+    "loading": "Abriendo la cámara y el modelo de medición. La primera vez puede tardar un poco.",
+    "preview": "Imagen de la cámara",
+    "start": "Empezar a contar",
+    "startTimed": "Iniciar {seconds} segundos",
+    "finish": "Terminar",
+    "again": "Medir de nuevo",
+    "use": "Usar {value}",
+    "sound": "Sonido",
+    "flip": "Cambiar entre cámara frontal y trasera",
+    "status": {
+      "ok": "Listo, siguiendo el movimiento",
+      "no-person": "No se ve al deportista. Todo el cuerpo debe estar en el encuadre.",
+      "position": {
+        "pushup": "Posición inicial: flexión, brazos extendidos",
+        "situp": "Posición inicial: espalda en el suelo, rodillas dobladas",
+        "pullup": "Posición inicial: colgado de la barra, brazos extendidos"
+      }
+    },
+    "setup": {
+      "pushup": "Coloque el teléfono al lado del deportista, cerca del suelo, con todo el cuerpo visible de la cabeza a los pies.",
+      "situp": "Coloque el teléfono al lado del deportista, cerca del suelo, con la cabeza, la cadera y los pies visibles.",
+      "pullup": "Coloque el teléfono justo delante o detrás del deportista, con la barra, la cabeza y la cadera visibles.",
+      "steady": "No sostenga el teléfono con la mano; déjelo fijo. Nadie más en el encuadre.",
+      "timed": "Tras una cuenta atrás de tres segundos, empiezan {seconds} segundos que terminan solos.",
+      "untimed": "Pulse Terminar cuando acabe la prueba."
+    },
+    "fault": {
+      "denied": "No se concedió permiso para la cámara. Permítala en los ajustes del navegador o de la aplicación e inténtelo de nuevo.",
+      "missing": "No se encontró ninguna cámara en este dispositivo.",
+      "busy": "La cámara no está disponible. Cierre otras aplicaciones que la usen e inténtelo de nuevo.",
+      "insecure": "La cámara solo se abre con una conexión segura (https).",
+      "failed": "No se pudo abrir el modelo de medición. Compruebe su conexión a internet e inténtelo de nuevo."
+    },
+    "reps": {
+      "count": "Número de repeticiones",
+      "unit": "{count, plural, one {repetición} other {repeticiones}}",
+      "less": "Uno menos",
+      "more": "Uno más",
+      "incomplete": "{count, plural, one {No se contó # movimiento incompleto.} other {No se contaron # movimientos incompletos.}}",
+      "rule": {
+        "pushup": "Se cuenta una repetición cuando los codos se doblan a unos 90° y los brazos vuelven a extenderse.",
+        "situp": "Se cuenta una repetición cuando el tronco sube hacia las rodillas y la espalda vuelve al suelo.",
+        "pullup": "Se cuenta una repetición cuando, desde los brazos extendidos, la barbilla llega a la barra."
+      },
+      "gap": "El deportista estuvo fuera del encuadre unos {seconds} s durante la medición; el total puede ser bajo.",
+      "slow": "Este dispositivo procesa la imagen con lentitud; pueden perderse repeticiones rápidas. Cuente también usted para comprobarlo.",
+      "confirm": "Compruebe el total, corríjalo si hace falta y apruébelo."
+    },
+    "jump": {
+      "step1": "En la cámara del teléfono elija cámara lenta: 120 o 240 fotogramas por segundo.",
+      "step2": "Mantenga el teléfono bajo y fijo, con el deportista visible de la cabeza a los pies y los pies nítidos.",
+      "step3": "El deportista permanece quieto un segundo, salta una vez y aterriza con las rodillas extendidas como en el despegue.",
+      "step4": "Elija el vídeo aquí; se encuentran los fotogramas de despegue y aterrizaje y usted los confirma.",
+      "why": "La altura se calcula a partir del tiempo de vuelo. A velocidad normal (30 fps) el error llega a ±4 cm, por eso hace falta cámara lenta.",
+      "pick": "Elegir vídeo",
+      "other": "Otro vídeo",
+      "analysing": "Buscando el salto",
+      "review": "Compruebe los fotogramas: el primero sin contacto con el suelo y el primero en que vuelve a tocarlo.",
+      "manual": "No se encontró el salto automáticamente. Elija los dos fotogramas con los controles y botones.",
+      "takeoff": "Primer fotograma en el aire",
+      "landing": "Primer fotograma en el suelo",
+      "takeoffFrame": "Despegue, fotograma {frame}",
+      "landingFrame": "Aterrizaje, fotograma {frame}",
+      "back10": "Retroceder 10 fotogramas",
+      "back1": "Retroceder 1 fotograma",
+      "next1": "Avanzar 1 fotograma",
+      "next10": "Avanzar 10 fotogramas",
+      "slider": "Posición en el vídeo",
+      "whole": "Mostrar fotograma completo",
+      "feet": "Acercar a los pies",
+      "speed": "Velocidad de grabación",
+      "speedAsk": "Elija",
+      "speedReal": "{fps} fps (vídeo a velocidad real)",
+      "speedSlow": "{fps} fps (vídeo {times} veces más lento)",
+      "speedHint": "Obtenida del vídeo; corríjala si no coincide con el ajuste de cámara lenta de su teléfono.",
+      "detail": "{ms} ms en el aire, {fps} fps. Un fotograma de diferencia cambia el resultado en {error} cm.",
+      "coarse": "El error es grande a esta velocidad. Para un resultado preciso grabe a 120 o 240 fps.",
+      "problem": {
+        "speed": "No se pudo determinar la velocidad de grabación. Elija arriba la velocidad de cámara lenta de su teléfono.",
+        "tooSlow": "Este vídeo se grabó a velocidad normal; el salto no se puede medir con fiabilidad. Grabe de nuevo a cámara lenta (al menos 120 fps).",
+        "order": "El fotograma de aterrizaje debe ser posterior al de despegue.",
+        "range": "La altura obtenida no es plausible. Compruebe los fotogramas y la velocidad de grabación."
+      },
+      "fault": {
+        "open": "No se pudo abrir el vídeo. Puede que este dispositivo no admita el formato; pruebe en el teléfono que lo grabó.",
+        "long": "El vídeo es demasiado largo. Recórtelo al salto y elíjalo de nuevo (90 s como máximo).",
+        "timing": "No se pudo leer la velocidad de fotogramas. Elija el archivo original grabado con la cámara del teléfono."
+      }
+    },
+    "offline": "La medición con cámara necesita conexión a internet. Puede introducir el valor a mano."
   },
   "mobile": {
     "tab": {

@@ -5,10 +5,11 @@
   "type": "module",
   "description": "Saha modu mantığı: ölçüm sırası, hücre durumu, taslak eşitleme, SWFT evreleri (web + React Native)",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./camera": "./src/camera/index.ts"
   },
   "scripts": {
-    "test": "node --test src/*.test.ts",
+    "test": "node --test src/*.test.ts src/camera/*.test.ts",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

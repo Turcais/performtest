@@ -3750,6 +3750,10 @@ export interface components {
             measures: {
                 [key: string]: unknown;
             };
+            /** Methods */
+            methods?: {
+                [key: string]: components["schemas"]["MeasureMethod"];
+            } | null;
             /** Entered Variables */
             entered_variables: string[];
             /** Deleted At */
@@ -3964,7 +3968,7 @@ export interface components {
          * DraftPayload
          * @description Taslağın içeriği (eski `oturum_taslagi.json`): testler ve sporcular SIRALIDIR (Sıradaki kipinin kuyruğu
          *     test × sporcu bu sırayla). values: {sporcu: {test: {değişken: girilen metin}}} — sayı virgül ya da noktalı
-         *     ("4,52"); denetim gönderimde. state: done (ölçüldü) / absent (gelmedi).
+         *     ("4,52"); denetim gönderimde. state: done (ölçüldü) / absent (gelmedi). methods: kamerayla ölçülen değişkenler.
          */
         DraftPayload: {
             /** Tests */
@@ -3978,6 +3982,14 @@ export interface components {
                 [key: string]: {
                     [key: string]: {
                         [key: string]: string;
+                    };
+                };
+            };
+            /** Methods */
+            methods?: {
+                [key: string]: {
+                    [key: string]: {
+                        [key: string]: components["schemas"]["MeasureMethod"];
                     };
                 };
             };
@@ -4140,6 +4152,8 @@ export interface components {
             server_pdf: boolean;
             /** Athlete Import */
             athlete_import: boolean;
+            /** Camera Measurement */
+            camera_measurement: boolean;
         };
         /** FeaturesOut */
         FeaturesOut: {
@@ -4151,6 +4165,8 @@ export interface components {
             server_pdf: boolean;
             /** Athlete Import */
             athlete_import: boolean;
+            /** Camera Measurement */
+            camera_measurement: boolean;
         };
         /** FieldProblemOut */
         FieldProblemOut: {
@@ -4607,6 +4623,30 @@ export interface components {
             /** Preferred Locale */
             preferred_locale?: ("tr" | "en" | "de" | "fr" | "es" | "ru" | "ar") | null;
         };
+        /**
+         * MeasureMethod
+         * @description Değerin elle değil kamerayla ölçüldüğünün kaydı (görüntü sunucuya gelmez, yalnız sonuç ve ölçüm bilgisi).
+         *     version: ölçüm mantığının sürümü (`packages/field` CAMERA_VERSION); fps: çekim/işleme hızı; error: ± hata (değerin
+         *     biriminde; tekrar sayımında yok); adjusted: antrenör önerilen sonucu değiştirdi.
+         */
+        MeasureMethod: {
+            /**
+             * By
+             * @constant
+             */
+            by: "camera";
+            /** Version */
+            version: string;
+            /** Fps */
+            fps?: number | null;
+            /** Error */
+            error?: number | null;
+            /**
+             * Adjusted
+             * @default false
+             */
+            adjusted: boolean;
+        };
         /** MeasurementPointOut */
         MeasurementPointOut: {
             /** Date */
@@ -4980,6 +5020,10 @@ export interface components {
             measures: {
                 [key: string]: unknown;
             };
+            /** Methods */
+            methods?: {
+                [key: string]: components["schemas"]["MeasureMethod"];
+            } | null;
             /** Notes */
             notes: string;
         };
@@ -5169,6 +5213,10 @@ export interface components {
             measures: {
                 [key: string]: unknown;
             };
+            /** Methods */
+            methods?: {
+                [key: string]: components["schemas"]["MeasureMethod"];
+            } | null;
         };
         /** SessionSummaryOut */
         SessionSummaryOut: {

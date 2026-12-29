@@ -17,6 +17,7 @@ import { Input, Select } from "@/components/ui/input";
 import { EmptyState, PageHeader, Skeleton } from "@/components/ui/misc";
 import { Switch } from "@/components/ui/switch";
 import { Table, TBody, TD, TH, THead, TR } from "@/components/ui/table";
+import { MeasureList } from "@/components/work/measures";
 import { fullName, useMeasureFormat, WarningList, WithClub } from "@/components/work/common";
 import type { WorkClub } from "@/components/shell/club-context";
 import { useDay } from "@/components/sessions/sessions-screen";
@@ -164,9 +165,7 @@ function Records({ club }: { club: WorkClub }) {
                     {r.deleted_at ? <Badge tone="danger" className="ms-2"><Trash2 aria-hidden="true" />{t("corrections.deletedBadge")}</Badge> : null}
                   </TD>
                   <TD>
-                    <ul className="flex flex-col gap-0.5 text-sm">
-                      {Object.entries(r.measures).map(([k, v]) => <li key={k}><span className="text-muted">{c.name(k)}:</span> <span className="tabular">{num(v)}</span></li>)}
-                    </ul>
+                    <MeasureList measures={r.measures} methods={r.methods} />
                   </TD>
                   <TD className="hidden whitespace-nowrap tabular text-muted md:table-cell">{day(r.measured_on)}</TD>
                   <TD>

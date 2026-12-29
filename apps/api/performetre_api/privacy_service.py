@@ -117,7 +117,7 @@ def export_athlete(db: Session, a: Athlete) -> tuple[bytes, str]:
         "results": [{
             "test": r.test_name, "category": r.category, "measured_on": _plain(r.measured_on),
             "age_at_test": _plain(r.age_at_test), "session": sessions[r.session_id].name if r.session_id in sessions else None,
-            "location": r.location, "measures": r.measures, "notes": r.notes, "recorded_at": _plain(r.created_at),
+            "location": r.location, "measures": r.measures, "methods": r.methods, "notes": r.notes, "recorded_at": _plain(r.created_at),
             "deleted_at": _plain(r.deleted_at)} for r in results],
         "interest_surveys": [{"date": _plain(s.surveyed_on), "survey": s.survey, "answers": s.answers} for s in surveys],
         "studies": studies_service.studies_of(db, a),

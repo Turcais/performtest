@@ -24,14 +24,18 @@ const config: ExpoConfig = {
     versionCode: 1,
     // Sporcu verisi telefon yedeğine (Google Drive) gitmesin.
     allowBackup: false,
-    permissions: [],
+    // Kamerayla ölçüm: izin ancak ölçüm açılınca sorulur; görüntü telefonda işlenir (docs/MOBIL.md).
+    permissions: ["android.permission.CAMERA"],
     blockedPermissions: ["android.permission.SYSTEM_ALERT_WINDOW", "android.permission.READ_EXTERNAL_STORAGE", "android.permission.WRITE_EXTERNAL_STORAGE"],
     adaptiveIcon: { foregroundImage: "./assets/icon-foreground.png", monochromeImage: "./assets/icon-foreground.png", backgroundColor: colors.light.primary },
   },
   ios: {
     bundleIdentifier: "com.performetre.app",
     supportsTablet: true,
-    infoPlist: { ITSAppUsesNonExemptEncryption: false },
+    infoPlist: {
+      ITSAppUsesNonExemptEncryption: false,
+      NSCameraUsageDescription: "Kamera yalnız sizin başlattığınız ölçümde kullanılır. Görüntü bu cihazda işlenir, kaydedilmez ve gönderilmez.",
+    },
   },
   web: { bundler: "metro", output: "single" },
   plugins: [

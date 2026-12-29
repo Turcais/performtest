@@ -6,6 +6,9 @@ mantığı web ile ortaktır (`packages/i18n`, `tokens`, `api-client`, `field`).
 ## Ne yapar
 - **Antrenör / kulüp yöneticisi:** ölçüm oturumu (saha modu: tuş takımı, kronometre, SWFT, not, Tablo), sporcu listesi ve kaydı,
   sonuç kartları, ölçüm geçmişi, test kataloğu ve görselleri, veli/antrenör/kulüp raporu.
+- **Kamerayla ölçüm:** ölçüm ekranındaki "Kamerayla ölç" düğmesi sunucudaki `/<dil>/camera` sayfasını uygulama içinde açar (`features/field/camera-sheet.tsx`,
+  `ui/camera-view.tsx`); web ile aynı ekran. Sayfaya sporcu bilgisi ve oturum verilmez, geriye yalnız onaylanan sayı döner. **Bağlantı ister**
+  (ilk açılışta ~20 MB iner). Kamera izni ilk kullanımda sorulur.
 - **Veli:** yalnız kendi çocuğunun veli raporu.
 - **Yalnız web'de:** ayrıntılı analiz, karşılaştırma, dosyadan aktarma, kayıt düzeltme, çalışma ve ilgi anketi düzenleme, ekip,
   gizlilik, yönetim, iki adımlı doğrulamanın kurulumu.
@@ -55,3 +58,5 @@ telefondan kaldırılır.
 3. Kronometre ve titreşim; ekranın ölçümde kapanmaması.
 4. PDF paylaşma (sunucuda PDF açıkken), tarih seçici, TalkBack ile giriş ve değer yazma.
 5. Küçük telefon, tablet (yatay), koyu tema.
+6. Kamerayla ölçüm: izin sorusu; şınav/mekik/barfiks sayımı (elle sayımla karşılaştırarak, saniyede kaç kare işlediği); telefonun kendi ağır çekim
+   videosuyla sıçrama (120 ve 240 kare/sn; çekim hızı doğru bulunuyor mu); ölçüm sırasında ekranın kapanmaması; ses.

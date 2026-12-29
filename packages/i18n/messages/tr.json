@@ -1820,7 +1820,8 @@
       "interest": "İlgi anketi",
       "swft": "SWFT giriş ekranı",
       "landing": "Tanıtım sayfası",
-      "mobile": "Mobil uygulama"
+      "mobile": "Mobil uygulama",
+      "camera": "Kamerayla ölçüm"
     },
     "areaCatalog": "Test kataloğu",
     "catalogHint": "Test adları, protokoller ve görsellerin üstündeki yazılar. Türkçesi “Katalog ve normlar” sayfasından değişir; değişen satırın çevirisi eksik sayılır ve çevrilene kadar Türkçesi gösterilir. Kaynakça özgün dilinde kalır.",
@@ -1996,7 +1997,9 @@
       "athlete_import": "Dosyadan sporcu aktarma",
       "athlete_importHint": "Excel ya da CSV dosyasından toplu sporcu kaydı.",
       "server_pdf": "PDF indirme",
-      "server_pdfHint": "Raporlar kapalıyken de ekranda okunabilir. Sunucu zorlanıyorsa geçici olarak kapatın."
+      "server_pdfHint": "Raporlar kapalıyken de ekranda okunabilir. Sunucu zorlanıyorsa geçici olarak kapatın.",
+      "camera_measurement": "Kamerayla ölçüm",
+      "camera_measurementHint": "Sıçrama yüksekliği ve tekrar sayımı. Görüntü cihazda işlenir, sunucuya gelmez."
     }
   },
   "studies": {
@@ -2224,6 +2227,111 @@
     },
     "closingTitle": "Hesabınız varsa hemen başlayın",
     "closingBody": "Yeni hesaplar kulüp yöneticisinin davetiyle açılır. Davet aldıysanız size gelen bağlantıyı kullanın."
+  },
+  "camera": {
+    "measure": "Kamerayla ölç",
+    "measureFor": "{variable}: kamerayla ölç",
+    "badge": "Kamera",
+    "badgeHint": "Bu değer kamerayla ölçüldü",
+    "title": {
+      "jump": "Kamerayla sıçrama ölçümü",
+      "pushup": "Kamerayla şınav sayımı",
+      "situp": "Kamerayla mekik sayımı",
+      "pullup": "Kamerayla barfiks sayımı"
+    },
+    "privacy": "Görüntü yalnız bu cihazda işlenir; kaydedilmez ve hiçbir yere gönderilmez. Kayda yalnız onayladığınız sayı geçer.",
+    "trial": "Deneme aşamasında: sonucu kendi gözleminizle karşılaştırın.",
+    "open": "Kamerayı aç",
+    "loading": "Kamera ve ölçüm modeli açılıyor. İlk seferde biraz sürebilir.",
+    "preview": "Kamera görüntüsü",
+    "start": "Saymaya başla",
+    "startTimed": "{seconds} saniyeyi başlat",
+    "finish": "Bitir",
+    "again": "Yeniden ölç",
+    "use": "{value} değerini kullan",
+    "sound": "Ses",
+    "flip": "Ön ve arka kamera arasında geç",
+    "status": {
+      "ok": "Hazır, hareket izleniyor",
+      "no-person": "Sporcu görünmüyor. Bütün vücut kadrajda olmalı.",
+      "position": {
+        "pushup": "Başlangıç: şınav duruşu, kollar açık",
+        "situp": "Başlangıç: sırt yerde, dizler bükülü",
+        "pullup": "Başlangıç: barda asılı, kollar açık"
+      }
+    },
+    "setup": {
+      "pushup": "Telefonu sporcunun yanına, yere yakın koyun; baştan ayağa bütün vücut görünsün.",
+      "situp": "Telefonu sporcunun yanına, yere yakın koyun; baş, kalça ve ayaklar görünsün.",
+      "pullup": "Telefonu sporcunun tam önüne ya da arkasına koyun; bar, baş ve kalça görünsün.",
+      "steady": "Telefon elde tutulmasın, sabit dursun. Kadrajda başka kimse olmasın.",
+      "timed": "Üç saniye geri sayımdan sonra {seconds} saniye başlar ve kendiliğinden biter.",
+      "untimed": "Test bitince Bitir düğmesine basın."
+    },
+    "fault": {
+      "denied": "Kamera izni verilmedi. Tarayıcının ya da uygulamanın ayarlarından kameraya izin verip yeniden deneyin.",
+      "missing": "Bu cihazda kamera bulunamadı.",
+      "busy": "Kamera kullanılamıyor. Kamerayı kullanan başka uygulamaları kapatıp yeniden deneyin.",
+      "insecure": "Kamera yalnız güvenli bağlantıda (https) açılır.",
+      "failed": "Ölçüm modeli açılamadı. İnternet bağlantınızı denetleyip yeniden deneyin."
+    },
+    "reps": {
+      "count": "Tekrar sayısı",
+      "unit": "{count, plural, one {tekrar} other {tekrar}}",
+      "less": "Bir azalt",
+      "more": "Bir artır",
+      "incomplete": "{count, plural, one {# yarım hareket sayılmadı.} other {# yarım hareket sayılmadı.}}",
+      "rule": {
+        "pushup": "Dirsek yaklaşık 90° bükülüp kollar yeniden açılınca bir tekrar sayılır.",
+        "situp": "Gövde dizlere kalkıp sırt yeniden yere gelince bir tekrar sayılır.",
+        "pullup": "Kollar tam açıkken başlayıp çene bara ulaşınca bir tekrar sayılır."
+      },
+      "gap": "Sporcu ölçüm sırasında yaklaşık {seconds} sn kadrajda görünmedi; sayı eksik olabilir.",
+      "slow": "Bu cihaz görüntüyü yavaş işliyor; hızlı tekrarlar kaçabilir. Sayıyı siz de sayarak denetleyin.",
+      "confirm": "Sayıyı denetleyin; gerekirse düzeltip onaylayın."
+    },
+    "jump": {
+      "step1": "Telefonun kamera uygulamasında ağır çekim (slow motion) kipini seçin: 120 ya da 240 kare/sn.",
+      "step2": "Telefonu yere yakın ve sabit tutun; sporcu baştan ayağa görünsün, ayakları net olsun.",
+      "step3": "Sporcu bir saniye dursun, bir kez sıçrasın ve dizleri kalkıştaki gibi gergin insin.",
+      "step4": "Videoyu burada seçin; kalkış ve iniş kareleri bulunur, siz onaylarsınız.",
+      "why": "Yükseklik havada kalma süresinden hesaplanır. Olağan hızda (30 kare/sn) çekilen videoda hata ±4 cm'yi bulur, bu yüzden ağır çekim gerekir.",
+      "pick": "Video seç",
+      "other": "Başka video",
+      "analysing": "Sıçrama aranıyor",
+      "review": "Kareleri denetleyin: birincisi iki ayağın da yerden kesildiği ilk kare, ikincisi yere değdiği ilk kare olmalı.",
+      "manual": "Sıçrama kendiliğinden bulunamadı. Kaydırıcı ve düğmelerle iki kareyi siz seçin.",
+      "takeoff": "Yerden ayrıldığı ilk kare",
+      "landing": "Yere değdiği ilk kare",
+      "takeoffFrame": "Yerden ayrılma, {frame}. kare",
+      "landingFrame": "Yere değme, {frame}. kare",
+      "back10": "10 kare geri",
+      "back1": "1 kare geri",
+      "next1": "1 kare ileri",
+      "next10": "10 kare ileri",
+      "slider": "Videodaki yer",
+      "whole": "Bütün kareyi göster",
+      "feet": "Ayaklara yakınlaş",
+      "speed": "Çekim hızı",
+      "speedAsk": "Seçin",
+      "speedReal": "{fps} kare/sn (video gerçek hızda)",
+      "speedSlow": "{fps} kare/sn (video {times} kat yavaş)",
+      "speedHint": "Videodan bulundu; telefonunuzun ağır çekim ayarıyla aynı değilse düzeltin.",
+      "detail": "Havada {ms} ms, {fps} kare/sn. Kare seçimi bir kare kayarsa sonuç {error} cm değişir.",
+      "coarse": "Bu çekim hızında hata büyük. Kesin ölçüm için 120 ya da 240 kare/sn ile çekin.",
+      "problem": {
+        "speed": "Çekim hızı videodan anlaşılamadı. Yukarıdan telefonunuzun ağır çekim hızını seçin.",
+        "tooSlow": "Bu video olağan hızda çekilmiş; sıçrama güvenilir ölçülemez. Ağır çekimle (en az 120 kare/sn) yeniden çekin.",
+        "order": "Yere değme karesi, yerden ayrılma karesinden sonra olmalı.",
+        "range": "Çıkan yükseklik olası değil. Kareleri ve çekim hızını denetleyin."
+      },
+      "fault": {
+        "open": "Video açılamadı. Bu cihaz dosya biçimini desteklemiyor olabilir; videoyu çeken telefonda deneyin.",
+        "long": "Video çok uzun. Yalnız sıçramayı içerecek biçimde kırpıp yeniden seçin (en çok 90 sn).",
+        "timing": "Videonun kare hızı okunamadı. Telefonun kendi kamera uygulamasıyla çekilmiş özgün dosyayı seçin."
+      }
+    },
+    "offline": "Kamerayla ölçüm için internet bağlantısı gerekir. Değeri elle girebilirsiniz."
   },
   "mobile": {
     "tab": {

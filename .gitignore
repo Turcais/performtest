@@ -47,3 +47,4 @@ next-env.d.ts
 apps/web/.next/
 test-results/
 playwright-report/
+apps/web/public/camera/wasm/

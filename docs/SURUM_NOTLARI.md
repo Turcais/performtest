@@ -1,5 +1,12 @@
 # Performetre — sürüm notları
 
+## Kamerayla ölçüm (30 Aralık 2026 — web ve mobil, deneme aşamasında)
+- **Tekrar sayımı:** şınav, mekik ve barfiks canlı kamerayla sayılır; süreli testte 3-2-1 geri sayımından sonra süre kendiliğinden başlar ve biter. Yarım hareket sayılmaz, kaç tane olduğu yazılır
+- **Dikey sıçrama:** telefonun ağır çekim videosundan havada kalma süresi bulunur; kalkış ve iniş kareleri önerilir, antrenör kare kare denetleyip onaylar
+- Görüntü yalnız cihazda işlenir; kaydedilmez, sunucuya gönderilmez. Sayı antrenör onaylamadan kayda geçmez, gerekirse düzeltilir
+- Kamerayla ölçülen değerin yanında "Kamera" işareti durur; değer sonradan elle değişirse işaret kalkar
+- Yönetici özelliği Sistem → Özellikler'den kapatabilir
+
 ## Gerçekçi hareket görselleri (30 Aralık 2026 — web ve mobil)
 - Test kataloğundaki bütün hareketli görsellerde çöp adam yerine insan figürü: ten, saç, giysi, ayakkabı; doğru oranlı gövde, kol ve bacak
 - Hareketler eklemlerden döner: koşuda basan ayak yerinde kalır, topuk kalkar, kollar bacaklarla ters salınır; diz ve dirsek ters bükülmez

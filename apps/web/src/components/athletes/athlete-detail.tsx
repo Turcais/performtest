@@ -5,6 +5,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Archive, ArchiveRestore, ArrowLeft, BarChart3, ClipboardList, Pencil } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
+import { MeasureList } from "@/components/work/measures";
 import { useCatalogText } from "@/components/work/catalog-text";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
@@ -170,11 +171,7 @@ export function MeasurementsCard({ athleteId }: { athleteId: string }) {
                 <TD className="whitespace-nowrap tabular">{f.dateTime(new Date(`${r.measured_on}T00:00:00`), { dateStyle: "medium" })}</TD>
                 <TD className="font-medium">{c.name(r.test_name)}</TD>
                 <TD>
-                  <ul className="flex flex-col gap-0.5 text-sm">
-                    {Object.entries(r.measures).map(([k, v]) => (
-                      <li key={k}><span className="text-muted">{c.name(k)}:</span> <span className="tabular">{num(v)}</span></li>
-                    ))}
-                  </ul>
+                  <MeasureList measures={r.measures} methods={r.methods} />
                 </TD>
                 <TD className="hidden text-muted md:table-cell">{r.session?.name ?? "—"}</TD>
               </TR>

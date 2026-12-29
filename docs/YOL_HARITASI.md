@@ -252,10 +252,14 @@ Müşteri eski sürümü yapay zekâ yardımıyla geliştirmiş: yeni metrikler,
 - `apps/mobile`: saha modu öncelikli; `packages/i18n`, `packages/tokens`, `packages/api-client` aynen kullanılır; bearer oturum, güvenli depolama (Keychain/Keystore), çevrimdışı kuyruk.
 - Dışarıdan gereken: müşteri adına Google Play (tercihen kurum) ve Apple Developer hesabı, gizlilik politikası adresi, deneme telefonları.
 
-### Faz 8 — Kamerayla ölçüm
+### Faz 8 — Kamerayla ölçüm (1. dalga yapıldı, 30 Aralık 2026: DENEME AŞAMASINDA, doğrulama çalışması yapılmadı)
+- **Yapılan:** tekrar sayımı (şınav, mekik, barfiks; canlı kamera) ve uçuş süresinden dikey sıçrama (CMJ/SJ/TSYT; ağır çekim video). Web ve mobil aynı ekranı kullanır. Hangi testte açık olduğu: `packages/field/src/camera/tests.ts`.
+- **Sıçrama neden canlı kamerayla değil:** olağan 30 kare/sn'de bir karelik kayma 0,5 sn uçuşta ±4 cm'dir; 240 kare/sn'de ±0,5 cm. 50 kare/sn altı reddedilir, 100 altı uyarılır.
+- **Denenen:** uçuş süresi bilinen yapay videolar (60/120/240 kare/sn, 8 kat ağır çekim): kendiliğinden bulunan sonuç gerçek değerden en çok 1 cm saptı. Tekrar: üç gerçek video elle sayımla aynı (şınav 4, mekik 3, barfiks 21); aynı videolar canlı kamera yerine oynatılarak ekranda da denendi. Bunlar çalışırlık denemesidir, geçerlik kanıtı DEĞİLDİR.
+- **Kalan:** gerçek telefonda gerçek sıçrama; sıçrama matı/kuvvet platformu ve elle sayımla karşılaştırma (ICC, Bland–Altman), kabul sınırı Ertuğrul'dan. Bitene kadar ekranda "Deneme aşamasında" yazısı kalır.
 - Görüntü **telefonda işlenir**, sunucuya yalnız sayı gider; video varsayılan olarak saklanmaz (çocuk verisi, KVKK açık rıza metni gerekir).
 - Kamera değeri öneridir: antrenör görür, onaylar ya da düzeltir. Kayıtta ölçüm yöntemi (elle / kamera) ve uygulama sürümü tutulur.
-- **Yöntem uyumu**: uçuş süresinden bulunan sıçrama yüksekliği, uzanma farkıyla (Sargent, TSYT) ölçülenle aynı şey değildir; norm yalnız aynı yöntemle üretilmişse uygulanır.
+- **Yöntem uyumu**: uçuş süresinden bulunan sıçrama yüksekliği, uzanma farkıyla (Sargent) ölçülenle aynı şey değildir; norm yalnız aynı yöntemle üretilmişse uygulanır. TSYT dikey sıçraması sıçrama matıyla ölçüldüğü için uyumludur; Sargent, su içi ve düşerek sıçramada kamera kapalıdır.
 - 1. dalga: uçuş süresinden dikey sıçrama (CMJ/SJ; yüksek kare hızı), tekrar sayımı (şınav, mekik). 2. dalga: eklem açısı, sprint süresi, işaretli zeminde durarak uzun atlama. Kapsam dışı: kuvvet, tork, güç, VO2max, laktat, vücut kompozisyonu.
 - Her ölçüm yayına girmeden önce altın standartla (kuvvet platformu / fotosel / elle sayım) karşılaştırılır; ICC ve Bland–Altman sonucu yazılır. Kabul sınırını Ertuğrul belirler.
 
@@ -268,7 +272,7 @@ Kodda arandı; aşağıdakilerin hiçbiri şu an yok. Seçilmeden yapılmaz. Bil
 | 2 | **Büyüme evresi** (en hızlı uzama dönemine göre konum) | Erken gelişen çocuğu "yetenekli", geç gelişeni "zayıf" sanma hatasını azaltır | Boy, oturma yüksekliği ve ağırlık katalogda var. Tahmin denklemleri erken/geç gelişenlerde yanılır: kesin yaş değil, hata payıyla aralık |
 | 3 | **Gelişim eğrisi (yapıldı, 29 Aralık 2026)**: bütün ölçümler yaş normu bandının üstünde, zamana yayılmış | Tanıtım sayfasındaki grafiğin gerçek veriyle çalışanı; ekranda, raporda ve velide | Var olan normlar; normlu testlerde |
 | 4 | **İstasyon düzeni**: birkaç antrenör aynı oturuma aynı anda girer, sporcu QR koduyla bulunur | Kalabalık test gününü kısaltır | Taslak bugün tek yazarlı; istasyon başına birleştirme gerekir |
-| 5 | **Kamerayla ölçüm** | Faz 8'de planlı | Faz 8 |
+| 5 | **Kamerayla ölçüm** | 1. dalga yapıldı, doğrulama bekliyor | Faz 8 |
 | 6 | **Hedef ve sonraki ölçüm**: sporcuya hedef, kulübe yeniden ölçüm zamanı hatırlatması | Kulübü uygulamaya geri getirir | E-posta (SMTP) ya da telefon bildirimi |
 
 Görsel iyileştirme: sonuç ekranında gelişim eğrisini öne almak, oturum bitince özet ekranı, veli için telefonda zaman çizgisi, sunum kipi (toplantıda büyük ekran).

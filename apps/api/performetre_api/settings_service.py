@@ -53,6 +53,7 @@ class FeatureSettings(_Setting):
     parent_reports: bool = True
     server_pdf: bool = True
     athlete_import: bool = True
+    camera_measurement: bool = True
 
 
 class BackupSettings(_Setting):

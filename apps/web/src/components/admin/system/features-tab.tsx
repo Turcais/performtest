@@ -12,7 +12,7 @@ import { useApiErrorToast } from "@/lib/use-api-error";
 import { Loaded } from "./shared";
 
 const KEY = ["admin", "system", "features"];
-const ORDER: (keyof Features)[] = ["parent_reports", "club_comparison", "athlete_import", "server_pdf"];
+const ORDER: (keyof Features)[] = ["parent_reports", "club_comparison", "athlete_import", "server_pdf", "camera_measurement"];
 
 export function FeaturesTab() {
   const t = useTranslations("system");

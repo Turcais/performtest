@@ -6,7 +6,7 @@ import { withValues, type Payload } from "./queue.ts";
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const cell = { test: "Sprint", athlete: "a1" };
-const base: Payload = { tests: ["Sprint"], athletes: ["a1"], info: { name: "", held_on: null, location: "", administrator: "" }, values: {}, notes: {}, state: {}, position: null, study: null };
+const base: Payload = { tests: ["Sprint"], athletes: ["a1"], info: { name: "", held_on: null, location: "", administrator: "" }, values: {}, methods: {}, notes: {}, state: {}, position: null, study: null };
 const draft = (version: number, payload: Payload = base, over: Partial<Draft> = {}): Draft =>
   ({ id: "d1", club_id: "c1", client_id: null, version, status: "open", payload, submitted_session_id: null, created_at: "2026-12-28T08:00:00Z", updated_at: "2026-12-28T08:00:00Z", ...over }) as Draft;
 const err = (code: string, status: number, details: object = {}) => Object.assign(new Error(code), { code, status, details });

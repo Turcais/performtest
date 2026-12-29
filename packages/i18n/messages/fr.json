@@ -1820,7 +1820,8 @@
       "interest": "Questionnaire d’intérêt",
       "swft": "Saisie SWFT",
       "landing": "Page de présentation",
-      "mobile": "Application mobile"
+      "mobile": "Application mobile",
+      "camera": "Mesure à la caméra"
     },
     "areaCatalog": "Catalogue de tests",
     "catalogHint": "Noms des tests, protocoles et légendes des dessins. Le texte turc se modifie sur la page « Catalogue et normes » ; la traduction d'une ligne modifiée est alors considérée comme manquante et le turc s'affiche jusqu'à sa traduction. Les références restent dans leur langue d'origine.",
@@ -1996,7 +1997,9 @@
       "athlete_import": "Import de sportifs depuis un fichier",
       "athlete_importHint": "Ajout groupé depuis un fichier Excel ou CSV.",
       "server_pdf": "Téléchargement en PDF",
-      "server_pdfHint": "Les rapports restent lisibles à l’écran. À désactiver temporairement si le serveur est surchargé."
+      "server_pdfHint": "Les rapports restent lisibles à l’écran. À désactiver temporairement si le serveur est surchargé.",
+      "camera_measurement": "Mesure à la caméra",
+      "camera_measurementHint": "Hauteur de saut et comptage de répétitions. L'image est traitée sur l'appareil et n'arrive jamais au serveur."
     }
   },
   "studies": {
@@ -2224,6 +2227,111 @@
     },
     "closingTitle": "Vous avez un compte ? Commencez",
     "closingBody": "Les nouveaux comptes sont ouverts sur invitation de l’administrateur du club. Si vous avez été invité, utilisez le lien reçu."
+  },
+  "camera": {
+    "measure": "Mesurer à la caméra",
+    "measureFor": "{variable} : mesurer à la caméra",
+    "badge": "Caméra",
+    "badgeHint": "Cette valeur a été mesurée à la caméra",
+    "title": {
+      "jump": "Mesure de saut à la caméra",
+      "pushup": "Comptage de pompes à la caméra",
+      "situp": "Comptage de redressements assis à la caméra",
+      "pullup": "Comptage de tractions à la caméra"
+    },
+    "privacy": "L'image est traitée uniquement sur cet appareil ; elle n'est ni enregistrée ni envoyée. Seul le nombre que vous validez est enregistré.",
+    "trial": "Fonction à l'essai : comparez le résultat à votre propre observation.",
+    "open": "Ouvrir la caméra",
+    "loading": "Ouverture de la caméra et du modèle de mesure. La première fois peut être plus longue.",
+    "preview": "Image de la caméra",
+    "start": "Commencer le comptage",
+    "startTimed": "Lancer les {seconds} secondes",
+    "finish": "Terminer",
+    "again": "Mesurer à nouveau",
+    "use": "Utiliser {value}",
+    "sound": "Son",
+    "flip": "Basculer entre caméra avant et arrière",
+    "status": {
+      "ok": "Prêt, mouvement suivi",
+      "no-person": "Aucun sportif visible. Le corps entier doit être dans le cadre.",
+      "position": {
+        "pushup": "Position de départ : pompe, bras tendus",
+        "situp": "Position de départ : dos au sol, genoux fléchis",
+        "pullup": "Position de départ : suspendu à la barre, bras tendus"
+      }
+    },
+    "setup": {
+      "pushup": "Placez le téléphone sur le côté, près du sol ; le corps entier doit être visible de la tête aux pieds.",
+      "situp": "Placez le téléphone sur le côté, près du sol ; la tête, les hanches et les pieds doivent être visibles.",
+      "pullup": "Placez le téléphone juste devant ou derrière le sportif ; la barre, la tête et les hanches doivent être visibles.",
+      "steady": "Ne tenez pas le téléphone à la main ; fixez-le. Personne d'autre dans le cadre.",
+      "timed": "Après un décompte de trois secondes, les {seconds} secondes démarrent et s'arrêtent seules.",
+      "untimed": "Appuyez sur Terminer à la fin du test."
+    },
+    "fault": {
+      "denied": "L'accès à la caméra n'a pas été autorisé. Autorisez-le dans les réglages du navigateur ou de l'application, puis réessayez.",
+      "missing": "Aucune caméra trouvée sur cet appareil.",
+      "busy": "La caméra n'est pas disponible. Fermez les autres applications qui l'utilisent et réessayez.",
+      "insecure": "La caméra ne s'ouvre qu'avec une connexion sécurisée (https).",
+      "failed": "Le modèle de mesure n'a pas pu s'ouvrir. Vérifiez votre connexion Internet et réessayez."
+    },
+    "reps": {
+      "count": "Nombre de répétitions",
+      "unit": "{count, plural, one {répétition} other {répétitions}}",
+      "less": "Un de moins",
+      "more": "Un de plus",
+      "incomplete": "{count, plural, one {# mouvement incomplet n'a pas été compté.} other {# mouvements incomplets n'ont pas été comptés.}}",
+      "rule": {
+        "pushup": "Une répétition compte quand les coudes fléchissent à environ 90° puis que les bras se tendent à nouveau.",
+        "situp": "Une répétition compte quand le buste monte vers les genoux puis que le dos revient au sol.",
+        "pullup": "Une répétition compte quand, bras tendus au départ, le menton atteint la barre."
+      },
+      "gap": "Le sportif est resté hors champ environ {seconds} s pendant la mesure ; le total peut être trop bas.",
+      "slow": "Cet appareil traite l'image lentement ; des répétitions rapides peuvent manquer. Comptez aussi pour vérifier.",
+      "confirm": "Vérifiez le total, corrigez-le si besoin, puis validez."
+    },
+    "jump": {
+      "step1": "Dans l'application photo, choisissez le ralenti : 120 ou 240 images par seconde.",
+      "step2": "Placez le téléphone bas et stable ; le sportif est visible de la tête aux pieds, les pieds nets.",
+      "step3": "Le sportif reste immobile une seconde, saute une fois et atterrit genoux tendus comme à l'envol.",
+      "step4": "Choisissez la vidéo ici ; les images d'envol et d'atterrissage sont trouvées, vous les validez.",
+      "why": "La hauteur est calculée à partir du temps de vol. À vitesse normale (30 images/s), l'erreur atteint ±4 cm : le ralenti est donc nécessaire.",
+      "pick": "Choisir une vidéo",
+      "other": "Autre vidéo",
+      "analysing": "Recherche du saut",
+      "review": "Vérifiez les images : la première sans contact au sol, puis la première où le contact revient.",
+      "manual": "Le saut n'a pas été trouvé automatiquement. Choisissez les deux images avec les curseurs et les boutons.",
+      "takeoff": "Première image en l'air",
+      "landing": "Première image au sol",
+      "takeoffFrame": "Envol, image {frame}",
+      "landingFrame": "Atterrissage, image {frame}",
+      "back10": "Reculer de 10 images",
+      "back1": "Reculer d'une image",
+      "next1": "Avancer d'une image",
+      "next10": "Avancer de 10 images",
+      "slider": "Position dans la vidéo",
+      "whole": "Afficher l'image entière",
+      "feet": "Zoomer sur les pieds",
+      "speed": "Vitesse d'enregistrement",
+      "speedAsk": "Choisir",
+      "speedReal": "{fps} images/s (vidéo en temps réel)",
+      "speedSlow": "{fps} images/s (vidéo {times} fois plus lente)",
+      "speedHint": "Déduite de la vidéo ; corrigez-la si elle diffère du réglage de ralenti de votre téléphone.",
+      "detail": "{ms} ms en l'air, {fps} images/s. Une image d'écart change le résultat de {error} cm.",
+      "coarse": "L'erreur est importante à cette vitesse. Pour un résultat précis, filmez à 120 ou 240 images/s.",
+      "problem": {
+        "speed": "La vitesse d'enregistrement n'a pas pu être déterminée. Choisissez ci-dessus la vitesse de ralenti de votre téléphone.",
+        "tooSlow": "Cette vidéo a été filmée à vitesse normale ; le saut ne peut pas être mesuré de façon fiable. Refilmez au ralenti (au moins 120 images/s).",
+        "order": "L'image d'atterrissage doit suivre l'image d'envol.",
+        "range": "La hauteur obtenue n'est pas plausible. Vérifiez les images et la vitesse d'enregistrement."
+      },
+      "fault": {
+        "open": "La vidéo n'a pas pu s'ouvrir. Cet appareil ne prend peut-être pas en charge ce format ; essayez sur le téléphone qui a filmé.",
+        "long": "La vidéo est trop longue. Coupez-la autour du saut et choisissez-la à nouveau (90 s au plus).",
+        "timing": "La fréquence d'images n'a pas pu être lue. Choisissez le fichier original filmé avec l'application photo du téléphone."
+      }
+    },
+    "offline": "La mesure à la caméra nécessite une connexion Internet. Vous pouvez saisir la valeur à la main."
   },
   "mobile": {
     "tab": {

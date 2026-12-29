@@ -9,6 +9,7 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { EmptyState, PageHeader, Skeleton } from "@/components/ui/misc";
 import { Table, TBody, TD, TH, THead, TR } from "@/components/ui/table";
+import { MeasureList } from "@/components/work/measures";
 import { fullName, useMeasureFormat } from "@/components/work/common";
 import { Link } from "@/i18n/navigation";
 import { api } from "@/lib/api-browser";
@@ -70,9 +71,7 @@ export function SessionDetailScreen({ id }: { id: string }) {
                   <TD className="font-medium">{names.data?.[r.athlete_id] ?? "…"}</TD>
                   <TD>{c.name(r.test_name)}</TD>
                   <TD>
-                    <ul className="flex flex-col gap-0.5 text-sm">
-                      {Object.entries(r.measures).map(([k, v]) => <li key={k}><span className="text-muted">{c.name(k)}:</span> <span className="tabular">{num(v)}</span></li>)}
-                    </ul>
+                    <MeasureList measures={r.measures} methods={r.methods} />
                   </TD>
                   <TD className="hidden text-muted md:table-cell">{r.notes || "—"}</TD>
                 </TR>

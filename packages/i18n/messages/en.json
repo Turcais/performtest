@@ -1820,7 +1820,8 @@
       "interest": "Interest survey",
       "swft": "SWFT entry screen",
       "landing": "Landing page",
-      "mobile": "Mobile app"
+      "mobile": "Mobile app",
+      "camera": "Camera measurement"
     },
     "areaCatalog": "Test catalogue",
     "catalogHint": "Test names, protocols and the labels on the drawings. The Turkish text is changed on the “Catalogue and norms” page; the translation of a changed line then counts as missing and Turkish is shown until it is translated. References stay in their original language.",
@@ -1996,7 +1997,9 @@
       "athlete_import": "Importing athletes from a file",
       "athlete_importHint": "Adding athletes in bulk from an Excel or CSV file.",
       "server_pdf": "PDF download",
-      "server_pdfHint": "Reports can still be read on screen when this is off. Turn it off temporarily if the server is overloaded."
+      "server_pdfHint": "Reports can still be read on screen when this is off. Turn it off temporarily if the server is overloaded.",
+      "camera_measurement": "Camera measurement",
+      "camera_measurementHint": "Jump height and repetition counting. Video is processed on the device and never reaches the server."
     }
   },
   "studies": {
@@ -2224,6 +2227,111 @@
     },
     "closingTitle": "Have an account? Start now",
     "closingBody": "New accounts are opened by invitation from a club administrator. If you were invited, use the link you received."
+  },
+  "camera": {
+    "measure": "Measure with camera",
+    "measureFor": "{variable}: measure with camera",
+    "badge": "Camera",
+    "badgeHint": "This value was measured with the camera",
+    "title": {
+      "jump": "Jump measurement by camera",
+      "pushup": "Push-up count by camera",
+      "situp": "Sit-up count by camera",
+      "pullup": "Pull-up count by camera"
+    },
+    "privacy": "The video is processed only on this device; it is not stored or sent anywhere. Only the number you approve is recorded.",
+    "trial": "Trial feature: check the result against your own observation.",
+    "open": "Open camera",
+    "loading": "Opening the camera and measurement model. The first time can take a while.",
+    "preview": "Camera view",
+    "start": "Start counting",
+    "startTimed": "Start {seconds} seconds",
+    "finish": "Finish",
+    "again": "Measure again",
+    "use": "Use {value}",
+    "sound": "Sound",
+    "flip": "Switch between front and rear camera",
+    "status": {
+      "ok": "Ready, tracking movement",
+      "no-person": "No athlete in view. The whole body must be in frame.",
+      "position": {
+        "pushup": "Start position: push-up position, arms straight",
+        "situp": "Start position: back on the floor, knees bent",
+        "pullup": "Start position: hanging from the bar, arms straight"
+      }
+    },
+    "setup": {
+      "pushup": "Place the phone beside the athlete, close to the floor, with the whole body in view from head to feet.",
+      "situp": "Place the phone beside the athlete, close to the floor, with head, hips and feet in view.",
+      "pullup": "Place the phone directly in front of or behind the athlete, with the bar, head and hips in view.",
+      "steady": "Do not hold the phone by hand; keep it fixed. Nobody else should be in frame.",
+      "timed": "After a three-second countdown, {seconds} seconds start and end automatically.",
+      "untimed": "Press Finish when the test is over."
+    },
+    "fault": {
+      "denied": "Camera permission was not granted. Allow the camera in the browser or app settings and try again.",
+      "missing": "No camera was found on this device.",
+      "busy": "The camera is not available. Close other apps using it and try again.",
+      "insecure": "The camera opens only over a secure connection (https).",
+      "failed": "The measurement model could not be opened. Check your internet connection and try again."
+    },
+    "reps": {
+      "count": "Repetition count",
+      "unit": "{count, plural, one {repetition} other {repetitions}}",
+      "less": "One less",
+      "more": "One more",
+      "incomplete": "{count, plural, one {# incomplete movement was not counted.} other {# incomplete movements were not counted.}}",
+      "rule": {
+        "pushup": "One repetition counts when the elbows bend to about 90° and the arms straighten again.",
+        "situp": "One repetition counts when the trunk rises to the knees and the back returns to the floor.",
+        "pullup": "One repetition counts when the chin reaches the bar, starting from fully straight arms."
+      },
+      "gap": "The athlete was out of view for about {seconds} s during the test; the count may be too low.",
+      "slow": "This device processes video slowly; fast repetitions may be missed. Count along to check.",
+      "confirm": "Check the count, correct it if needed, then approve."
+    },
+    "jump": {
+      "step1": "In the phone's camera app choose slow motion: 120 or 240 frames per second.",
+      "step2": "Keep the phone low and steady, with the athlete visible from head to feet and the feet in focus.",
+      "step3": "The athlete stands still for a second, jumps once and lands with knees as straight as at take-off.",
+      "step4": "Choose the video here; the take-off and landing frames are found and you confirm them.",
+      "why": "Height is calculated from time in the air. At normal speed (30 fps) the error reaches ±4 cm, so slow motion is needed.",
+      "pick": "Choose video",
+      "other": "Another video",
+      "analysing": "Finding the jump",
+      "review": "Check the frames: the first frame with both feet off the ground, and the first frame touching the ground again.",
+      "manual": "The jump was not found automatically. Choose the two frames with the sliders and buttons.",
+      "takeoff": "First frame off the ground",
+      "landing": "First frame touching down",
+      "takeoffFrame": "Take-off, frame {frame}",
+      "landingFrame": "Landing, frame {frame}",
+      "back10": "Back 10 frames",
+      "back1": "Back 1 frame",
+      "next1": "Forward 1 frame",
+      "next10": "Forward 10 frames",
+      "slider": "Position in video",
+      "whole": "Show whole frame",
+      "feet": "Zoom in on the feet",
+      "speed": "Recording speed",
+      "speedAsk": "Choose",
+      "speedReal": "{fps} fps (video plays at real speed)",
+      "speedSlow": "{fps} fps (video {times} times slower)",
+      "speedHint": "Found from the video; correct it if it differs from your phone's slow-motion setting.",
+      "detail": "{ms} ms in the air, {fps} fps. One frame off changes the result by {error} cm.",
+      "coarse": "The error is large at this recording speed. For a precise result record at 120 or 240 fps.",
+      "problem": {
+        "speed": "The recording speed could not be determined. Choose your phone's slow-motion speed above.",
+        "tooSlow": "This video was recorded at normal speed; the jump cannot be measured reliably. Record again in slow motion (at least 120 fps).",
+        "order": "The landing frame must come after the take-off frame.",
+        "range": "The resulting height is not plausible. Check the frames and the recording speed."
+      },
+      "fault": {
+        "open": "The video could not be opened. This device may not support the format; try on the phone that recorded it.",
+        "long": "The video is too long. Trim it to the jump and choose it again (90 s at most).",
+        "timing": "The video's frame rate could not be read. Choose the original file recorded with the phone's own camera app."
+      }
+    },
+    "offline": "Camera measurement needs an internet connection. You can enter the value by hand."
   },
   "mobile": {
     "tab": {

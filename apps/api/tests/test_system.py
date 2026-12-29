@@ -232,7 +232,7 @@ def test_features_are_enforced_by_api(admin, second):
     make_user("koc@example.org", memberships=[(club, "coach")])
     login(second, "koc@example.org")
     assert second.get("/api/v1/auth/me").json()["features"]["athlete_import"] is True
-    off = dict.fromkeys(("club_comparison", "parent_reports", "server_pdf", "athlete_import"), False)
+    off = dict.fromkeys(("club_comparison", "parent_reports", "server_pdf", "athlete_import", "camera_measurement"), False)
     assert admin.put(f"{SYS}/features", json=off).status_code == 200
     assert last_audit("system.features").details == off
     assert second.get("/api/v1/auth/me").json()["features"] == off
@@ -261,7 +261,7 @@ def test_parent_reports_off_blocks_parent(admin, second):
     login(second, "veli@example.org")
     url = f"/api/v1/athletes/{athlete}/reports/parent"
     assert second.get(url).status_code == 200
-    admin.put(f"{SYS}/features", json={"club_comparison": True, "parent_reports": False, "server_pdf": True, "athlete_import": True})
+    admin.put(f"{SYS}/features", json={"club_comparison": True, "parent_reports": False, "server_pdf": True, "athlete_import": True, "camera_measurement": True})
     assert second.get(url).json()["error"]["code"] == "features.disabled"
 
 

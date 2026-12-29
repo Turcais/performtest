@@ -107,7 +107,7 @@ def athlete_results(
             id=r.id, test_name=r.test_name, category=r.category, battery=r.battery, measured_on=r.measured_on,
             age_at_test=float(r.age_at_test) if r.age_at_test is not None else None,
             session=SessionRefOut.model_validate(sessions[r.session_id]) if r.session_id in sessions else None,
-            measures=r.measures, notes=r.notes,
+            measures=r.measures, methods=r.methods, notes=r.notes,
         )
         for r in results
     ]

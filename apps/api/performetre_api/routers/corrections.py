@@ -115,7 +115,7 @@ def club_results(
             id=r.id, athlete_id=a.id, athlete_name=svc.athlete_name(a), session_id=r.session_id,
             test_name=r.test_name, measured_on=r.measured_on,
             age_at_test=float(r.age_at_test) if r.age_at_test is not None else None, notes=r.notes,
-            measures=r.measures, entered_variables=svc.entered_variables(row), deleted_at=r.deleted_at,
+            measures=r.measures, methods=r.methods, entered_variables=svc.entered_variables(row), deleted_at=r.deleted_at,
             updated_at=r.updated_at))
     return out
 
