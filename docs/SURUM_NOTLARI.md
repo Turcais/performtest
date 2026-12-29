@@ -1,5 +1,12 @@
 # Performetre — sürüm notları
 
+## Gerçekçi hareket görselleri (30 Aralık 2026 — web ve mobil)
+- Test kataloğundaki bütün hareketli görsellerde çöp adam yerine insan figürü: ten, saç, giysi, ayakkabı; doğru oranlı gövde, kol ve bacak
+- Hareketler eklemlerden döner: koşuda basan ayak yerinde kalır, topuk kalkar, kollar bacaklarla ters salınır; diz ve dirsek ters bükülmez
+- Yüzme ve su testlerinde bone ve çıplak ayak; omuz esneklik testinde figür arkadan görünür; güreş ve judoda eller rakibin üstünde
+- Halterde bar artık gövdenin önünden yükselir, omuz rotasyonunda sopa elden ayrılmaz, mekikte eller ensede kalır
+- Açık ve koyu temaya uygun; "hareketi azalt" tercihinde durağan çizim
+
 ## Gelişim eğrisi (29 Aralık 2026 — web, mobil ve raporlar)
 - Sonuçlar ekranında sporcunun bütün ölçümleri, yaşına ve cinsiyetine göre yayımlanmış normun P10–P90 aralığı üstünde tek grafikte; ölçüm seçilince o günkü yaş, değer ve aralıktaki yeri cümleyle okunur, norm kaynağı yazılır
 - Veli ve antrenör raporundaki gelişim grafikleri de aynı aralığın üstünde (7 dil, PDF dahil)

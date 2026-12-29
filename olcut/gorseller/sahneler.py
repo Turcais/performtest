@@ -1285,7 +1285,7 @@ def _tg_omuz_rotasyon(baslik, notu):
     yol = h.olay["el_yolu"]
     x0, y0 = yol[0]
     S.kaydir(S.cizgi(x0 - 4, y0, x0 + 4, y0, "vurgu"),
-             [(i / (len(yol) - 1), x - x0, y - y0) for i, (x, y) in enumerate(yol)])
+             [(t, x - x0, y - y0) for t, x, y in h.olay["sopa"]])
     S.baslik(baslik)
     S.not_(notu)
     return S

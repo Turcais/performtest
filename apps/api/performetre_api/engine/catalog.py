@@ -17,7 +17,7 @@ import xml.etree.ElementTree as ET
 from functools import lru_cache
 from typing import Any
 
-from . import load
+from . import body, load
 from .catalog_text import Translator
 from .overlay import closed_tests
 
@@ -288,7 +288,7 @@ def sanitize_svg(markup: str) -> str:
 def scene(name: str) -> Any | None:
     g = load("gorseller.sahneler")
     canon = _canonical(name)
-    return g.tg_sahne(canon) if canon in g.TEST_GORSELLERI else None
+    return body.dress(g.tg_sahne(canon)) if canon in g.TEST_GORSELLERI else None
 
 
 @lru_cache(maxsize=48)

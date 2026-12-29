@@ -327,6 +327,7 @@ class TgSahne:
         self.hedefler = []        # vuruş hedefleri (tür, merkez_x, merkez_y)
         # Paket 21: durağan kopya ayrı bir sahne olabilir (kayan tur — Koordinasyon Parkuru). None: durağan = son kare
         self.duragan = None
+        self.sabit_figurler = []  # figur_xml çizimleri: {"xml", "eklemler", "rol", "s", "cephe"} — başka bir çizici yerine geçebilsin
         self.kayan_kutular = []   # kaydir ile ötelenen öğelerin kutuları (y aralığı; x kaydığı için her yere uğrayabilir)
         self.kaymalar = []        # kaydir anahtarları [(t, dx, dy)] — kayan sahnede hız denetimi
         self.istasyon_araliklari = []   # kayan turda beceri/istasyon pencereleri [(t0, t1)] (0-1)
@@ -575,6 +576,7 @@ class TgSahne:
         bx, by = e["bas"]
         xml += (f'<circle cx="{bx:.1f}" cy="{by:.1f}" r="{_TG_BOY["bas"] * s:.1f}" fill="{renk}" data-katman="{katman_adi}"'
                 + (f' fill-opacity="{opak}"' if opak < 1 else "") + "/>")
+        self.sabit_figurler.append({"xml": xml, "eklemler": e, "rol": rol, "s": s, "cephe": cephe})
         return xml
 
     @property
@@ -649,6 +651,9 @@ class TgSahne:
         renk = tg_renk(katman["renk"])
         self.figurler.append({"rol": rol, "opaklik": opak, "son": eklemler[-1],
                               "kareler": list(zip(zam, eklemler)),
+                              # başka bir çizici için (Performetre: gerçekçi vücut): pozlar, dönüş ve öğenin sırası
+                              "anahtarlar": list(anahtarlar), "donus": donus, "oge": len(self.ogeler),
+                              "su": "su_y" in (getattr(hareket, "olay", None) or {}),
                               "bas_r": _TG_BOY["bas"] * anahtarlar[-1][1].get("s", 1.0)})
         s_ = anahtarlar[-1][1].get("s", 1.0)
         pay = TG_KALINLIK["govde"] * max(s_, 0.7) / 2

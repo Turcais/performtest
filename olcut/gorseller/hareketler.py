@@ -806,11 +806,22 @@ def hk_mekik(x_kalca, tur="situp", tekrar=2, s=1.0):
             return _hk_kollar_hedefe(p, hed, (hed[0] - 2 * s, hed[1] + 1.2 * s), 1, 1)
         yat, kalk = kollar(yat, 0.12), kollar(kalk, 0.9)
         el_yolu = [tg_eklemler(yat)["el1"], tg_eklemler(kalk)["el1"]]
+    if tur == "situp":                                   # iki pozda dirsek açısı aynı: arada eller enseden ayrılmaz
+        yat = _hk_aci_yakin(kalk, yat, ("k1", "k2"))
+        for k, o in (("k1", "o1"), ("k2", "o2")):
+            yat[o] = yat[k] + (yat[o] - yat[k]) % 360
+            kalk[o] = kalk[k] + (kalk[o] - kalk[k]) % 360
     an, pay = [(0.0, yat)], 1.0 / tekrar
     for i in range(tekrar):
         an += [(i * pay + 0.5 * pay, kalk)] + ([(i * pay + pay, yat)] if i < tekrar - 1 else [])
     an.append((1.0, kalk))
-    return TgHareket(_hk_ayir_hepsi(an, el=(-4.2, 0)), {"el_yolu": el_yolu})
+    an = _hk_ayir_hepsi(an, el=(-4.2, 0))
+    if tur == "situp":                                   # uzak kol yatarken de yakın kola göre aynı yerde
+        ust, alt = an[-1][1], an[0][1]
+        alt["k2"] = alt["k1"] + (ust["k2"] - ust["k1"]) % 360
+        alt["o2"] = alt["o1"] + (ust["o2"] - ust["o1"]) % 360
+        ust["k2"], ust["o2"] = ust["k1"] + (ust["k2"] - ust["k1"]) % 360, ust["o1"] + (ust["o2"] - ust["o1"]) % 360
+    return TgHareket(an, {"el_yolu": el_yolu})
 
 
 def _hk_sinav_pozu(x, s, diz, kol):
@@ -1219,7 +1230,7 @@ def hk_omuz_rotasyon(x, s=1.0):
         an.append((t, q))
     for t, q in _tg_kareler(an):
         yol.append(tg_eklemler(q)["el1"])
-    return TgHareket(an, {"el_yolu": yol})
+    return TgHareket(an, {"el_yolu": yol, "sopa": [(t, *tg_eklemler(q)["el1"]) for t, q in _tg_kareler(an)]})
 
 
 def hk_top_sektirme(x, s=1.0, tekrar=4):
@@ -2149,9 +2160,20 @@ def hk_koparma(x, s=0.6, plaka=7.0):
     """
     bas = _hk_bar_uzanis(tg_poz(x, s=s, u1=78, b1=-28, u2=74, b2=-32), TG_ZEMIN - plaka, s)   # diz önde, kalça diz üstünde
     cek = tg_yerlestir(tg_poz(x + 2 * s, s=s, g=-6, u1=8, b1=-6, u2=4, b2=-10, a1=150, a2=150, k1=4, o1=4, k2=2, o2=2))
-    karsila = tg_yerlestir(tg_poz(x - 2 * s, s=s, g=22, u1=112, b1=-30, u2=108, b2=-34, k1=-168, o1=-170, k2=-158, o2=-160))
+    karsila = tg_yerlestir(tg_poz(x - 2 * s, s=s, g=22, u1=112, b1=-30, u2=108, b2=-34, k1=192, o1=190, k2=202, o2=200))
     karsila = _hk_uclari_ayir(karsila, el=(-5.5 * s / 0.6, 0.5), pay=5.0)     # uzak kol görünür (Paket 25)
-    an = [(0.0, bas), (0.15, bas), (0.5, cek), (1.0, karsila)]
+    karsila = _hk_aci_yakin(dict(cek, k1=150, o1=150, k2=150, o2=150), karsila)
+    # bar gövdenin ÖNÜNDEN ve yakınından yükselir: dirsekler yukarı (yüksek çekiş), sonra bar altına giriş
+    yuksek = tg_yerlestir(tg_poz(x + 1 * s, s=s, g=4, u1=30, b1=-14, u2=26, b2=-18, a1=130, a2=130))
+    omuz = tg_eklemler(yuksek)["kok_k1"]
+    yuksek = _hk_kollar_hedefe(yuksek, (omuz[0] + 11 * s, omuz[1] - 3 * s), (omuz[0] + 11 * s, omuz[1] - 3 * s))
+    alt = tg_yerlestir(tg_poz(x, s=s, g=14, u1=74, b1=-24, u2=70, b2=-28))
+    omuz = tg_eklemler(alt)["kok_k1"]
+    alt = _hk_kollar_hedefe(alt, (omuz[0] + 8 * s, omuz[1] - 20 * s), (omuz[0] + 8 * s, omuz[1] - 20 * s))
+    yuksek = _hk_aci_yakin(cek, yuksek)
+    alt = _hk_aci_yakin(yuksek, alt)
+    karsila = _hk_aci_yakin(alt, karsila)
+    an = [(0.0, bas), (0.15, bas), (0.5, cek), (0.65, yuksek), (0.8, alt), (1.0, karsila)]
     bar = [(t, *tg_eklemler(p)["el1"]) for t, p in _tg_kareler(an)]
     return TgHareket(an, {"bar": bar, "plaka": plaka})
 
@@ -2171,6 +2193,8 @@ def hk_silkme(x, s=0.6):
     it = tg_yerlestir(tg_poz(x, s=s, u1=4, b1=-4, u2=0, b2=-8, a1=150, a2=150, k1=178, o1=180, k2=176, o2=178))
     makas = tg_yerlestir(tg_poz(x, s=s, g=2, u1=62, b1=8, u2=-38, b2=-62, a2=150, k1=-178, o1=-178, k2=-168, o2=-168))
     makas = _hk_uclari_ayir(makas, el=(-5.5 * s / 0.6, 0.5), pay=5.0)         # uzak kol görünür (Paket 25)
+    it = _hk_aci_yakin(cok, it)                               # kol öne ve yukarı açılır, gövdenin arkasından dolanmaz
+    makas = _hk_aci_yakin(it, makas)
     an = [(0.0, raf), (0.2, raf), (0.45, cok), (0.65, it), (1.0, makas)]
     bar = []
     for t, p in _tg_kareler(an):

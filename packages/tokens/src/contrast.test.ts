@@ -30,6 +30,7 @@ for (const mode of ["light", "dark"] as const) {
   test(`${mode}: test görseli çizgisi ve etiketi yüzeyde ≥ ${a11y.minContrast}`, () => {
     const v = testVisual[mode];
     for (const fg of [v.murekkep, v.ikincil, v.ana]) assert.ok(contrastRatio(fg, v.yuzey) >= a11y.minContrast, fg);
+    for (const fg of [v.forma, v.sort, v.rakip]) assert.ok(contrastRatio(fg, v.yuzey) >= 3, `figür ${fg}`);
   });
 }
 

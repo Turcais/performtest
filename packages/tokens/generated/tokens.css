@@ -64,6 +64,17 @@
   --tg-cizgi: #DEDBD2;
   --tg-ana: #1D4E89;
   --tg-ikinci: #9A5B3F;
+  --tg-ten: #E3AE88;
+  --tg-tengolge: #C98F69;
+  --tg-sac: #3A2A22;
+  --tg-forma: #0F8A7E;
+  --tg-formagolge: #0B6B62;
+  --tg-sort: #26344A;
+  --tg-sortgolge: #1A2536;
+  --tg-ayakkabi: #E8EBEF;
+  --tg-taban: #D9660F;
+  --tg-rakip: #B4552D;
+  --tg-rakipgolge: #8E4020;
   color-scheme: light;
 }
 
@@ -113,6 +124,17 @@
   --tg-cizgi: #353D49;
   --tg-ana: #5590D6;
   --tg-ikinci: #D6926F;
+  --tg-ten: #E3AE88;
+  --tg-tengolge: #BD835E;
+  --tg-sac: #7A5846;
+  --tg-forma: #1FA89A;
+  --tg-formagolge: #167D73;
+  --tg-sort: #6680AB;
+  --tg-sortgolge: #4F658A;
+  --tg-ayakkabi: #E8EBEF;
+  --tg-taban: #EF8534;
+  --tg-rakip: #D0703F;
+  --tg-rakipgolge: #A4532B;
   color-scheme: dark;
 }
 
@@ -163,6 +185,17 @@
     --tg-cizgi: #353D49;
     --tg-ana: #5590D6;
     --tg-ikinci: #D6926F;
+    --tg-ten: #E3AE88;
+    --tg-tengolge: #BD835E;
+    --tg-sac: #7A5846;
+    --tg-forma: #1FA89A;
+    --tg-formagolge: #167D73;
+    --tg-sort: #6680AB;
+    --tg-sortgolge: #4F658A;
+    --tg-ayakkabi: #E8EBEF;
+    --tg-taban: #EF8534;
+    --tg-rakip: #D0703F;
+    --tg-rakipgolge: #A4532B;
     color-scheme: dark;
   }
 }
